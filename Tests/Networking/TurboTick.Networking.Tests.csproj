@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Networking/TurboTick.Networking.csproj" />
+  </ItemGroup>
+  <!-- Trimmed slices of live steamcommunity browse pages: the parser is tested against the markup Steam actually
+       served, because the class names are content-hashed and a hand-written sample would prove nothing. -->
+  <ItemGroup>
+    <None Include="../Fixtures/*.html" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

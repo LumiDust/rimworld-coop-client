@@ -1,0 +1,70 @@
+# Build intermediates (all projects)
+**/bin/
+**/obj/
+**/.installer-test-*/
+*.pdb
+*.user
+*.suo
+.vs/
+
+# Runtime state and packaged outputs
+Saved/
+**/Saved/
+artifacts/
+/data/
+/secrets/
+.env
+*.part
+*.part.json
+
+# Local Steam publishing identity (keep locally between uploads)
+**/About/PublishedFileId.txt
+workshop-local/
+
+# Generated mod assemblies (CI builds these from source)
+/1.7/Assemblies/
+
+# Local research, manual validation notes and publishing drafts
+/docs/
+/CHANGELOG.md
+/CONTRIBUTING.md
+/.github/PULL_REQUEST_TEMPLATE.md
+*.log
+*.rws
+*.snapshot
+*.tmp
+
+# Local working memory for long tasks (see AGENTS.md)
+/task_plan.md
+/findings.md
+/progress.md
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local planning memory (worktree-only, never published)
+progress-archive.md
+task_plan-archive.md
+findings-archive.md
+
+# Local research scratch (dumps, probe outputs, local binaries)
+_lab/
+*.bak
+task_plan*.md
+findings*.md
+progress*.md
+
+# Legacy container assets superseded by Dockerfile + deploy/container
+docker/
+**/__pycache__/
+*.pyc
+
+# Windows console device name leaking into the worktree
+CON
+
+# Runtime repro harnesses: NuGet/SDK scratch and decompiled reference dumps are local-only inputs, not sources.
+Tests/ScribeRuntime/tmp/
+Tests/ScribeRuntime/inspection/
+Tests/LetterRuntime/tmp/

@@ -1,0 +1,207 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build-test-package:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+      channel: ${{ steps.version.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Validate release version
+        id: version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          $modVersion = ([xml](Get-Content About/About.xml -Raw)).ModMetaData.modVersion
+          if ($version -ne $modVersion) { throw 'Mod and repository versions differ.' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Release tag and source version differ.' }
+          $channel = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.ReleaseChannel
+          if ($channel -notin @('stable', 'preview')) { throw 'ReleaseChannel must be stable or preview.' }
+          "value=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "channel=$channel" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - name: Build, protocol tests, installer tests and runtime packages
+        shell: pwsh
+        run: ./scripts/package.ps1
+      - name: Upload runtime packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboTick-${{ steps.version.outputs.value }}-rimworld-1.7
+          path: |
+            artifacts/TurboTick-${{ steps.version.outputs.value }}-mod-1.7.zip
+            artifacts/TurboTick-${{ steps.version.outputs.value }}-coordinator-linux-x64
+            artifacts/TurboTick-${{ steps.version.outputs.value }}-headless-installer.zip
+            artifacts/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+  headless-container:
+    needs: build-test-package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: TurboTick-${{ needs.build-test-package.outputs.version }}-rimworld-1.7
+          path: artifacts/runtime-packages
+      - name: Prepare the exact client release bytes for the image
+        shell: bash
+        env:
+          VERSION: ${{ needs.build-test-package.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd artifacts/runtime-packages
+          # SHA256SUMS also covers the coordinator binary, which this job does not download: the image only
+          # needs the mod bytes. Verify everything that is present and ignore the rest.
+          sha256sum -c SHA256SUMS --ignore-missing
+          cd ../..
+          mkdir -p artifacts/container-mod
+          unzip -q "artifacts/runtime-packages/TurboTick-$VERSION-mod-1.7.zip" -d artifacts/container-mod
+          test -f artifacts/container-mod/TurboTick/1.7/Assemblies/TurboTick.dll
+          test "$(find artifacts/container-mod -name '*.dll' | wc -l)" -eq 3
+      # The management page is a self-contained single file: the image must carry it or `portal` mode has
+      # nothing to exec. Publishing here keeps the SDK out of the runtime image.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish management portal (linux-x64, self-contained)
+        run: |
+          set -euo pipefail
+          dotnet publish Portal/TurboTick.Portal.csproj -c Release -r linux-x64 --self-contained \
+            -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true \
+            -o deploy/container/portal
+          test -x deploy/container/portal/TurboTick.Portal
+      - uses: docker/setup-buildx-action@v3
+      - name: Build amd64 headless image without game or credentials
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: turbotick-headless:ci
+          build-args: |
+            VERSION=${{ needs.build-test-package.outputs.version }}
+            TURBOTICK_MOD_VERSION=${{ needs.build-test-package.outputs.version }}
+          cache-from: type=gha,scope=headless
+          cache-to: type=gha,mode=max,scope=headless
+      - name: Container entrypoint and persistence contract tests
+        shell: bash
+        run: bash scripts/test-container.sh turbotick-headless:ci
+      - name: Validate Compose configuration
+        shell: bash
+        run: docker compose config --quiet
+      - name: Log in to GitHub Container Registry
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/turbotick-headless
+          tags: |
+            type=raw,value=${{ needs.build-test-package.outputs.version }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && needs.build-test-package.outputs.channel == 'stable' }}
+            type=raw,value=edge,enable=${{ github.event_name == 'workflow_dispatch' }}
+          labels: |
+            org.opencontainers.image.version=${{ needs.build-test-package.outputs.version }}
+      - name: Publish the tested headless image
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            VERSION=${{ needs.build-test-package.outputs.version }}
+            TURBOTICK_MOD_VERSION=${{ needs.build-test-package.outputs.version }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=headless
+          cache-to: type=gha,mode=max,scope=headless
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-test-package, headless-container]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TurboTick-${{ needs.build-test-package.outputs.version }}-rimworld-1.7
+          path: artifacts
+      - name: Publish GitHub release after package and image tests
+        uses: softprops/action-gh-release@v2
+        with:
+          name: TurboTick ${{ needs.build-test-package.outputs.version }}
+          draft: false
+          prerelease: ${{ needs.build-test-package.outputs.channel == 'preview' }}
+          make_latest: ${{ needs.build-test-package.outputs.channel == 'stable' }}
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/TurboTick-${{ needs.build-test-package.outputs.version }}-mod-1.7.zip
+            artifacts/TurboTick-${{ needs.build-test-package.outputs.version }}-coordinator-linux-x64
+            artifacts/TurboTick-${{ needs.build-test-package.outputs.version }}-headless-installer.zip
+            artifacts/SHA256SUMS
+          body: |
+            ## 0.7.1：客户端走工坊，服务端走镜像
+
+            - **玩家**：订阅 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3834465013)，
+              由 Steam 更新。Release 里的 `mod-1.7.zip` 与镜像 payload 同字节，只用于离线/锁版本/自建分发。
+            - **服主**：`ghcr.io/lumidust/turbotick-headless:0.7.1`（linux/amd64）。镜像不含游戏本体，
+              `/game` 在镜像内是空目录；游戏、Harmony、存档都在宿主卷里。
+
+            ## 服务端部署
+
+            ```sh
+            mkdir -p /srv/turbotick/data/{game,profile,state,steam-cache} && chown -R 10001:10001 /srv/turbotick/data
+            cd /srv/turbotick && unzip TurboTick-0.7.1-headless-installer.zip && cp .env.example .env
+            docker compose --env-file .env config --quiet
+            docker compose --profile setup run --rm installer install   # 首次：SteamCMD 装游戏 + Harmony
+            docker compose up -d headless
+            docker compose --profile watch up -d update-check           # 每小时检测游戏新 build
+            ```
+
+            细节（变量表、目录权限、更新与回滚）见 `deploy/container/README.md`。
+
+            ## 本轮改动
+
+            - 状态通道补全：尸体追踪、消息历史与目标格、视觉载体、`PlaySettings` 医疗默认档、方案表整表。
+            - 多据点七道闸门：自动重建、地形重建、自动铺顶、据点禁取、格子上工、谁用谁的货付款、派活拦截。
+            - 服务端自动检测游戏更新（`/state/game-update.json`），镜像不含游戏本体（容器测试已钉住）。
+            - `docker/` 旧目录移出版本库，只有根 `Dockerfile` + `deploy/container/` 一套入口。
+
+            ## 附件说明
+
+            - `headless-installer.zip`：服务端部署包（compose、环境模板、SteamCMD 安装脚本与同字节 Mod）。
+            - `coordinator-linux-x64`：旧形态协调器，不需要安装游戏本体。
+            - `mod-1.7.zip`：与镜像 payload 同字节，供离线/固定版本使用。
+            - `SHA256SUMS`：全部运行包的校验值。
+
+            [安装与使用](https://github.com/LumiDust/TurboTick#readme) · [详细服务器部署](https://github.com/LumiDust/TurboTick/blob/main/deploy/README.md)
