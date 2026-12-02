@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export DOTNET_ROOT='E:/dsh/workspace/rimworld/tools/dotnet10'
-export TEMP='E:/dsh/workspace/rimworld/TurboTick-headless/Tests/WorkRuntime/tmp'
+export TEMP='E:/dsh/workspace/rimworld/rimworld-coop/client/Tests/WorkRuntime/tmp'
 export TMP="$TEMP" TMPDIR="$TEMP"
 export DOTNET_CLI_HOME="$TEMP/cli" NUGET_PACKAGES="$TEMP/nuget"
 export XDG_CACHE_HOME="$TEMP/cache" XDG_CONFIG_HOME="$TEMP/config" HOME="$TEMP/home"

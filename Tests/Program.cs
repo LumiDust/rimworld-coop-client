@@ -20,7 +20,7 @@ string SourceDir()
         {
             foreach (var candidate in new[]
                      {
-                         Path.Combine(dir.FullName, "TurboTick-headless", "Source"),
+                         Path.Combine(dir.FullName, "Source"),
                          Path.Combine(dir.FullName, "Source")
                      })
                 if (File.Exists(Path.Combine(candidate, "SettlementGates.cs"))) return candidate;
@@ -66,7 +66,7 @@ void CheckLedgerChannelNames()
     var declared = new HashSet<string>(StringComparer.Ordinal);
     foreach (var sub in new[] { "Source", "Networking", "Simulation", "Portal" })
     {
-        var folder = Path.Combine(root, "TurboTick-headless", sub);
+        var folder = Path.Combine(root, sub);
         if (!Directory.Exists(folder)) folder = Path.Combine(root, sub);
         if (!Directory.Exists(folder)) continue;
         foreach (var file in Directory.GetFiles(folder, "*.cs"))
@@ -107,7 +107,7 @@ void CheckLedgerStateChannelNames()
     var scanned = 0;
     foreach (var sub in new[] { "Source", "Networking", "Simulation", "Portal" })
     {
-        var folder = Path.Combine(root, "TurboTick-headless", sub);
+        var folder = Path.Combine(root, sub);
         if (!Directory.Exists(folder)) folder = Path.Combine(root, sub);
         if (!Directory.Exists(folder)) continue;
         foreach (var file in Directory.GetFiles(folder, "*.cs"))
