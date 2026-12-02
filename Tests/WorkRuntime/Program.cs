@@ -245,9 +245,15 @@ internal static class Program
               && !legacyAuthority.mindState.priorityWork.IsPrioritized,
             $"tag={AuthorityTakes.FirstOrDefault().Tag} queueing={AuthorityTakes.FirstOrDefault().Queueing} prioritized={legacyAuthority.mindState.priorityWork.IsPrioritized}");
         // 5) Installer registration (name + type) and the portal command surface.
-        var missingNames = new[] { "\"job-report\"", "\"pawn-report\"", "\"pawn-report-again\"", "\"construct-report\"" }
-            .Where(n => !SourceContains("Portal/AdminPage.cs", n)).ToList();
-        Check("contract:portal-exposes-job-commands", missingNames.Count == 0, $"missing={string.Join(',', missingNames)}");
+        // Portal lives in the server repo since the 2026-12-02 split, so this half is only checkable from a checkout that
+        // has both trees side by side. Saying so beats either failing on a missing file or silently passing.
+        if (File.Exists(Path.Combine(RepoRoot(), "Portal", "AdminPage.cs")))
+        {
+            var missingNames = new[] { "\"job-report\"", "\"pawn-report\"", "\"pawn-report-again\"", "\"construct-report\"" }
+                .Where(n => !SourceContains("Portal/AdminPage.cs", n)).ToList();
+            Check("contract:portal-exposes-job-commands", missingNames.Count == 0, $"missing={string.Join(',', missingNames)}");
+        }
+        else Console.WriteLine("LIMITATION contract:portal-exposes-job-commands 跳过：Portal 在服务端仓库");
         var reportFields = new[] { "EverWork", "useWorkPriorities", "priorityWork" }
             .Where(n => !SourceContains("Source/PortalCommands.cs", n) && !SourceContains("Source/WorkAvailabilityProbe.cs", n)).ToList();
         Check("contract:job-report-work-context-fields", reportFields.Count == 0, $"missing={string.Join(',', reportFields)}");
