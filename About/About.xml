@@ -3,7 +3,7 @@
   <packageId>lumidust.rimworld-coop</packageId>
   <name>RimWorldCoop</name>
   <author>丿和光同尘</author>
-  <url>https://github.com/LumiDust/RimWorldCoop</url>
+  <url>https://github.com/LumiDust/rimworld-coop-client</url>
   <modVersion>0.7.7</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <description>RimWorldCoop — RimWorld 1.7 共享殖民地联机 Mod。
@@ -18,7 +18,7 @@
 
 仅支持 1.7（Waylith 引擎）。客户端需要 Harmony；客户端与专服请配套更新至 0.7.7（协议 v5）。专服为独立 .NET 程序，不需要安装游戏本体，支持 systemd 或 Docker 部署。
 
-项目主页与安装说明：https://github.com/LumiDust/RimWorldCoop</description>
+项目主页与安装说明：https://github.com/LumiDust/rimworld-coop-client</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

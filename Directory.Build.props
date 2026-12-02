@@ -5,7 +5,7 @@
     <AssemblyVersion>0.7.7.0</AssemblyVersion>
     <FileVersion>0.7.7.0</FileVersion>
     <Authors>丿和光同尘</Authors>
-    <RepositoryUrl>https://github.com/LumiDust/RimWorldCoop</RepositoryUrl>
+    <RepositoryUrl>https://github.com/LumiDust/rimworld-coop-client</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Deterministic>true</Deterministic>
