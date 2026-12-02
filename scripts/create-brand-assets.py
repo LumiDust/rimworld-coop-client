@@ -1,4 +1,4 @@
-"""Generate original TurboTick Workshop artwork. Developer tool only: requires Pillow."""
+"""Generate original RimWorldCoop Workshop artwork. Developer tool only: requires Pillow."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import os
@@ -43,7 +43,7 @@ for y in range(8, 360, 32):
 draw.rounded_rectangle((30, 25, 196, 54), radius=5, fill=(33, 61, 78))
 draw.text((42, 29), "RIMWORLD 1.7", font=font(15, True), fill=(117, 231, 213))
 emblem(draw, 520, 161, 68)
-draw.text((38, 88), "TurboTick", font=font(54, True), fill=(242, 248, 252))
+draw.text((38, 88), "RimWorldCoop", font=font(54, True), fill=(242, 248, 252))
 draw.text((41, 163), "Dedicated multiplayer project", font=font(20), fill=(160, 188, 207))
 draw.text((41, 212), "ROOMS  /  SPEED SYNC  /  SNAPSHOT CACHE", font=font(13, True), fill=(96, 218, 196))
 draw.line((40, 272, 600, 272), fill=(48, 82, 100), width=1)
@@ -53,7 +53,7 @@ try:
     zh_font = ImageFont.truetype(str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "msyh.ttc"), 13)
 except Exception:
     zh_font = font(13)
-text = "TurboTick  |  丿和光同尘"
+text = "RimWorldCoop  |  丿和光同尘"
 w = zh_font.getlength(text)
 draw.text((int(600 - w), 296), text, font=zh_font, fill=(141, 167, 186))
 image.save(ABOUT / "Preview.png", optimize=True)

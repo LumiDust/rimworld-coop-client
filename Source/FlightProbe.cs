@@ -5,7 +5,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Round-trips the flight channel.
 ///
@@ -42,7 +42,7 @@ internal static class FlightProbe
                     if (!AuthoritativeReplica.FindPawnAny(pawn!.thingIDNumber, out var live)) continue;
                     // Feed the pawn's own reading back through Apply: this is what a replica would do, and it must be a
                     // no-op on a tracker that already holds that state.
-                    FlightSync.Apply(new TurboTick.Networking.ReplicaFlight(pawn.thingIDNumber, before));
+                    FlightSync.Apply(new RimWorldCoop.Networking.ReplicaFlight(pawn.thingIDNumber, before));
                     roundTripped++;
                     var after = FlightSync.Describe(live);
                     if (string.Equals(before, after, StringComparison.Ordinal)) matching++;

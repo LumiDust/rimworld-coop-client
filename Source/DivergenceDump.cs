@@ -4,14 +4,14 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Writes a compact, comparable snapshot of the colony when a divergence is detected.
 ///
 /// Two things made the first real investigations expensive, and both are addressed here:
 ///
-/// 1. The full <see cref="SimulationDiagnostics"/> journal needs <c>-turbotick-trace-ticks</c> and writes a row
+/// 1. The full <see cref="SimulationDiagnostics"/> journal needs <c>-rimworld-coop-trace-ticks</c> and writes a row
 ///    per sampled tick (347 MB in 13 minutes), so the run that actually diverged was the one without it. This
 ///    costs nothing until a divergence is reported.
 /// 2. A dump taken "now" is not the state of the tick that diverged. The first pair that was cross-examined had
@@ -189,11 +189,11 @@ internal static class DivergenceDump
     {
         try
         {
-            var directory = Path.Combine(GenFilePaths.SaveDataFolderPath, "TurboTick");
+            var directory = Path.Combine(GenFilePaths.SaveDataFolderPath, "RimWorldCoop");
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, $"divergence-{tick}.txt");
             var builder = new StringBuilder(1 << 21);
-            builder.Append("# TurboTick divergence dump\n");
+            builder.Append("# RimWorldCoop divergence dump\n");
             // Every header line is '#'-prefixed so the comparison script treats them uniformly; the first
             // version wrote this one without it and the script's header stayed empty.
             // gameTick and rng come from the ring when available. Reading them live made the two peers' headers
@@ -245,11 +245,11 @@ internal static class DivergenceDump
             foreach (var row in rows) builder.Append(row).Append('\n');
             builder.Append(counts).Append('\n');
             File.WriteAllText(path, builder.ToString());
-            Log.Message($"[TurboTick] 分叉快照已写入（{rows.Count} 行，{(recalled is null ? "现场" : "与 tick 对齐")}）：{path}");
+            Log.Message($"[RimWorldCoop] 分叉快照已写入（{rows.Count} 行，{(recalled is null ? "现场" : "与 tick 对齐")}）：{path}");
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 分叉快照写入失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 分叉快照写入失败：" + error.Message);
         }
     }
 

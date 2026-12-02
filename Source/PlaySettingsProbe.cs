@@ -4,7 +4,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Measures the eleven `defaultCareFor*` settings on the play-settings row. The defaults are read by the med-care
 /// resolution for every pawn that has no explicit setting (`:477541-477580`), so a replica showing a different default is

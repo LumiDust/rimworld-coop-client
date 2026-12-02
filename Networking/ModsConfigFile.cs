@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>
 /// Reads the parts of <c>ModsConfig.xml</c> the administration page must preserve when it rewrites the active

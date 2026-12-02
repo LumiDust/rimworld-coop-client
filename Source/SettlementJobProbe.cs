@@ -6,7 +6,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Round 158: the think-node job gate, read on a real target.
 ///

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Research progress, which a replica freezes at the load-time value.
 ///
@@ -61,7 +61,7 @@ internal static class ResearchSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] research publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] research publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -96,7 +96,7 @@ internal static class ResearchSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] research apply failed (" + state.Project + "): "
+                Log.Warning("[RimWorldCoop] research apply failed (" + state.Project + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

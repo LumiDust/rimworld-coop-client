@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Var = Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Carries the bossgroup summon cooldown, which a replica currently draws as "ready".
 ///
@@ -61,7 +61,7 @@ internal static class BossgroupSync
         }
         catch (Exception error)
         {
-            Var.Log.Warning("[TurboTick] bossgroup publish: " + error.GetType().Name + ": " + error.Message);
+            Var.Log.Warning("[RimWorldCoop] bossgroup publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -85,7 +85,7 @@ internal static class BossgroupSync
         catch (Exception error)
         {
             ApplyFailures++;
-            Var.Log.Warning("[TurboTick] bossgroup apply: " + error.GetType().Name + ": " + error.Message);
+            Var.Log.Warning("[RimWorldCoop] bossgroup apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 

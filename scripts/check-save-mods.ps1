@@ -1,7 +1,7 @@
 ﻿# 阶段 9 验收：存档自带 mod 清单 → ModsConfig（含缺 mod 硬失败）
 #
 # 三件事全部在运行中的容器上跑，不 mock：
-#   1. 真实存档（modIds = core/harmony/turbotick）→ 应用后 activeMods 正好这 3 个、顺序照存档、有 .bak
+#   1. 真实存档（modIds = core/harmony/rimworld-coop）→ 应用后 activeMods 正好这 3 个、顺序照存档、有 .bak
 #   2. 改装过 <modIds> 的存档（塞 test.missingmod + modSteamId=0）→ 必须拒绝启动，游戏没起来
 #   3. 工坊 ID 路径：**匿名**下载（无需账号）—— 已被识别为 Downloadable，且 apply 会真的调用 workshop_download_item
 #
@@ -9,9 +9,9 @@
 
 param(
     [string]$Base = 'http://192.168.0.29:30573',
-    [string]$Password = $env:TURBOTICK_ADMIN_PASSWORD,
+    [string]$Password = $env:RWCOOP_ADMIN_PASSWORD,
     [string]$RealSave = 'E:\dsh\workspace\rimworld\_lab\admin\server-profile\Saves\de4b38c60e4f23843ed4ede93d655214af1a458c0fc60d1f42d32bfbc9e3ebaf.rws',
-    [string]$Work = (Join-Path $env:TEMP 'turbotick-savemods-check')
+    [string]$Work = (Join-Path $env:TEMP 'rimworld-coop-savemods-check')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,7 +25,7 @@ function Check($name, $ok, $detail) {
 function Say($m) { Write-Host "[$(Get-Date -Format HH:mm:ss)] $m" }
 
 $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$csrf = @{ 'X-TurboTick-Csrf' = '1' }
+$csrf = @{ 'X-RimWorldCoop-Csrf' = '1' }
 function Get-Api($path) {
     $r = Invoke-WebRequest -Uri "$Base$path" -WebSession $session -TimeoutSec 300 -SkipHttpErrorCheck
     [pscustomobject]@{ Status = [int]$r.StatusCode; Body = $r.Content }
@@ -66,7 +66,7 @@ Check 'dry-run 不写盘' ($dry.report.written -eq $false) ''
 $applied = Post-Api '/api/saves/mods/apply' @{ save = $up.name }
 $report = $applied.Body | ConvertFrom-Json
 Check '应用后 activeMods 就是存档那三项' `
-    (($report.report.activeMods -join ',') -eq 'ludeon.rimworld,brrainz.harmony,lumidust.turbotick') `
+    (($report.report.activeMods -join ',') -eq 'ludeon.rimworld,brrainz.harmony,lumidust.rimworld-coop') `
     ($report.report.activeMods -join ',')
 Check '顺序按存档原样（Core 第一，Harmony 次之）' `
     (($report.report.activeMods[0] -eq 'ludeon.rimworld') -and ($report.report.activeMods[1] -eq 'brrainz.harmony')) ''
@@ -76,7 +76,7 @@ $afterActive = ([regex]::Matches($after, '<li>([^<]+)</li>') | ForEach-Object { 
 $activeSection = [regex]::Match($after, '(?s)<activeMods>(.*?)</activeMods>').Groups[1].Value
 $knowSection = [regex]::Match($after, '(?s)<knownExpansions>(.*?)</knownExpansions>').Groups[1].Value
 Check '磁盘上的 activeMods 就是那三项（真读文件）' `
-    ((($activeSection -replace '\s', '') -eq '<li>ludeon.rimworld</li><li>brrainz.harmony</li><li>lumidust.turbotick</li>'.Replace(' ', ''))) `
+    ((($activeSection -replace '\s', '') -eq '<li>ludeon.rimworld</li><li>brrainz.harmony</li><li>lumidust.rimworld-coop</li>'.Replace(' ', ''))) `
     ($activeSection.Trim() -replace '\s+', ' ')
 Check 'knownExpansions 仍是 5 条且内容没变' `
     (([regex]::Matches($knowSection, '<li>').Count) -eq 5) `
@@ -96,7 +96,7 @@ $bytes = [IO.File]::ReadAllBytes($RealSave)
 $text = [Text.Encoding]::UTF8.GetString($bytes)
 # 只改 meta 里的三张平行表：id 加一条、steam id 加 0、name 加一条。存档其余部分逐字节保留。
 # 行尾不一定是 \r\n，所以锚点是**闭合标签**。注意不能把 `</li>…</modIds>` 整个当锚点：新条目会嵌进上一条的
-# <li> 里，解析出来是 "…turboticktest.missingmod" 这种拼接值 —— 第一版正是这样，读起来像解析器坏了。
+# <li> 里，解析出来是 "…rimworld-cooptest.missingmod" 这种拼接值 —— 第一版正是这样，读起来像解析器坏了。
 $text2 = $text.Replace('</modIds>', '<li>test.missingmod</li>' + "`n" + '</modIds>')
 $text2 = $text2.Replace('</modSteamIds>', '<li>0</li>' + "`n" + '</modSteamIds>')
 $text2 = $text2.Replace('</modNames>', '<li>Missing Test Mod</li>' + "`n" + '</modNames>')

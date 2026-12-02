@@ -1,6 +1,6 @@
 using System;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>The last mod mismatch the server refused a join for, kept where the status writer can see it.
 ///

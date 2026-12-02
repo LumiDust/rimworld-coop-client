@@ -4,7 +4,7 @@ using System.Text;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Who pauses the world, and what happens when a mod pauses it every frame.
 ///
@@ -104,7 +104,7 @@ internal static class PauseAudit
         pausedWindow = 0;
         refusedWindow = 0;
         if (paused == 0 && refused == 0 && Refusals.Count == 0) return;
-        var report = new StringBuilder("[TurboTick headless] 暂停审计：5 秒内暂停世界 ").Append(paused).Append(" 次（")
+        var report = new StringBuilder("[RimWorldCoop headless] 暂停审计：5 秒内暂停世界 ").Append(paused).Append(" 次（")
             .Append(pausedCaller).Append("），拒绝 ").Append(refused).Append(" 次");
         if (Refusals.Count > 0)
         {

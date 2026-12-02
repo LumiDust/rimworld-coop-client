@@ -1,10 +1,10 @@
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Stops a non-owner from executing a trade while a shared colony runs. Executing it on one client only
@@ -17,7 +17,7 @@ internal static class TradeGuardPatch
     private static bool Prefix(ref bool __result)
     {
         if (!SharedColony.Gating) return true;
-        var settings = TurboTickMod.Settings;
+        var settings = RimWorldCoopMod.Settings;
         if (InteractionPolicy.CanRunColonyWideAction(
                 sharedPlaying: true,
                 isOwner: RoomConnection.IsHost,

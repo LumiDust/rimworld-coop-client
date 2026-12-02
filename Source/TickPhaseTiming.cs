@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>How long each part of a tick took, so a low TPS number names a phase instead of a suspicion.
 ///
@@ -18,7 +18,7 @@ namespace TurboTick;
 /// deliberately derived (tick minus the named phases) rather than measured: it is the vanilla simulation - think
 /// trees, pathfinding, plants - and making it visible is the point.</para>
 ///
-/// <para><b>Cost.</b> One `Stopwatch.GetTimestamp` per scope plus an array add. With <c>TURBOTICK_TIMINGS=off</c> both
+/// <para><b>Cost.</b> One `Stopwatch.GetTimestamp` per scope plus an array add. With <c>RWCOOP_TIMINGS=off</c> both
 /// short-circuit on a static bool, and no sample is recorded.</para>
 /// </summary>
 internal static class TickPhaseTiming
@@ -46,7 +46,7 @@ internal static class TickPhaseTiming
     private const int Window = 600;
 
     private static readonly bool Enabled =
-        !string.Equals(Environment.GetEnvironmentVariable("TURBOTICK_TIMINGS"), "off", StringComparison.OrdinalIgnoreCase);
+        !string.Equals(Environment.GetEnvironmentVariable("RWCOOP_TIMINGS"), "off", StringComparison.OrdinalIgnoreCase);
 
     private static readonly long[] Current = new long[Count];
     private static readonly long[][] Samples = CreateSamples();
@@ -166,7 +166,7 @@ internal static class TickPhaseTiming
     /// operator asks, never on the tick path.</para></summary>
     internal static string Summary()
     {
-        if (!Enabled) return "分区计时已关闭（TURBOTICK_TIMINGS=off）";
+        if (!Enabled) return "分区计时已关闭（RWCOOP_TIMINGS=off）";
         var text = new StringBuilder();
         // A save can happen while the world is paused, i.e. before any tick sample exists. Reporting "no ticks" and
         // hiding the save would make the one number the scheduler cares about unreachable exactly when it is cheap

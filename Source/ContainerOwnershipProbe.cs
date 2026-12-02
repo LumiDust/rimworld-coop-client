@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Round 157: does a container's contents inherit the container's owner.
 ///

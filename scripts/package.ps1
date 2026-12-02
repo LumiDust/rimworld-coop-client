@@ -28,7 +28,7 @@ function Resolve-TestBash {
 $out = [IO.Path]::GetFullPath((Join-Path $repo 'artifacts'))
 function Reset-OutputDirectory([string]$Path) {
     $resolved = [IO.Path]::GetFullPath($Path)
-    if ($resolved -notin @((Join-Path $out 'mod/TurboTick'), (Join-Path $out 'headless'))) {
+    if ($resolved -notin @((Join-Path $out 'mod/RimWorldCoop'), (Join-Path $out 'headless'))) {
         throw "Unexpected output directory: $resolved"
     }
     if (Test-Path -LiteralPath $resolved) {
@@ -89,11 +89,11 @@ function Assert-Package([string]$Path, [string[]]$AllowedAssemblies) {
 }
 Push-Location $repo
 try {
-    $buildArguments = @('build', 'Source/TurboTick.csproj', '-c', 'Release')
+    $buildArguments = @('build', 'Source/RimWorldCoop.csproj', '-c', 'Release')
     if ($RimWorldDir) { $buildArguments += "-p:RimWorldDir=$RimWorldDir" }
     Run-Dotnet -Arguments $buildArguments
-    Run-Dotnet -Arguments @('run', '--project', 'Tests/TurboTick.Tests.csproj', '-c', 'Release')
-    Run-Dotnet -Arguments @('run', '--project', 'Tests/Networking/TurboTick.Networking.Tests.csproj', '-c', 'Release')
+    Run-Dotnet -Arguments @('run', '--project', 'Tests/RimWorldCoop.Tests.csproj', '-c', 'Release')
+    Run-Dotnet -Arguments @('run', '--project', 'Tests/Networking/RimWorldCoop.Networking.Tests.csproj', '-c', 'Release')
     $testBash = Resolve-TestBash
     if ($SkipInstallerTest) {
         Write-Warning 'Skipping steamcmd/test-install-server.ps1 (-SkipInstallerTest). CI still runs it.'
@@ -107,7 +107,7 @@ try {
         & $testBash -n $path
         if ($LASTEXITCODE -ne 0) { throw "Container script syntax failed: $($script.Name)" }
     }
-    $mod = Join-Path $out 'mod/TurboTick'
+    $mod = Join-Path $out 'mod/RimWorldCoop'
     $headless = Join-Path $out 'headless'
     Reset-OutputDirectory $mod
     foreach ($directory in @('About', 'Languages')) {
@@ -121,29 +121,29 @@ try {
     }
     $assemblyDirectory = Join-Path $mod '1.7/Assemblies'
     New-Item $assemblyDirectory -ItemType Directory -Force | Out-Null
-    $modAssemblies = @('TurboTick.dll', 'TurboTick.Networking.dll', 'TurboTick.Simulation.dll')
+    $modAssemblies = @('RimWorldCoop.dll', 'RimWorldCoop.Networking.dll', 'RimWorldCoop.Simulation.dll')
     foreach ($assembly in $modAssemblies) {
         Copy-Item -LiteralPath (Join-Path $repo "1.7/Assemblies/$assembly") -Destination $assemblyDirectory
     }
     foreach ($file in @('LoadFolders.xml', 'README.md', 'LICENSE')) {
         Copy-Item -LiteralPath (Join-Path $repo $file) -Destination $mod
     }
-    $modZip = Join-Path $out "TurboTick-$version-mod-1.7.zip"
+    $modZip = Join-Path $out "RimWorldCoop-$version-mod-1.7.zip"
     Create-Package $mod $modZip $true
 
     Reset-OutputDirectory $headless
-    Copy-Item -LiteralPath $mod -Destination (Join-Path $headless 'TurboTick') -Recurse
+    Copy-Item -LiteralPath $mod -Destination (Join-Path $headless 'RimWorldCoop') -Recurse
     foreach ($directory in @('scripts/steamcmd', 'deploy/container')) {
         New-Item (Join-Path $headless $directory) -ItemType Directory -Force | Out-Null
     }
     foreach ($file in @('scripts/steamcmd/install-server.sh', 'scripts/steamcmd/install-server.ps1',
-        'deploy/README.md', 'deploy/turbotick-headless.service', 'docker-compose.yml', '.env.example', 'README.md', 'LICENSE')) {
+        'deploy/README.md', 'deploy/rimworld-coop-server.service', 'docker-compose.yml', '.env.example', 'README.md', 'LICENSE')) {
         Copy-Item -LiteralPath (Join-Path $repo $file) -Destination (Join-Path $headless $file)
     }
     foreach ($file in Get-ChildItem (Join-Path $repo 'deploy/container') -File) {
         Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $headless 'deploy/container')
     }
-    $headlessZip = Join-Path $out "TurboTick-$version-headless-installer.zip"
+    $headlessZip = Join-Path $out "RimWorldCoop-$version-headless-installer.zip"
     Create-Package $headless $headlessZip
     Assert-Package $modZip $modAssemblies
     Assert-Package $headlessZip $modAssemblies
@@ -159,11 +159,11 @@ try {
     # rolling back to 0.6.0.
     $coordinatorDir = Join-Path $out 'coordinator'
     if (Test-Path -LiteralPath $coordinatorDir) { Remove-Item -LiteralPath $coordinatorDir -Recurse -Force }
-    Run-Dotnet @('publish', (Join-Path $repo 'Server/TurboTick.Server.csproj'), '-c', 'Release', '-r', 'linux-x64',
+    Run-Dotnet @('publish', (Join-Path $repo 'Server/RimWorldCoop.Server.csproj'), '-c', 'Release', '-r', 'linux-x64',
         '--self-contained', 'true', '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
         '-o', $coordinatorDir)
-    $coordinator = Join-Path $out "TurboTick-$version-coordinator-linux-x64"
-    Move-Item -LiteralPath (Join-Path $coordinatorDir 'TurboTick.Server') -Destination $coordinator -Force
+    $coordinator = Join-Path $out "RimWorldCoop-$version-coordinator-linux-x64"
+    Move-Item -LiteralPath (Join-Path $coordinatorDir 'RimWorldCoop.Server') -Destination $coordinator -Force
     Remove-Item -LiteralPath $coordinatorDir -Recurse -Force
     if (-not (Test-Path -LiteralPath $coordinator)) { throw 'Coordinator publish produced no binary.' }
     $hashes = Get-FileHash -LiteralPath $modZip, $headlessZip, $coordinator -Algorithm SHA256

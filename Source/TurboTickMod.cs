@@ -2,22 +2,22 @@ using HarmonyLib;
 using UnityEngine;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>RimWorld 1.7 client. The bundled server/protocol are independent from other multiplayer mods.</summary>
-public class TurboTickMod : Mod
+public class RimWorldCoopMod : Mod
 {
-    public static TurboTickSettings Settings = null!;
+    public static RimWorldCoopSettings Settings = null!;
     public static Harmony Harmony = null!;
 
-    public TurboTickMod(ModContentPack content) : base(content)
+    public RimWorldCoopMod(ModContentPack content) : base(content)
     {
-        Settings = GetSettings<TurboTickSettings>();
+        Settings = GetSettings<RimWorldCoopSettings>();
         TurboState.InitializeLocal(Settings);
         LongEventHandler.ExecuteWhenFinished(Bootstrap.Init);
     }
 
-    public override string SettingsCategory() => "TurboTick";
+    public override string SettingsCategory() => "RimWorldCoop";
     public override void DoSettingsWindowContents(Rect inRect)
     {
         RoomConnection.Pump();
@@ -36,17 +36,17 @@ public static class Bootstrap
         done = true;
         try
         {
-            TurboTickMod.Harmony = new Harmony("lumidust.turbotick");
+            RimWorldCoopMod.Harmony = new Harmony("lumidust.rimworld-coop");
             // Def lists are already loaded here, so this is the earliest point a mod can still change their
             // order - and it needs no patch, so nothing can install too late for it.
             DefLoadOrder.Apply();
-            Log.Message("[TurboTick] Def 加载顺序：" + DefLoadOrder.Describe());
+            Log.Message("[RimWorldCoop] Def 加载顺序：" + DefLoadOrder.Describe());
             // Work givers of equal priority keep their load order, and the first one that answers wins.
             DefLoadOrder.ApplyWorkGiverOrder();
-            Log.Message("[TurboTick] 工作优先级顺序：" + DefLoadOrder.DescribeWorkGivers());
-            TickRatePatch.Install(TurboTickMod.Harmony);
+            Log.Message("[RimWorldCoop] 工作优先级顺序：" + DefLoadOrder.DescribeWorkGivers());
+            TickRatePatch.Install(RimWorldCoopMod.Harmony);
             // Each gameplay patch is installed separately so one moved method cannot disable the rest.
-            PatchInstaller.InstallAll(TurboTickMod.Harmony);
+            PatchInstaller.InstallAll(RimWorldCoopMod.Harmony);
             // Installed for every `-headless` process, not only for the server and the simulation participant.
             // A display replica sets neither of those two mode flags, but it is still a headless process: the
             // engine runs its bare `while` loop for it too, so without this patch nothing caps its frame rate
@@ -54,7 +54,7 @@ public static class Bootstrap
             // CPU (`帧间隔 最差 0.75s / 停顿 8 次`, `停顿期本端循环 1-1190 次`).
             if (HeadlessRuntime.HeadlessProcess)
             {
-                TurboTickMod.Harmony.CreateClassProcessor(typeof(HeadlessUpdatePatch)).Patch();
+                RimWorldCoopMod.Harmony.CreateClassProcessor(typeof(HeadlessUpdatePatch)).Patch();
             }
             if (HeadlessRuntime.Active)
             {
@@ -75,7 +75,7 @@ public static class Bootstrap
             CompatibilityManifest.DetectUpdates();
             // GUI/update come from GameComponent; headless also pumps from Root on the title screen.
         }
-        catch (Exception error) { Log.Error("[TurboTick] 初始化失败：" + error); }
+        catch (Exception error) { Log.Error("[RimWorldCoop] 初始化失败：" + error); }
     }
 }
 

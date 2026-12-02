@@ -1,4 +1,4 @@
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>
 /// Colony-wide UI actions that cannot be replayed safely (trade, caravan forming) are gated instead of

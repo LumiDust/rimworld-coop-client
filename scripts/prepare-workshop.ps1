@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 if (-not $PackageDirectory) { $PackageDirectory = $repo }
-if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repo 'workshop-local/TurboTick' }
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repo 'workshop-local/RimWorldCoop' }
 $source = [IO.Path]::GetFullPath($PackageDirectory)
 $target = [IO.Path]::GetFullPath($OutputDirectory)
 $sep = [IO.Path]::DirectorySeparatorChar
@@ -15,19 +15,19 @@ foreach ($tree in @('About', 'Languages', '1.7')) {
         throw 'The output must not be inside a copied source directory.'
     }
 }
-$assemblies = @('TurboTick.dll', 'TurboTick.Networking.dll', 'TurboTick.Simulation.dll')
+$assemblies = @('RimWorldCoop.dll', 'RimWorldCoop.Networking.dll', 'RimWorldCoop.Simulation.dll')
 $required = @('About/About.xml', 'About/Preview.png', 'LoadFolders.xml', 'LICENSE') + @($assemblies | ForEach-Object { "1.7/Assemblies/$_" })
 foreach ($file in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) { throw "Missing $file; build the client first." }
 }
 $about = [xml](Get-Content -LiteralPath (Join-Path $source 'About/About.xml') -Raw)
-if ($about.ModMetaData.packageId -ne 'lumidust.turbotick' -or $about.ModMetaData.name -ne 'TurboTick') {
-    throw 'The source is not the canonical TurboTick mod.'
+if ($about.ModMetaData.packageId -ne 'lumidust.rimworld-coop' -or $about.ModMetaData.name -ne 'RimWorldCoop') {
+    throw 'The source is not the canonical RimWorldCoop mod.'
 }
 $existingAbout = Join-Path $target 'About/About.xml'
 if (Test-Path -LiteralPath $existingAbout) {
     $existing = [xml](Get-Content -LiteralPath $existingAbout -Raw)
-    if ($existing.ModMetaData.packageId -ne 'lumidust.turbotick') { throw 'The output belongs to a different mod.' }
+    if ($existing.ModMetaData.packageId -ne 'lumidust.rimworld-coop') { throw 'The output belongs to a different mod.' }
 }
 $idPath = Join-Path $target 'About/PublishedFileId.txt'
 $idBackup = Join-Path $repo 'workshop-local/PublishedFileId.txt'

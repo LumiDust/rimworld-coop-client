@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Every pawn's titles, favor and permits, for a replica whose royalty tracker never changes.
 ///
@@ -140,7 +140,7 @@ internal static class RoyaltySync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] royalty publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] royalty publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -311,7 +311,7 @@ internal static class RoyaltySync
         catch (Exception error)
         {
             if (ApplyFailures++ < 8)
-                Log.Warning("[TurboTick] 恢复爵位失败 id=" + state.Pawn + "：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 恢复爵位失败 id=" + state.Pawn + "：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

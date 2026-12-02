@@ -1,11 +1,11 @@
 using System.Globalization;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Shared-colony session: the controller publishes the world, everyone loads the same save, and player
@@ -67,7 +67,7 @@ public static class SharedColony
         lastCheckpointTick = info.SnapshotTick;
         // Stay in LoadingWorld until the snapshot is actually in the game; commands must not apply to the
         // previous colony, which is still resident while the download runs.
-        Log.Message($"[TurboTick] 共享殖民地已开始：epoch={info.Epoch} tick={info.Tick} world={manifest.Id}");
+        Log.Message($"[RimWorldCoop] 共享殖民地已开始：epoch={info.Epoch} tick={info.Tick} world={manifest.Id}");
     }
 
     public static void OnTick(int tick) => Session.Barrier.Publish(tick);
@@ -83,7 +83,7 @@ public static class SharedColony
             if (command.Tick >= applied) continue;
             lateCommands++;
             if (lateCommands == 1 || lateCommands % 100 == 0)
-                Log.Warning($"[TurboTick cmd] 迟到命令：seq={command.Sequence} tick={command.Tick} 已过 {applied - command.Tick} tick"
+                Log.Warning($"[RimWorldCoop cmd] 迟到命令：seq={command.Sequence} tick={command.Tick} 已过 {applied - command.Tick} tick"
                     + $"（累计 {lateCommands} 条）。迟到命令只能在本端边界补执行，是分叉源。");
         }
         // Diagnostic: distinguishes "the command never arrived" from "it arrived and was rejected". The
@@ -94,8 +94,8 @@ public static class SharedColony
             var accepted = 0;
             foreach (var command in commands) if (Session.Commands.Accept(command)) accepted++;
             if (accepted != commands.Count)
-                Log.Warning($"[TurboTick cmd] 收到 {commands.Count} 条，仅接受 {accepted} 条（重复或序号回退）");
-            else Log.Message($"[TurboTick cmd] 收到 {commands.Count} 条 seq {commands[0].Sequence}..{commands[^1].Sequence}");
+                Log.Warning($"[RimWorldCoop cmd] 收到 {commands.Count} 条，仅接受 {accepted} 条（重复或序号回退）");
+            else Log.Message($"[RimWorldCoop cmd] 收到 {commands.Count} 条 seq {commands[0].Sequence}..{commands[^1].Sequence}");
             return;
         }
         foreach (var command in commands) Session.Commands.Accept(command);
@@ -104,7 +104,7 @@ public static class SharedColony
     private static long lateCommands;
 
     private static readonly bool TraceCommands = Environment.GetCommandLineArgs()
-        .Any(a => a.Equals("-turbotick-trace-commands", StringComparison.OrdinalIgnoreCase));
+        .Any(a => a.Equals("-rimworld-coop-trace-commands", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Publishes a captured action.
     ///
@@ -328,20 +328,20 @@ public static class SharedColony
     private static bool reportingArmed;
     // Diagnostic override: a divergence between two samples is otherwise reported only as a bucket.
     private static readonly int HashEvery = Math.Max(1,
-        int.TryParse(Environment.GetEnvironmentVariable("TURBOTICK_HASH_EVERY"), out var every) ? every : 60);
+        int.TryParse(Environment.GetEnvironmentVariable("RWCOOP_HASH_EVERY"), out var every) ? every : 60);
     // With per-tick sampling the always-on probe is pawn-only; this window forces the full colony so a
     // divergence caused by things can be seen at the exact tick it starts.
-    private static readonly int FullFrom = int.TryParse(Environment.GetEnvironmentVariable("TURBOTICK_HASH_FULL_FROM"), out var from) ? from : -1;
-    private static readonly int FullTo = int.TryParse(Environment.GetEnvironmentVariable("TURBOTICK_HASH_FULL_TO"), out var to) ? to : -1;
+    private static readonly int FullFrom = int.TryParse(Environment.GetEnvironmentVariable("RWCOOP_HASH_FULL_FROM"), out var from) ? from : -1;
+    private static readonly int FullTo = int.TryParse(Environment.GetEnvironmentVariable("RWCOOP_HASH_FULL_TO"), out var to) ? to : -1;
     // Instruments that only emit when something goes wrong cannot be validated by a run where nothing does: a
     // clean run and a broken instrument that always returns the same value look identical. These two make the
     // probe self-attesting.
-    //   TURBOTICK_PROBE_LOG_EVERY=600   write the stage/draw snapshot to the log every N ticks
-    //   TURBOTICK_PROBE_DUMP_AT=600,1200  write a divergence dump at these exact ticks regardless of divergence
+    //   RWCOOP_PROBE_LOG_EVERY=600   write the stage/draw snapshot to the log every N ticks
+    //   RWCOOP_PROBE_DUMP_AT=600,1200  write a divergence dump at these exact ticks regardless of divergence
     private static readonly int ProbeLogEvery = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_LOG_EVERY"), out var probeEvery) ? probeEvery : 0;
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_LOG_EVERY"), out var probeEvery) ? probeEvery : 0;
     private static readonly HashSet<int> ProbeDumpAt = new(
-        (Environment.GetEnvironmentVariable("TURBOTICK_PROBE_DUMP_AT") ?? string.Empty)
+        (Environment.GetEnvironmentVariable("RWCOOP_PROBE_DUMP_AT") ?? string.Empty)
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(part => int.TryParse(part, out var value) ? value : -1)
             .Where(value => value >= 0));
@@ -389,14 +389,14 @@ public static class SharedColony
                 // Self-attesting output: without this, "no divergence" and "the probe is broken and returns one
                 // constant on both peers" produce the same evidence.
                 if (ProbeLogEvery > 0 && tick % ProbeLogEvery == 0)
-                    Log.Message($"[TurboTick probe] tick={tick} {TickStages.Describe()} "
+                    Log.Message($"[RimWorldCoop probe] tick={tick} {TickStages.Describe()} "
                         + $"iter={SimulationRandom.Iterations()} pawns={pawnOnly.Count(r => r.StartsWith("p:", StringComparison.Ordinal))} "
                         + pawnOnly.FirstOrDefault(r => r.StartsWith("shared=", StringComparison.Ordinal))
                         // Issued vs written vs arrived is the three-way split that located the field failure:
                         // `pubgate sent` only proves the call was made, the write completes later on a worker.
                         + " " + PublishGate.Counters());
                 if (ProbeDumpAt.Contains(tick))
-                    DivergenceDump.Write(tick, "手动触发（TURBOTICK_PROBE_DUMP_AT）");
+                    DivergenceDump.Write(tick, "手动触发（RWCOOP_PROBE_DUMP_AT）");
                 // One category, and the coordinator recognises a single-category sample as the per-tick probe and
                 // names it accordingly. Reporting a single slot used to be labelled "位置" whatever had actually
                 // differed, and reporting the same hash in every slot was worse - it claimed eight categories
@@ -417,12 +417,12 @@ public static class SharedColony
             }
             catch (Exception dumpError)
             {
-                Log.Warning("[TurboTick] 分叉快照缓存失败：" + dumpError.Message);
+                Log.Warning("[RimWorldCoop] 分叉快照缓存失败：" + dumpError.Message);
             }
             SimulationDiagnostics.Hash(tick, hash, categories, HashEvery == 1 ? pawns : null);
             RoomConnection.TrackReport(RoomConnection.ReportHash(tick, hash, categories));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 状态哈希计算失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 状态哈希计算失败：" + error.Message); }
     }
 
     /// <summary>The job name used for the shared hash.
@@ -824,14 +824,14 @@ public static class SharedColony
 
     public static void OnDesync(int tick, string detail)
     {
-        Log.Error($"[TurboTick] 检测到状态分叉（tick {tick}，类别 {detail}）。");
+        Log.Error($"[RimWorldCoop] 检测到状态分叉（tick {tick}，类别 {detail}）。");
         SimulationDiagnostics.Divergence(tick, detail);
         // Always on, and cheap until it fires: one line per entity so the two peers' files can be diffed and
         // the first differing thing named. The opt-in journal above needs a launch flag and reached 347 MB in
         // 13 minutes, so the run that actually diverged was the one without it.
         DivergenceDump.Write(tick, detail);
         pendingDesync = $"状态分叉：tick {tick}（{detail}）与其他玩家不一致";
-        var settings = TurboTickMod.Settings;
+        var settings = RimWorldCoopMod.Settings;
         // Pausing first is the whole point: a silent rewind loses everything since the checkpoint and hides
         // which field actually differed. With the world still on screen the players can see the divergence
         // and choose. MU pauses on desync for the same reasons.
@@ -847,7 +847,7 @@ public static class SharedColony
             if (!NativeSpeedSync.RequestRoomPause())
             {
                 pendingDesyncNote = "（本端无控速权限，未暂停；由控制者决定是否暂停）";
-                Log.Warning("[TurboTick] 分叉后无法暂停房间：本端不是控制者。");
+                Log.Warning("[RimWorldCoop] 分叉后无法暂停房间：本端不是控制者。");
             }
             // The server reports every divergent tick; without this the dialog would stack once a second.
             if (Clock.Now - lastRecoveryAt < 60f) return;
@@ -861,7 +861,7 @@ public static class SharedColony
         // persistent divergence cannot become a reconnect storm.
         if (Clock.Now - lastRecoveryAt < 60f) return;
         lastRecoveryAt = Clock.Now;
-        Log.Message("[TurboTick] 自动恢复：重新连接并从检查点追赶。");
+        Log.Message("[RimWorldCoop] 自动恢复：重新连接并从检查点追赶。");
         RoomConnection.ReconnectFromFault();
     }
 
@@ -870,21 +870,21 @@ public static class SharedColony
         try
         {
             Find.WindowStack.Add(new Dialog_MessageBox(
-                TurboTickSettings.T("TurboTick_DesyncBody", tick, detail) + pendingDesyncNote,
-                TurboTickSettings.T("TurboTick_DesyncReload"), () =>
+                RimWorldCoopSettings.T("RimWorldCoop_DesyncBody", tick, detail) + pendingDesyncNote,
+                RimWorldCoopSettings.T("RimWorldCoop_DesyncReload"), () =>
                 {
                     if (Clock.Now - lastRecoveryAt < 60f) return;
                     lastRecoveryAt = Clock.Now;
-                    Log.Message("[TurboTick] 手动恢复：重新连接并从检查点追赶。");
+                    Log.Message("[RimWorldCoop] 手动恢复：重新连接并从检查点追赶。");
                     // Leaving Playing here is what makes the reload safe: the old colony stops accepting
                     // input and command intake is dropped before the replacement world arrives.
                     Session.Fault(pendingDesync);
                     RoomConnection.ReconnectFromFault();
                 },
-                TurboTickSettings.T("TurboTick_DesyncStay"), null,
-                TurboTickSettings.T("TurboTick_DesyncTitle")));
+                RimWorldCoopSettings.T("RimWorldCoop_DesyncStay"), null,
+                RimWorldCoopSettings.T("RimWorldCoop_DesyncTitle")));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 分叉提示窗失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 分叉提示窗失败：" + error.Message); }
     }
 
     private static bool loadPending;
@@ -991,8 +991,8 @@ public static class SharedColony
     {
         // The HUD reads RoomConnection.Status, so loading completion has to reach it: setting only the log
         // left a peer that was already ticking still showing "正在载入共享存档".
-        RoomConnection.ReportStatus(TurboTickSettings.T("TurboTick_HudSynced", Session.Barrier.AppliedTick));
-        Log.Message("[TurboTick] 共享殖民地已载入并开始");
+        RoomConnection.ReportStatus(RimWorldCoopSettings.T("RimWorldCoop_HudSynced", Session.Barrier.AppliedTick));
+        Log.Message("[RimWorldCoop] 共享殖民地已载入并开始");
     }
 
     /// <summary>The tick the current world finished loading on. A checkpoint published at this tick would
@@ -1011,8 +1011,8 @@ public static class SharedColony
         Session.Fault("载入共享存档失败：" + reason);
         // The HUD reads RoomConnection.Status, so a failed load has to reach it too; otherwise the player
         // keeps reading "正在载入共享存档" on a session that already faulted.
-        RoomConnection.ReportStatus(TurboTickSettings.T("TurboTick_SharedFault", reason));
-        Log.Error("[TurboTick] " + reason);
+        RoomConnection.ReportStatus(RimWorldCoopSettings.T("RimWorldCoop_SharedFault", reason));
+        Log.Error("[RimWorldCoop] " + reason);
     }
 
     /// <summary>Applies commands whose tick has arrived. Also used while paused so late commands still land.</summary>

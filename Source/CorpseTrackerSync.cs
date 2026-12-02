@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The unnatural corpse's state machine, carried whole (round 164).
 ///
@@ -98,7 +98,7 @@ internal static class CorpseTrackerSync
         catch (Exception error)
         {
             Unresolved++;
-            Log.Warning("[TurboTick] corpse tracker apply failed: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] corpse tracker apply failed: " + error.GetType().Name + ": " + error.Message);
         }
     }
 

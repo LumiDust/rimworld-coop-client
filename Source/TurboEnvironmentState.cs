@@ -3,7 +3,7 @@ using RimWorld;
 using Verse;
 using Verse.Noise;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Native managers omit these history-bearing fields from ordinary saves. A shared checkpoint
 /// must resume the same environment scan and lazy-noise state instead of silently starting them over.</summary>

@@ -7,7 +7,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Reports whether the right-click chokepoint is attached, and what it would sample.
 ///
@@ -36,7 +36,7 @@ internal static class FloatMenuHookProbe
     {
         // The instance id, read off the live Harmony object rather than duplicated as a literal: a second copy of this
         // string had already drifted once in `ModPatchAudit`.
-        var ours = TurboTickMod.Harmony?.Id ?? string.Empty;
+        var ours = RimWorldCoopMod.Harmony?.Id ?? string.Empty;
         var report = new StringBuilder();
         report.Append("右键菜单捕获：");
 

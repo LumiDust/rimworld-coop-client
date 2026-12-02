@@ -1,6 +1,6 @@
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Per-game settings only; sockets and server policy are transient, never serialized into a save.</summary>
 public class TurboGameComponent : GameComponent
@@ -66,7 +66,7 @@ public class TurboGameComponent : GameComponent
 
     public override void StartedNewGame()
     {
-        if (!TurboState.Authority.SessionRequested) TurboState.InitializeLocal(TurboTickMod.Settings);
+        if (!TurboState.Authority.SessionRequested) TurboState.InitializeLocal(RimWorldCoopMod.Settings);
         if (ownerGame is not null)
         {
             if (HeadlessRuntime.Active) HeadlessRuntime.GameReady(ownerGame, null, newGame: true);
@@ -81,7 +81,7 @@ public class TurboGameComponent : GameComponent
         MultiplayerHosting.Update();
         RoomConnection.AutoConnectOnce();
         SharedColony.Update();
-        // The acceptance script used to run only from the headless pump, so passing -turbotick-acceptance to
+        // The acceptance script used to run only from the headless pump, so passing -rimworld-coop-acceptance to
         // a GUI client silently did nothing. Same pump, same flag, both entry points.
         AcceptanceRun.Update();
         // Outside any tick on purpose: the scripted zone drag needs `PlayerActing`, which is false during a tick.

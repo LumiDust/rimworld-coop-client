@@ -3,7 +3,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Reports, for every loaded <c>Designator</c> type, whether committing a cell would publish a command.
 ///

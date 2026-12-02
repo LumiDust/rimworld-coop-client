@@ -3,7 +3,7 @@ using HarmonyLib;
 using RimWorld.Planet;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>WorldPawns.WorldPawnsTick populates tmpPawnsToTick from pawnsAlive (a HashSet of pawns).
 /// HashSet enumeration order is non-deterministic across processes. Sorting tmpPawnsToTick by

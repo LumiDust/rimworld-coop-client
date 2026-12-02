@@ -3,7 +3,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Records what a haul into a construction frame actually deposited, on whichever peer is authoritative.
@@ -27,7 +27,7 @@ namespace TurboTick;
 [HarmonyPatch(typeof(Toils_Haul), nameof(Toils_Haul.DepositHauledThingInContainer))]
 internal static class ConstructionDepositProbePatch
 {
-    private const string LogTag = "[TurboTick 建造]";
+    private const string LogTag = "[RimWorldCoop 建造]";
 
     private static void Postfix(Toil __result, TargetIndex containerInd)
     {

@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>一个玩家「在看什么」：哪张地图、选中了谁、相机在哪。
 ///
@@ -85,7 +85,7 @@ public sealed class SessionViewFile
 /// 为什么不写进存档：存档是「世界状态」，视图是「会话状态」。基线下发直接把 `.rws` 推给客户端，
 /// 存档里多一个玩家的相机坐标毫无意义，反而会在两端来回覆盖。
 ///
-/// 这个类不引用 Verse，所以能被单测直接覆盖（`Tests/TurboTick.Tests.csproj` 引用 Networking）。</summary>
+/// 这个类不引用 Verse，所以能被单测直接覆盖（`Tests/RimWorldCoop.Tests.csproj` 引用 Networking）。</summary>
 public sealed class SessionViewStore
 {
     private static readonly JsonSerializerOptions FileOptions = new(JsonSerializerDefaults.Web)

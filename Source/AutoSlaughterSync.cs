@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Auto-slaughter limits, per map and per animal species.
 ///
@@ -90,7 +90,7 @@ internal static class AutoSlaughterSync
         catch (Exception error)
         {
             Failures++;
-            Log.Warning("[TurboTick] AutoSlaughterSync 打包失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] AutoSlaughterSync 打包失败：" + error.GetType().Name + ": " + error.Message);
             return null;
         }
         return rows.Count > 0 ? rows : null;
@@ -133,7 +133,7 @@ internal static class AutoSlaughterSync
         catch (Exception error)
         {
             Failures++;
-            Log.Warning("[TurboTick] AutoSlaughterSync 应用失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] AutoSlaughterSync 应用失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

@@ -5,11 +5,11 @@ using System.Linq;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using UnityEngine;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Letters and messages the host raised, rebuilt on a replica that will never raise them itself.
 ///
@@ -93,7 +93,7 @@ internal static class LetterSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] letter publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] letter publish: " + error.GetType().Name + ": " + error.Message);
         }
         return (letters, messages);
     }
@@ -201,7 +201,7 @@ internal static class LetterSync
             fragment = ScribeBridge.SaveOrNull(letter);
             if (fragment is { Length: > MaxFragment })
             {
-                Log.Warning($"[TurboTick] 抉择信件 {defName} 片段 {fragment.Length} 字符，超过上限，退回只读");
+                Log.Warning($"[RimWorldCoop] 抉择信件 {defName} 片段 {fragment.Length} 字符，超过上限，退回只读");
                 fragment = null;
             }
         }
@@ -220,7 +220,7 @@ internal static class LetterSync
             var def = DefDatabase<LetterDef>.GetNamedSilentFail(state.Def);
             if (def is null)
             {
-                Log.Warning("[TurboTick] 收到未知信件类型 " + state.Def + "，跳过（标题：" + state.Label + "）");
+                Log.Warning("[RimWorldCoop] 收到未知信件类型 " + state.Def + "，跳过（标题：" + state.Label + "）");
                 return;
             }
             // A letter whose class cannot be rebuilt (a `ChoiceLetter_*` holding the pawn it is about) arrives as a
@@ -247,13 +247,13 @@ internal static class LetterSync
                     return;
                 }
                 // A failed load leaves a half-filled object; it is dropped, not shown.
-                Log.Warning("[TurboTick] 抉择信件 " + state.Def + " 片段无法应用，退回只读");
+                Log.Warning("[RimWorldCoop] 抉择信件 " + state.Def + " 片段无法应用，退回只读");
             }
             if (state.Choices && !typeof(StandardLetter).IsAssignableFrom(def.letterClass))
             {
                 var plain = DefDatabase<LetterDef>.GetNamedSilentFail("ThreatBig") ?? def;
                 if (!downgradesReported.Add(state.Def))
-                    Log.Message("[TurboTick] 信件类型 " + state.Def + "（" + def.letterClass?.Name
+                    Log.Message("[RimWorldCoop] 信件类型 " + state.Def + "（" + def.letterClass?.Name
                         + "）需要本地抉择状态，副本以只读信件呈现；选项请到主机端操作。");
                 letter = LetterMaker.MakeLetter(state.Label, state.Text, plain);
                 LettersDowngraded++;
@@ -267,7 +267,7 @@ internal static class LetterSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] letter apply failed (" + state.Def + "): " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] letter apply failed (" + state.Def + "): " + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -386,7 +386,7 @@ internal static class LetterSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] message apply failed: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] message apply failed: " + error.GetType().Name + ": " + error.Message);
         }
     }
 

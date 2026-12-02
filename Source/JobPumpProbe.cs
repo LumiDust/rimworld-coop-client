@@ -2,7 +2,7 @@ using HarmonyLib;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Counts the job-tracker interval pump and the job-expiry decision that lives inside it.
 ///
@@ -64,7 +64,7 @@ internal static class JobPumpProbe
         var game = Find.TickManager?.TicksGame ?? 0;
         if (game - lastReportTick < 1800) return;
         lastReportTick = game;
-        Log.Warning("[TurboTick 工作泵] " + Summary() + "；" + Explain(pawn));
+        Log.Warning("[RimWorldCoop 工作泵] " + Summary() + "；" + Explain(pawn));
     }
 }
 

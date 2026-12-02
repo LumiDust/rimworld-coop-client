@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Reports the `healthState` field: what the authority has, and what a replica would end at.
 ///

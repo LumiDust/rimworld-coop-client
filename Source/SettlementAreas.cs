@@ -6,7 +6,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Draws each settlement's land as a vanilla <c>Area</c>, so the player can see whose ground they are on.
 ///
@@ -115,7 +115,7 @@ internal static class SettlementAreas
         catch (Exception error)
         {
             LastFailure = error.GetType().Name + ": " + error.Message;
-            Log.Warning("[TurboTick] settlement areas: " + LastFailure);
+            Log.Warning("[RimWorldCoop] settlement areas: " + LastFailure);
         }
     }
 

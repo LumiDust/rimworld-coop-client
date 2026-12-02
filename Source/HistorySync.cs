@@ -5,10 +5,10 @@ using System.Globalization;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The colony's history-event table, applied on a replica so the faction dialog's "recent events" is not frozen.
 ///
@@ -80,7 +80,7 @@ internal static class HistorySync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] history touched: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] history touched: " + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -193,7 +193,7 @@ internal static class HistorySync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] history publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] history publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -272,7 +272,7 @@ internal static class HistorySync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] history apply failed ({state.Def}|{state.Faction}): "
+                Log.Warning($"[RimWorldCoop] history apply failed ({state.Def}|{state.Faction}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

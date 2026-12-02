@@ -2,7 +2,7 @@ using System.Reflection;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// The light grid is a cache derived from the light sources, and vanilla refreshes it from
@@ -167,7 +167,7 @@ internal static class SharedMapComponentCadence
 /// tale tracking. <see cref="Verse.Game.UpdatePlay"/> updates them every frame, so two peers ran different
 /// incident timing from the same save.
 ///
-/// TurboTick's own component must keep running even while the rest are held: it is the pump that processes
+/// RimWorldCoop's own component must keep running even while the rest are held: it is the pump that processes
 /// network messages, so skipping it stops the peer from ever hearing the server. That mistake froze a peer
 /// immediately after it published a colony - the phase moved to LoadingWorld, the gate closed, and the
 /// message that would have finished the load was never read.
@@ -213,7 +213,7 @@ internal static class SharedDeterminismGuard
         DebugSettings.fastEcology = false;
         if (warned) return;
         warned = true;
-        Log.Warning("[TurboTick] 已关闭「快速生态」开发选项：它让每个 tick 前进 2000，会直接破坏共享时间线。");
+        Log.Warning("[RimWorldCoop] 已关闭「快速生态」开发选项：它让每个 tick 前进 2000，会直接破坏共享时间线。");
     }
 }
 
@@ -266,7 +266,7 @@ internal static class SharedGameClock
                 if (-delta < ClockStampShift.Tolerance) { ClockStampShift.NoteSmallDrift(); RewindsSkipped++; return; }
                 RewindsAccepted++;
                 if (RewindsAccepted <= 5)
-                    Log.Warning($"[TurboTick] 游戏时钟回拨 {current} → {logicalTick}（{-delta} tick）："
+                    Log.Warning($"[RimWorldCoop] 游戏时钟回拨 {current} → {logicalTick}（{-delta} tick）："
                         + "所有 last*/startTick/spawnedTick 戳同步回拨，否则它们会落在未来、让工作与移动永久停止。");
                 ShiftColonyStamps(delta);
             }
@@ -274,7 +274,7 @@ internal static class SharedGameClock
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 无法对齐游戏时钟：" + error.Message);
+            Log.Warning("[RimWorldCoop] 无法对齐游戏时钟：" + error.Message);
         }
     }
 
@@ -293,6 +293,6 @@ internal static class SharedGameClock
                     ClockStampShift.Shift(pawn.pather, delta, maxDepth: 1);
                 }
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 时钟戳平移失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 时钟戳平移失败：" + error.Message); }
     }
 }

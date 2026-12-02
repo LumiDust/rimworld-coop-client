@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading.Channels;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>A standalone authority for compatibility, roles, rate policies, and snapshot downloads.</summary>
 public sealed partial class DedicatedServer : IAsyncDisposable
@@ -80,7 +80,7 @@ public sealed partial class DedicatedServer : IAsyncDisposable
     private readonly List<GameCommand> _history = [];
     private readonly ConcurrentDictionary<int, string> _firstHashAtTick = new();
     /// <summary>Sampling shapes already reported as incomparable, so the warning is one line per pair rather
-    /// than one per tick. A peer using TURBOTICK_HASH_EVERY=1 hashes a pawn-only projection, which cannot be
+    /// than one per tick. A peer using RWCOOP_HASH_EVERY=1 hashes a pawn-only projection, which cannot be
     /// compared with the full-colony hash of a peer using the default.</summary>
     private readonly HashSet<(int Theirs, int Mine)> _incomparableShapes = [];
     private readonly ConcurrentDictionary<int, string[]> _firstCategoriesAtTick = new();
@@ -561,7 +561,7 @@ public sealed partial class DedicatedServer : IAsyncDisposable
                 Mods = Volatile.Read(ref _lockedMods),
                 CheckpointOwner = _checkpointOwnerId == peer.Id,
                 PlayerId = peer.Id, Players = CapturePlayers(peer), Epoch = Epoch,
-                // 客户端把它写进 `<profile>\Config\TurboTick\player-token.txt`，下次握手带回来。
+                // 客户端把它写进 `<profile>\Config\RimWorldCoop\player-token.txt`，下次握手带回来。
                 PlayerToken = peer.PlayerToken
             });
             peer.Joined = true; // No other broadcast can overtake Welcome on this peer's FIFO.
@@ -1601,7 +1601,7 @@ public sealed partial class DedicatedServer : IAsyncDisposable
                 && theirs.Length != mine.Length)
             {
                 // Different numbers of categories means the two peers did not sample the same projection at all
-                // (TurboTick's diagnostic switches, e.g. TURBOTICK_HASH_EVERY=1, hash a pawn-only projection
+                // (RimWorldCoop's diagnostic switches, e.g. RWCOOP_HASH_EVERY=1, hash a pawn-only projection
                 // instead of the full colony). Their hashes are then incomparable by construction, and calling
                 // that a desync pauses a healthy room. Say so once instead of reporting a fake divergence.
                 if (_incomparableShapes.Add((theirs.Length, mine.Length)))

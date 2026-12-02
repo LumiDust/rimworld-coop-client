@@ -1,13 +1,13 @@
 using System.Net.Sockets;
 using RimWorld.Planet;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using UnityEngine;
 using Verse;
-using static TurboTick.TurboTickSettings;
-using RemotePresence = TurboTick.Networking.PlayerPresence;
+using static RimWorldCoop.RimWorldCoopSettings;
+using RemotePresence = RimWorldCoop.Networking.PlayerPresence;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Wall-clock presentation only. Never runs from a simulation tick, captures an input command,
 /// writes a save, or uses Verse.Rand. All game/GUI access stays on the main thread.</summary>
@@ -104,7 +104,7 @@ internal static class PlayerPresence
             WorldRendererUtility.WorldSelected)
             return new PresenceUpdate(epoch, Activity: activity);
         var mouse = UI.MousePositionOnUIInverted;
-        var visible = TurboTickMod.Settings.showPlayerCursors && Application.isFocused &&
+        var visible = RimWorldCoopMod.Settings.showPlayerCursors && Application.isFocused &&
             mouse.x >= 0 && mouse.x < UI.screenWidth && mouse.y >= 0 && mouse.y < UI.screenHeight - 40 &&
             !TurboHud.Contains(mouse) && !Find.WindowStack.MouseObscuredNow &&
             !Find.WindowStack.AnyWindowAbsorbingAllInput;
@@ -121,7 +121,7 @@ internal static class PlayerPresence
     internal static void Draw()
     {
         var client = RoomConnection.Client;
-        if (client?.IsConnected != true || !TurboTickMod.Settings.showPlayerCursors ||
+        if (client?.IsConnected != true || !RimWorldCoopMod.Settings.showPlayerCursors ||
             Current.ProgramState != ProgramState.Playing || SharedColony.Session.Phase != SharedPhase.Playing ||
             SharedColony.Session.Epoch != client.PresenceEpoch || Find.CurrentMap is not { } map ||
             WorldRendererUtility.WorldSelected || Find.WindowStack.AnyWindowAbsorbingAllInput ||
@@ -189,16 +189,16 @@ internal static class PlayerPresence
     {
         var state = player.Id == RoomConnection.Client?.PlayerId ? LocalState : presence?.State;
         if (state is null || (player.Id != RoomConnection.Client?.PlayerId &&
-            Environment.TickCount64 - presence!.UpdatedAtMilliseconds > PresenceRules.StaleMilliseconds)) return T("TurboTick_HudStale");
+            Environment.TickCount64 - presence!.UpdatedAtMilliseconds > PresenceRules.StaleMilliseconds)) return T("RimWorldCoop_HudStale");
         return state.Activity switch
         {
-            PlayerActivity.Lobby => T("TurboTick_HudLobby"),
-            PlayerActivity.Synchronizing => T("TurboTick_HudSyncing"),
-            PlayerActivity.Faulted => T("TurboTick_HudFaulted"),
-            _ when state.MapId < 0 => T("TurboTick_HudAway"),
-            _ when state.MapId != Find.CurrentMap?.uniqueID => T("TurboTick_HudOtherMap"),
-            _ when !state.Visible => T("TurboTick_HudCursorHidden"),
-            _ => T("TurboTick_HudOnMap")
+            PlayerActivity.Lobby => T("RimWorldCoop_HudLobby"),
+            PlayerActivity.Synchronizing => T("RimWorldCoop_HudSyncing"),
+            PlayerActivity.Faulted => T("RimWorldCoop_HudFaulted"),
+            _ when state.MapId < 0 => T("RimWorldCoop_HudAway"),
+            _ when state.MapId != Find.CurrentMap?.uniqueID => T("RimWorldCoop_HudOtherMap"),
+            _ when !state.Visible => T("RimWorldCoop_HudCursorHidden"),
+            _ => T("RimWorldCoop_HudOnMap")
         };
     }
 

@@ -1,6 +1,6 @@
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>Where a shared-colony session is in its lifecycle. Only Playing permits local input.</summary>
 public enum SharedPhase

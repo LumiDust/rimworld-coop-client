@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The concrete busy stance a replica installs.
 ///
@@ -134,7 +134,7 @@ internal static class StanceSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 姿态发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 姿态发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }

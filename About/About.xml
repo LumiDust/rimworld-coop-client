@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <packageId>lumidust.turbotick</packageId>
-  <name>TurboTick</name>
+  <packageId>lumidust.rimworld-coop</packageId>
+  <name>RimWorldCoop</name>
   <author>丿和光同尘</author>
-  <url>https://github.com/LumiDust/TurboTick</url>
+  <url>https://github.com/LumiDust/RimWorldCoop</url>
   <modVersion>0.7.7</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <description>TurboTick — RimWorld 1.7 共享殖民地联机 Mod。
+  <description>RimWorldCoop — RimWorld 1.7 共享殖民地联机 Mod。
 
 主菜单“多人游戏”提供主持与加入。主持者先连接独立专用服务器，取得房主身份后选择已有存档或新建殖民地；其他玩家连接同一专服，自动下载并载入共享世界。
 
@@ -18,7 +18,7 @@
 
 仅支持 1.7（Waylith 引擎）。客户端需要 Harmony；客户端与专服请配套更新至 0.7.7（协议 v5）。专服为独立 .NET 程序，不需要安装游戏本体，支持 systemd 或 Docker 部署。
 
-项目主页与安装说明：https://github.com/LumiDust/TurboTick</description>
+项目主页与安装说明：https://github.com/LumiDust/RimWorldCoop</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

@@ -43,11 +43,11 @@ jobs:
       - name: Upload runtime packages
         uses: actions/upload-artifact@v4
         with:
-          name: TurboTick-${{ steps.version.outputs.value }}-rimworld-1.7
+          name: RimWorldCoop-${{ steps.version.outputs.value }}-rimworld-1.7
           path: |
-            artifacts/TurboTick-${{ steps.version.outputs.value }}-mod-1.7.zip
-            artifacts/TurboTick-${{ steps.version.outputs.value }}-coordinator-linux-x64
-            artifacts/TurboTick-${{ steps.version.outputs.value }}-headless-installer.zip
+            artifacts/RimWorldCoop-${{ steps.version.outputs.value }}-mod-1.7.zip
+            artifacts/RimWorldCoop-${{ steps.version.outputs.value }}-coordinator-linux-x64
+            artifacts/RimWorldCoop-${{ steps.version.outputs.value }}-headless-installer.zip
             artifacts/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: TurboTick-${{ needs.build-test-package.outputs.version }}-rimworld-1.7
+          name: RimWorldCoop-${{ needs.build-test-package.outputs.version }}-rimworld-1.7
           path: artifacts/runtime-packages
       - name: Prepare the exact client release bytes for the image
         shell: bash
@@ -76,8 +76,8 @@ jobs:
           sha256sum -c SHA256SUMS --ignore-missing
           cd ../..
           mkdir -p artifacts/container-mod
-          unzip -q "artifacts/runtime-packages/TurboTick-$VERSION-mod-1.7.zip" -d artifacts/container-mod
-          test -f artifacts/container-mod/TurboTick/1.7/Assemblies/TurboTick.dll
+          unzip -q "artifacts/runtime-packages/RimWorldCoop-$VERSION-mod-1.7.zip" -d artifacts/container-mod
+          test -f artifacts/container-mod/RimWorldCoop/1.7/Assemblies/RimWorldCoop.dll
           test "$(find artifacts/container-mod -name '*.dll' | wc -l)" -eq 3
       # The management page is a self-contained single file: the image must carry it or `portal` mode has
       # nothing to exec. Publishing here keeps the SDK out of the runtime image.
@@ -87,10 +87,10 @@ jobs:
       - name: Publish management portal (linux-x64, self-contained)
         run: |
           set -euo pipefail
-          dotnet publish Portal/TurboTick.Portal.csproj -c Release -r linux-x64 --self-contained \
+          dotnet publish Portal/RimWorldCoop.Portal.csproj -c Release -r linux-x64 --self-contained \
             -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true \
             -o deploy/container/portal
-          test -x deploy/container/portal/TurboTick.Portal
+          test -x deploy/container/portal/RimWorldCoop.Portal
       - uses: docker/setup-buildx-action@v3
       - name: Build amd64 headless image without game or credentials
         uses: docker/build-push-action@v6
@@ -99,15 +99,15 @@ jobs:
           file: ./Dockerfile
           platforms: linux/amd64
           load: true
-          tags: turbotick-headless:ci
+          tags: rimworld-coop-server:ci
           build-args: |
             VERSION=${{ needs.build-test-package.outputs.version }}
-            TURBOTICK_MOD_VERSION=${{ needs.build-test-package.outputs.version }}
+            RWCOOP_MOD_VERSION=${{ needs.build-test-package.outputs.version }}
           cache-from: type=gha,scope=headless
           cache-to: type=gha,mode=max,scope=headless
       - name: Container entrypoint and persistence contract tests
         shell: bash
-        run: bash scripts/test-container.sh turbotick-headless:ci
+        run: bash scripts/test-container.sh rimworld-coop-server:ci
       - name: Validate Compose configuration
         shell: bash
         run: docker compose config --quiet
@@ -122,7 +122,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/turbotick-headless
+          images: ghcr.io/${{ github.repository_owner }}/rimworld-coop-server
           tags: |
             type=raw,value=${{ needs.build-test-package.outputs.version }}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && needs.build-test-package.outputs.channel == 'stable' }}
@@ -139,7 +139,7 @@ jobs:
           push: true
           build-args: |
             VERSION=${{ needs.build-test-package.outputs.version }}
-            TURBOTICK_MOD_VERSION=${{ needs.build-test-package.outputs.version }}
+            RWCOOP_MOD_VERSION=${{ needs.build-test-package.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=headless
@@ -154,34 +154,34 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: TurboTick-${{ needs.build-test-package.outputs.version }}-rimworld-1.7
+          name: RimWorldCoop-${{ needs.build-test-package.outputs.version }}-rimworld-1.7
           path: artifacts
       - name: Publish GitHub release after package and image tests
         uses: softprops/action-gh-release@v2
         with:
-          name: TurboTick ${{ needs.build-test-package.outputs.version }}
+          name: RimWorldCoop ${{ needs.build-test-package.outputs.version }}
           draft: false
           prerelease: ${{ needs.build-test-package.outputs.channel == 'preview' }}
           make_latest: ${{ needs.build-test-package.outputs.channel == 'stable' }}
           fail_on_unmatched_files: true
           files: |
-            artifacts/TurboTick-${{ needs.build-test-package.outputs.version }}-mod-1.7.zip
-            artifacts/TurboTick-${{ needs.build-test-package.outputs.version }}-coordinator-linux-x64
-            artifacts/TurboTick-${{ needs.build-test-package.outputs.version }}-headless-installer.zip
+            artifacts/RimWorldCoop-${{ needs.build-test-package.outputs.version }}-mod-1.7.zip
+            artifacts/RimWorldCoop-${{ needs.build-test-package.outputs.version }}-coordinator-linux-x64
+            artifacts/RimWorldCoop-${{ needs.build-test-package.outputs.version }}-headless-installer.zip
             artifacts/SHA256SUMS
           body: |
             ## 0.7.1：客户端走工坊，服务端走镜像
 
             - **玩家**：订阅 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3834465013)，
               由 Steam 更新。Release 里的 `mod-1.7.zip` 与镜像 payload 同字节，只用于离线/锁版本/自建分发。
-            - **服主**：`ghcr.io/lumidust/turbotick-headless:0.7.1`（linux/amd64）。镜像不含游戏本体，
+            - **服主**：`ghcr.io/lumidust/rimworld-coop-server:0.7.1`（linux/amd64）。镜像不含游戏本体，
               `/game` 在镜像内是空目录；游戏、Harmony、存档都在宿主卷里。
 
             ## 服务端部署
 
             ```sh
-            mkdir -p /srv/turbotick/data/{game,profile,state,steam-cache} && chown -R 10001:10001 /srv/turbotick/data
-            cd /srv/turbotick && unzip TurboTick-0.7.1-headless-installer.zip && cp .env.example .env
+            mkdir -p /srv/rimworld-coop/data/{game,profile,state,steam-cache} && chown -R 10001:10001 /srv/rimworld-coop/data
+            cd /srv/rimworld-coop && unzip RimWorldCoop-0.7.1-headless-installer.zip && cp .env.example .env
             docker compose --env-file .env config --quiet
             docker compose --profile setup run --rm installer install   # 首次：SteamCMD 装游戏 + Harmony
             docker compose up -d headless
@@ -204,4 +204,4 @@ jobs:
             - `mod-1.7.zip`：与镜像 payload 同字节，供离线/固定版本使用。
             - `SHA256SUMS`：全部运行包的校验值。
 
-            [安装与使用](https://github.com/LumiDust/TurboTick#readme) · [详细服务器部署](https://github.com/LumiDust/TurboTick/blob/main/deploy/README.md)
+            [安装与使用](https://github.com/LumiDust/RimWorldCoop#readme) · [详细服务器部署](https://github.com/LumiDust/RimWorldCoop/blob/main/deploy/README.md)

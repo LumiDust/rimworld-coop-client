@@ -5,7 +5,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Digests of the shared structures that the "find something reachable" searches walk.

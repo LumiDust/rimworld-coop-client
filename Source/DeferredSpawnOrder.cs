@@ -2,7 +2,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Ticks deferred spawn requests in a deterministic order.
@@ -71,7 +71,7 @@ internal static class DeferredSpawnOrderPatch
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 延迟生成排序失败，回退原逻辑：" + error.Message);
+            Log.Warning("[RimWorldCoop] 延迟生成排序失败，回退原逻辑：" + error.Message);
             return true;
         }
     }

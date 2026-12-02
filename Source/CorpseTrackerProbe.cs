@@ -1,7 +1,7 @@
 using System.Text;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Probe for the unnatural corpse's state machine (round 164).
 ///

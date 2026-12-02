@@ -1,7 +1,7 @@
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Performs a stockpile drag at a scripted tick, so the zone-command path can be exercised on demand instead of
@@ -19,25 +19,25 @@ namespace TurboTick;
 /// <c>!Applying &amp;&amp; AcceptsInput &amp;&amp; !TickExecuting</c>, so a trigger fired from inside the tick would be
 /// classified as simulation rather than input and would not exercise the capture path at all.
 ///
-/// Off unless <c>TURBOTICK_SCRIPT_ZONE_AT</c> is set to a tick number. Set it on exactly one peer.
+/// Off unless <c>RWCOOP_SCRIPT_ZONE_AT</c> is set to a tick number. Set it on exactly one peer.
 /// </summary>
 internal static class ScriptedZoneDrag
 {
     private static readonly int AtTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_SCRIPT_ZONE_AT"), out var tick) ? tick : -1;
+        Environment.GetEnvironmentVariable("RWCOOP_SCRIPT_ZONE_AT"), out var tick) ? tick : -1;
 
     // Defaults chosen to fit inside any colony map; a smaller map clamps rather than failing.
-    private static readonly int Width = ReadInt("TURBOTICK_SCRIPT_ZONE_W", 5);
-    private static readonly int Height = ReadInt("TURBOTICK_SCRIPT_ZONE_H", 5);
+    private static readonly int Width = ReadInt("RWCOOP_SCRIPT_ZONE_W", 5);
+    private static readonly int Height = ReadInt("RWCOOP_SCRIPT_ZONE_H", 5);
 
     private static bool fired;
 
-    /// <summary>Scripted designation trigger, off unless <c>TURBOTICK_SCRIPT_DESIGNATE_AT</c> is set. Set it on exactly
+    /// <summary>Scripted designation trigger, off unless <c>RWCOOP_SCRIPT_DESIGNATE_AT</c> is set. Set it on exactly
     /// one peer, like the zone drag.</summary>
     private static readonly int AtDesignateTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_SCRIPT_DESIGNATE_AT"), out var designateTick) ? designateTick : -1;
+        Environment.GetEnvironmentVariable("RWCOOP_SCRIPT_DESIGNATE_AT"), out var designateTick) ? designateTick : -1;
 
-    private static readonly int DesignateWidth = ReadInt("TURBOTICK_SCRIPT_DESIGNATE_W", 4);
+    private static readonly int DesignateWidth = ReadInt("RWCOOP_SCRIPT_DESIGNATE_W", 4);
 
     private static bool designationsPending = true;
 
@@ -73,13 +73,13 @@ internal static class ScriptedZoneDrag
             // Report the resulting cell count, not the number of calls: a zone that exists with zero cells is the
             // exact symptom the player described ("creating a work area does nothing"), and counting attempts hides
             // it. Measured: this line said cells=25 while the map contained a `Zone_Stockpile:0`.
-            Log.Message($"[TurboTick script] 存储区已创建 tick={Find.TickManager.TicksGame} "
+            Log.Message($"[RimWorldCoop script] 存储区已创建 tick={Find.TickManager.TicksGame} "
                 + $"attempted={added} actual={zone.CellCount} rect={rect.minX}|{rect.minZ}-{rect.maxX}|{rect.maxZ} "
                 + $"zone={zone.ID}");
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick script] 存储区创建失败：" + error);
+            Log.Warning("[RimWorldCoop script] 存储区创建失败：" + error);
         }
     }
 
@@ -97,7 +97,7 @@ internal static class ScriptedZoneDrag
         try
         {
             var def = DefDatabase<DesignationDef>.GetNamedSilentFail("Mine");
-            if (def is null) { Log.Warning("[TurboTick script] 找不到 Mine 标记定义"); return; }
+            if (def is null) { Log.Warning("[RimWorldCoop script] 找不到 Mine 标记定义"); return; }
             var rect = CellRect.CenteredOn(map.Center, DesignateWidth, 1).ClipInsideMap(map);
             var attempted = 0;
             foreach (var cell in rect)
@@ -109,10 +109,10 @@ internal static class ScriptedZoneDrag
             }
             // Report what the manager actually holds, not how many calls were made: the failure being guarded against
             // is exactly "the call was made and the mark is not there".
-            Log.Message($"[TurboTick script] 标记已下达 tick={Find.TickManager.TicksGame} "
+            Log.Message($"[RimWorldCoop script] 标记已下达 tick={Find.TickManager.TicksGame} "
                 + $"attempted={attempted} present={CountDesignations(map, def)} def={def.defName}");
         }
-        catch (Exception error) { Log.Error("[TurboTick script] 标记触发失败：" + error); }
+        catch (Exception error) { Log.Error("[RimWorldCoop script] 标记触发失败：" + error); }
     }
 
     private static int CountDesignations(Map map, DesignationDef def)
@@ -134,7 +134,7 @@ internal static class ScriptedZoneDrag
     /// binds to; the second is the mutation underneath it, which several other callers also reach and which therefore
     /// cannot tell "the player's drag was captured" from "some mod placed a blueprint".</para>
     ///
-    /// <para>Gated on <c>TURBOTICK_SCRIPT_BUILD_AT</c> for the automatic form; <see cref="PlaceBuildNow"/> is the same
+    /// <para>Gated on <c>RWCOOP_SCRIPT_BUILD_AT</c> for the automatic form; <see cref="PlaceBuildNow"/> is the same
     /// gesture reachable from the portal, because a container restart reloads the checkpoint and destroys the very
     /// colony state the question is about.</para></summary>
     internal static void TickBuild(Map map)
@@ -143,7 +143,7 @@ internal static class ScriptedZoneDrag
         if (Find.TickManager is null || Find.TickManager.TicksGame < AtBuildTick) return;
         buildPending = false;
         var result = PlaceBuild(map, BuildDefName, BuildStuffName, BuildWidth, BuildHeight, "脚本");
-        if (!result.Ok) Log.Warning("[TurboTick script] 脚本建造跳过：" + result.Detail);
+        if (!result.Ok) Log.Warning("[RimWorldCoop script] 脚本建造跳过：" + result.Detail);
     }
 
     /// <summary>The scripted build gesture, callable at any time. Returns the same line it logs, so a portal answer can
@@ -281,7 +281,7 @@ internal static class ScriptedZoneDrag
             var detail = $"{source}建造 tick={Find.TickManager?.TicksGame ?? -1} def={def.defName} "
                 + $"stuff={stuff?.defName ?? "无"} 送格={cells.Count} 蓝图 前{before}/后{after} "
                 + $"acting={SharedActions.PlayerActing} 捕获 前[{gesturesBefore}] 后[{DesignatorSync.CaptureCounters()}]";
-            Log.Message("[TurboTick script] " + detail);
+            Log.Message("[RimWorldCoop script] " + detail);
             // `after == before` is a real finding, not a failure of this helper: it says the designator ran and the map
             // did not change, which is the vanilla half of the defect.
             return after > before ? (true, "placed", detail) : (false, "no-blueprint", detail);
@@ -292,16 +292,16 @@ internal static class ScriptedZoneDrag
         }
     }
 
-    private static readonly int AtBuildTick = Env("TURBOTICK_SCRIPT_BUILD_AT", -1);
+    private static readonly int AtBuildTick = Env("RWCOOP_SCRIPT_BUILD_AT", -1);
     private static readonly bool BuildPendingHolder = AtBuildTick >= 0;
     private static bool buildPending = BuildPendingHolder;
     private static bool BuildPending => buildPending;
-    private static readonly int BuildWidth = Env("TURBOTICK_SCRIPT_BUILD_WIDTH", 5);
-    private static readonly int BuildHeight = Env("TURBOTICK_SCRIPT_BUILD_HEIGHT", 1);
+    private static readonly int BuildWidth = Env("RWCOOP_SCRIPT_BUILD_WIDTH", 5);
+    private static readonly int BuildHeight = Env("RWCOOP_SCRIPT_BUILD_HEIGHT", 1);
     private static readonly string BuildDefName =
-        Environment.GetEnvironmentVariable("TURBOTICK_SCRIPT_BUILD_DEF") is { Length: > 0 } d ? d : "Wall";
+        Environment.GetEnvironmentVariable("RWCOOP_SCRIPT_BUILD_DEF") is { Length: > 0 } d ? d : "Wall";
     private static readonly string BuildStuffName =
-        Environment.GetEnvironmentVariable("TURBOTICK_SCRIPT_BUILD_STUFF") is { Length: > 0 } s ? s : "WoodLog";
+        Environment.GetEnvironmentVariable("RWCOOP_SCRIPT_BUILD_STUFF") is { Length: > 0 } s ? s : "WoodLog";
 
     private static int Env(string name, int fallback) =>
         int.TryParse(Environment.GetEnvironmentVariable(name), out var value) && value > 0 ? value : fallback;

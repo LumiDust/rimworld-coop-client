@@ -2,7 +2,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Vanilla autosaves once per in-game day: 60000 ticks is the interval, and DoAutosave runs
 /// through LongEventHandler, whose ForcePause property stops the whole game while it saves. On a shared

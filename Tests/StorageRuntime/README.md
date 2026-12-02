@@ -20,7 +20,7 @@ bash Tests/StorageRuntime/run.sh 2>&1 | tee _lab/storage-repro/final-run.log
 ## 实际使用的路径
 
 - 真实本地游戏 `C:/SteamLibrary/steamapps/common/RimWorld`，当前实测 `1.7.5014 rev1195`，.NET 10/Harmony 3。
-- csproj直接链接当前 `Source/*.cs`、`Networking/*.cs`、`Simulation/*.cs`；不手抄待测逻辑，不引用可能过期的TurboTick DLL。
+- csproj直接链接当前 `Source/*.cs`、`Networking/*.cs`、`Simulation/*.cs`；不手抄待测逻辑，不引用可能过期的RimWorldCoop DLL。
 - 实际 `new Zone_Stockpile()`、`new StorageSettings(zone)`、`ThingFilter`；两个有限ThingDef（ComponentIndustrial/ComponentSpacer）、一个SpecialThingFilterDef（AllowRotten）。
 - 原生 `ThingFilter.SetAllow/SetDisallowAll/SetAllowAll`、范围属性、`StorageSettings.CopyFrom/Priority` → 原生通知 → 生产Harmony捕获 → 生产Flush → 网络记录器。
 - 记录器收集实际GameCommand，交给真实 `SharedActions.Apply`；真实 `ZoneSync.Publish/Apply` 回传；用原生getter核对权威与显示副本的设置。

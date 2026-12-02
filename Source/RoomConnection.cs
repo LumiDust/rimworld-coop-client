@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Own network implementation; socket callbacks only enqueue work for the game thread.</summary>
 internal static class RoomConnection
@@ -13,7 +13,7 @@ internal static class RoomConnection
     private static DedicatedClient? client;
     private static CancellationTokenSource? lifetime;
     private static int generation;
-    private static TurboTickSettings? reconnectTarget;
+    private static RimWorldCoopSettings? reconnectTarget;
     /// <summary>Idle status text, resolved on read rather than at type load.
     ///
     /// A field initializer would call `Translate()` from `RoomConnection`'s static constructor, which can run
@@ -32,7 +32,7 @@ internal static class RoomConnection
         private set => status = value;
     }
 
-    private static string NotConnected => TurboTickSettings.T("TurboTick_NotConnected");
+    private static string NotConnected => RimWorldCoopSettings.T("RimWorldCoop_NotConnected");
 
     /// <summary>The status string as it should be shown right now.
     ///
@@ -51,8 +51,8 @@ internal static class RoomConnection
             if (!string.Equals(Status, NotConnected, StringComparison.Ordinal) && !IsPhaseText(Status)) return Status;
             return session.Phase switch
             {
-                SharedPhase.LoadingWorld or SharedPhase.Synchronizing => TurboTickSettings.T("TurboTick_HudSyncing"),
-                SharedPhase.Playing => TurboTickSettings.T("TurboTick_HudSynced", session.Barrier.AppliedTick),
+                SharedPhase.LoadingWorld or SharedPhase.Synchronizing => RimWorldCoopSettings.T("RimWorldCoop_HudSyncing"),
+                SharedPhase.Playing => RimWorldCoopSettings.T("RimWorldCoop_HudSynced", session.Barrier.AppliedTick),
                 _ => Status
             };
         }
@@ -62,10 +62,10 @@ internal static class RoomConnection
     /// Anything else is event text (a failure reason, "waiting for the host") and must not be overwritten.</summary>
     private static bool IsPhaseText(string text)
     {
-        var syncing = TurboTickSettings.T("TurboTick_HudSyncing");
+        var syncing = RimWorldCoopSettings.T("RimWorldCoop_HudSyncing");
         if (string.Equals(text, syncing, StringComparison.Ordinal)) return true;
         // "In sync · tick N" differs only in the trailing number.
-        var synced = TurboTickSettings.T("TurboTick_HudSynced", 0);
+        var synced = RimWorldCoopSettings.T("RimWorldCoop_HudSynced", 0);
         var head = synced[..Math.Max(0, synced.LastIndexOf('0'))];
         return head.Length > 0 && text.StartsWith(head, StringComparison.Ordinal);
     }
@@ -109,15 +109,15 @@ internal static class RoomConnection
     private static string OpenModSync(string exportFile)
     {
         var summary = ModSyncDialog.Describe();
-        if (summary.Length == 0) return TurboTickSettings.T("TurboTick_FingerprintMismatch", Fingerprint, exportFile);
+        if (summary.Length == 0) return RimWorldCoopSettings.T("RimWorldCoop_FingerprintMismatch", Fingerprint, exportFile);
         try { ModSyncDialog.ShowForCurrentMismatch(); }
-        catch (Exception error) { Log.Warning("[TurboTick] 模组同步窗口打开失败：" + error.Message); }
-        return TurboTickSettings.T("TurboTick_ModMismatchDetail", summary);
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 模组同步窗口打开失败：" + error.Message); }
+        return RimWorldCoopSettings.T("RimWorldCoop_ModMismatchDetail", summary);
     }
     private static void SetStatus(string text)
     {
         Status = text;
-        Log.Message("[TurboTick] " + text);
+        Log.Message("[RimWorldCoop] " + text);
     }
 
     /// <summary>Lets the session publish a status the HUD can show. Without this the last thing written was
@@ -138,7 +138,7 @@ internal static class RoomConnection
     public static bool HostRequested { get; private set; }
     public static string Endpoint { get; private set; } = "";
 
-    public static void Connect(TurboTickSettings settings, bool asHost = false, bool publishCurrentOnConnect = false,
+    public static void Connect(RimWorldCoopSettings settings, bool asHost = false, bool publishCurrentOnConnect = false,
         bool simulation = false)
     {
         SetStatus("开始连接 " + settings.ServerHost.Trim() + ":" + settings.ServerPort);
@@ -157,8 +157,8 @@ internal static class RoomConnection
             return;
         }
         var name = settings.PlayerName.Trim();
-        if (name.Length is < 1 or > 32 || name.Any(char.IsControl)) { SetStatus(TurboTickSettings.T("TurboTick_InvalidName")); return; }
-        reconnectTarget = new TurboTickSettings { ServerHost = host, ServerPort = port.ToString(), PlayerName = name };
+        if (name.Length is < 1 or > 32 || name.Any(char.IsControl)) { SetStatus(RimWorldCoopSettings.T("RimWorldCoop_InvalidName")); return; }
+        reconnectTarget = new RimWorldCoopSettings { ServerHost = host, ServerPort = port.ToString(), PlayerName = name };
         Leave();
         // Automatic publication is an explicit one-connection developer option; manual/reset joins never inherit it.
         publishOnConnect = publishCurrentOnConnect;
@@ -176,18 +176,18 @@ internal static class RoomConnection
             else pendingWorldEvents.Add(action);
         });
         var cancel = lifetime = new CancellationTokenSource();
-        // 稳定身份：这个 profile 上次从服务端拿到的 token（`<profile>\Config\TurboTick\player-token.txt`）。
+        // 稳定身份：这个 profile 上次从服务端拿到的 token（`<profile>\Config\RimWorldCoop\player-token.txt`）。
         // 只在玩家连接时使用——常驻仿真端不是玩家，不该占用一条玩家记录。
         var playerToken = simulation ? null : SessionIdentity.Read();
         if (playerToken is not null)
-            Log.Message($"[TurboTick] 带上本地身份 token={SessionTokens.Short(playerToken)}（{SessionIdentity.FilePath}）");
+            Log.Message($"[RimWorldCoop] 带上本地身份 token={SessionTokens.Short(playerToken)}（{SessionIdentity.FilePath}）");
         // 基线落盘的目录：客户端本地没有任何存档时，服务端推来的整份存档先落到这里，
         // 校验通过后再复制进 Saves/ 交给 GameDataSaveLoader。
         var socket = client = new DedicatedClient(WorldFiles.Directory);
         TurboState.Authority.BeginSession();
         Status = "计算兼容性指纹…（程序集、Def/Patch、模组顺序与配置）";
         Busy = true;
-        var exportFile = Path.Combine(GenFilePaths.ConfigFolderPath, "TurboTick", "compatibility-manifest.json");
+        var exportFile = Path.Combine(GenFilePaths.ConfigFolderPath, "RimWorldCoop", "compatibility-manifest.json");
         socket.PolicyChanged += policy => Post(id, () =>
         {
             TurboState.Authority.ApplyServer(policy);
@@ -235,7 +235,7 @@ internal static class RoomConnection
         {
             Interlocked.Increment(ref unpackFailures);
             if (Volatile.Read(ref unpackFailures) > 3) return;
-            Log.Warning("[TurboTick] 权威帧解压失败（第 " + Volatile.Read(ref unpackFailures) + " 次）：" + reason);
+            Log.Warning("[RimWorldCoop] 权威帧解压失败（第 " + Volatile.Read(ref unpackFailures) + " 次）：" + reason);
             // The frame is gone and the next one is a delta against it, so the replica cannot converge by waiting.
             // Ask the room for a fresh baseline instead of pretending to be in sync.
             if (Volatile.Read(ref unpackFailures) >= 3) ReconnectFromFault();
@@ -290,7 +290,7 @@ internal static class RoomConnection
                     // 服务端下发的稳定身份：首次写入；服务端没认出本地 token 时在这里换成新的。
                     if (!simulation) SessionIdentity.Adopt(socket.PlayerToken);
                     if (socket.CurrentPolicy != null) TurboState.Authority.ApplyServer(socket.CurrentPolicy);
-                    Status = TurboTickSettings.T(asHost ? "TurboTick_HostRoleReady" : "TurboTick_WaitForHost");
+                    Status = RimWorldCoopSettings.T(asHost ? "RimWorldCoop_HostRoleReady" : "RimWorldCoop_WaitForHost");
                     // Preserve Started/Commands/Tick ordering while the host claim was in flight. A failed
                     // host request must never start loading another room's world behind the error dialog.
                     foreach (var action in pendingWorldEvents)
@@ -312,14 +312,14 @@ internal static class RoomConnection
                     TurboState.Authority.ConnectionLost();
                     connectionFailure = error switch
                     {
-                        NetworkException { Code: "HostOccupied" } => TurboTickSettings.T("TurboTick_HostOccupied"),
+                        NetworkException { Code: "HostOccupied" } => RimWorldCoopSettings.T("RimWorldCoop_HostOccupied"),
                         // A bare "fingerprints differ" is a dead end: the player has no way to learn which mod
                         // to fix. Point at the per-file manifest this client just wrote - diffing it against
                         // the host's names the exact file - and show the fingerprint so the two sides can be
                         // compared in one glance. When the server sent its mod list, open the dialog that can
                         // actually fix it: install these, order them like this.
                         NetworkException { Code: "ModHashMismatch" } => OpenModSync(exportFile),
-                        _ => TurboTickSettings.T("TurboTick_ConnectionFailed", error.Message),
+                        _ => RimWorldCoopSettings.T("RimWorldCoop_ConnectionFailed", error.Message),
                     };
                     SetStatus(connectionFailure);
                 });
@@ -335,7 +335,7 @@ internal static class RoomConnection
             try
             {
                 TurboState.Authority.SetLocal(enabled, multiplier, maxRate);
-                var s = TurboTickMod.Settings;
+                var s = RimWorldCoopMod.Settings;
                 s.enabled = enabled;
                 s.multiplier = multiplier;
                 s.maxRateCap = maxRate;
@@ -391,9 +391,9 @@ internal static class RoomConnection
             Status = "本机补丁不完整，无法开启共享殖民地（见诊断信息）";
             return;
         }
-        if (!IsHost) { Status = TurboTickSettings.T("TurboTick_HostConnectFirst"); return; }
-        if (client.PresenceEpoch >= 0) { Status = TurboTickSettings.T("TurboTick_ServerWorldContinues"); return; }
-        if (Current.ProgramState != ProgramState.Playing) { Status = TurboTickSettings.T("TurboTick_ChooseSave"); return; }
+        if (!IsHost) { Status = RimWorldCoopSettings.T("RimWorldCoop_HostConnectFirst"); return; }
+        if (client.PresenceEpoch >= 0) { Status = RimWorldCoopSettings.T("RimWorldCoop_ServerWorldContinues"); return; }
+        if (Current.ProgramState != ProgramState.Playing) { Status = RimWorldCoopSettings.T("RimWorldCoop_ChooseSave"); return; }
         var socket = client;
         var id = generation;
         var token = lifetime!.Token;
@@ -439,7 +439,7 @@ internal static class RoomConnection
             SharedColony.OnWorldStarted(session, manifest);
             var saveName = WorldFiles.PrepareLoad(path, WorldFiles.BaselineSaveName(manifest.Id));
             SetStatus($"正在载入权威存档：{saveName}（{manifest.Length / 1024} KiB）");
-            Log.Message($"[TurboTick] 基线存档校验通过，开始载入：{saveName}（{manifest.Length} 字节 / sha={manifest.Id[..16]}）");
+            Log.Message($"[RimWorldCoop] 基线存档校验通过，开始载入：{saveName}（{manifest.Length} 字节 / sha={manifest.Id[..16]}）");
             SharedColony.BeginWorldLoad(saveName);
             GameDataSaveLoader.LoadGame(saveName);
         }
@@ -531,31 +531,31 @@ internal static class RoomConnection
         if (HeadlessRuntime.ServerMode || autoConnectTried) return;
         autoConnectTried = true;
         if (TurboState.Authority.SessionRequested || MultiplayerHosting.Pending || MultiplayerHosting.IsHosting) return;
-        // Automated acceptance runs pass -turbotick-connect=host:port on the command line.
+        // Automated acceptance runs pass -rimworld-coop-connect=host:port on the command line.
         string? argument = null;
-        if (GenCommandLine.TryGetCommandLineArg("turbotick-connect", out argument) && !string.IsNullOrWhiteSpace(argument))
+        if (GenCommandLine.TryGetCommandLineArg("rimworld-coop-connect", out argument) && !string.IsNullOrWhiteSpace(argument))
         {
             var parts = argument.Split(':');
             var host = parts[0].Trim();
             var port = parts.Length > 1 ? parts[1].Trim() : "30572";
-            var commandLineSettings = new TurboTickSettings
+            var commandLineSettings = new RimWorldCoopSettings
             {
                 ServerHost = host.Length > 0 ? host : "127.0.0.1",
                 ServerPort = port,
                 PlayerName = "AcceptanceClient"
             };
-            var autoPublish = GenCommandLine.CommandLineArgPassed("turbotick-publish");
-            Log.Message("[TurboTick] 命令行自动连接：" + commandLineSettings.ServerHost + ":" + port);
+            var autoPublish = GenCommandLine.CommandLineArgPassed("rimworld-coop-publish");
+            Log.Message("[RimWorldCoop] 命令行自动连接：" + commandLineSettings.ServerHost + ":" + port);
             // Lab-only switch: a headless process that joins as a *player* instead of a simulation peer, so the
             // world-object state channel (BroadcastFrame skips simulation peers) can be exercised without a GUI.
-            var headlessPlayer = Environment.GetEnvironmentVariable("TURBOTICK_HEADLESS_PLAYER") == "1";
+            var headlessPlayer = Environment.GetEnvironmentVariable("RWCOOP_HEADLESS_PLAYER") == "1";
             Connect(commandLineSettings, asHost: autoPublish, publishCurrentOnConnect: autoPublish,
                 simulation: !headlessPlayer);
             return;
         }
-        var settings = TurboTickMod.Settings;
+        var settings = RimWorldCoopMod.Settings;
         if (settings is not { autoConnect: true } || string.IsNullOrWhiteSpace(settings.ServerHost)) return;
-        Log.Message("[TurboTick] 开发用自动连接：开始");
+        Log.Message("[RimWorldCoop] 开发用自动连接：开始");
         Connect(settings);
     }
 
@@ -701,7 +701,7 @@ internal static class RoomConnection
         var socket = client;
         var id = generation;
         var token = lifetime!.Token;
-        var cache = Path.Combine(GenFilePaths.SaveDataFolderPath, "TurboTickCache");
+        var cache = Path.Combine(GenFilePaths.SaveDataFolderPath, "RimWorldCoopCache");
         SnapshotStatus = "请求快照清单…";
         Track(Task.Run(async () =>
         {
@@ -756,7 +756,7 @@ internal static class RoomConnection
     {
         // Bound per-frame work so a large snapshot's progress reports cannot stall GUI indefinitely.
         for (int n = 0; n < 128 && gameActions.TryDequeue(out var action); n++)
-            try { action(); } catch (Exception error) { Log.Warning("[TurboTick] " + error.Message); }
+            try { action(); } catch (Exception error) { Log.Warning("[RimWorldCoop] " + error.Message); }
         operations.RemoveAll(task => task.IsCompleted);
         if (checkpointRequested && !HeadlessRuntime.StopRequested && !CheckpointBusy && IsCheckpointOwner
             && SharedColony.Gating && Current.ProgramState == ProgramState.Playing && Current.Game is not null
@@ -798,7 +798,7 @@ internal static class RoomConnection
         worldReadySent = true;
         baselineLoaded = true;
         var dropped = Volatile.Read(ref preBaselineFrames);
-        Log.Message($"[TurboTick] WorldReady：世界 {worldId[..Math.Min(16, worldId.Length)]} 已载入（epoch={epoch}，"
+        Log.Message($"[RimWorldCoop] WorldReady：世界 {worldId[..Math.Min(16, worldId.Length)]} 已载入（epoch={epoch}，"
             + $"载入 tick={loadedTick}，id 水位={nextThingId}），等服务端开帧；基线未就绪期间丢弃的帧 {dropped} 个。");
         Track(Task.Run(async () =>
         {

@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>
 /// The parts of the save upload that decide "accept or refuse", kept free of Verse so they can be tested without
@@ -104,7 +104,7 @@ public static class SaveImport
     ///
     /// <para>One constant means one file. A load overwrites the previous copy instead of adding to it, and a crash
     /// mid-load leaves one leftover rather than one per attempt.</para></summary>
-    public const string TransportName = "TurboTickShared";
+    public const string TransportName = "RimWorldCoopShared";
 
     /// <summary>The save the server loads on its next start: the colony as the operator left it.
     ///
@@ -112,7 +112,7 @@ public static class SaveImport
     /// snapshot and is deleted after the load; this one is written after every committed checkpoint and must survive
     /// restarts, because it is what makes a restart resume the colony instead of reloading the original import at
     /// tick 0.</para></summary>
-    public const string ResumeName = "TurboTickCurrent";
+    public const string ResumeName = "RimWorldCoopCurrent";
 
     public static string Sha256(ReadOnlySpan<byte> data) => Convert.ToHexStringLower(SHA256.HashData(data));
 }

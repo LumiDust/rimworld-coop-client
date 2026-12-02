@@ -1,10 +1,10 @@
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using UnityEngine;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Compact local room display. It starts at the lower left, clear of the top-left resource
 /// readout, and can be dragged anywhere; the corner is remembered in the mod settings.</summary>
@@ -20,7 +20,7 @@ public static class TurboHud
     private static readonly Color Caution = new(1f, 0.73f, 0.36f);
     private static readonly Color Muted = new(0.67f, 0.75f, 0.79f);
 
-    private static bool Visible => TurboTickMod.Settings is { showHud: true } && Current.ProgramState == ProgramState.Playing &&
+    private static bool Visible => RimWorldCoopMod.Settings is { showHud: true } && Current.ProgramState == ProgramState.Playing &&
         (RoomConnection.Client?.IsConnected == true || TurboState.Authority.SessionRequested || RoomConnection.Busy);
 
     private static Rect Panel
@@ -31,7 +31,7 @@ public static class TurboHud
             var width = Math.Max(220, Math.Min(314, UI.screenWidth - 24));
             var listHeight = Math.Min(164, count * 40);
             var height = expanded ? 144 + listHeight : 36;
-            var settings = TurboTickMod.Settings;
+            var settings = RimWorldCoopMod.Settings;
             if (settings is not null && settings.hudX >= 0f && settings.hudY >= 0f)
                 return new Rect(ClampX(settings.hudX, width), ClampY(settings.hudY, height), width, height);
             // Default: the right edge, vertically centred. The left side belongs to the resource readout
@@ -79,7 +79,7 @@ public static class TurboHud
             Widgets.DrawBoxSolid(new Rect(panel.x, panel.y, 3, panel.height), statusColor);
             Widgets.DrawBoxSolid(new Rect(panel.x + 12, panel.y + 14, 6, 6), statusColor);
             var title = new Rect(panel.x + 24, panel.y + 6, panel.width - 120, 25);
-            Widgets.LabelEllipses(title, T("TurboTick_HudTitle", players.Count));
+            Widgets.LabelEllipses(title, T("RimWorldCoop_HudTitle", players.Count));
             // Drag by the title strip; the whole card moves and the corner is persisted.
             var handle = new Rect(panel.x, panel.y, Math.Max(40f, panel.width - 100f), 32f);
             if (Event.current.type == EventType.MouseDown && handle.Contains(Event.current.mousePosition))
@@ -91,7 +91,7 @@ public static class TurboHud
             else if (dragging && Event.current.type == EventType.MouseDrag)
             {
                 var moved = Event.current.mousePosition - dragOffset;
-                var target = TurboTickMod.Settings;
+                var target = RimWorldCoopMod.Settings;
                 if (target is not null)
                 {
                     target.hudX = ClampX(moved.x, panel.width);
@@ -102,44 +102,44 @@ public static class TurboHud
             else if (dragging && Event.current.type == EventType.MouseUp)
             {
                 dragging = false;
-                TurboTickMod.Settings?.Write();
+                RimWorldCoopMod.Settings?.Write();
                 Event.current.Use();
             }
             var toggle = new Rect(panel.xMax - 94, panel.y + 5, 25, 26);
-            TooltipHandler.TipRegion(toggle, T(expanded ? "TurboTick_HudCollapse" : "TurboTick_HudExpand"));
+            TooltipHandler.TipRegion(toggle, T(expanded ? "RimWorldCoop_HudCollapse" : "RimWorldCoop_HudExpand"));
             if (Widgets.ButtonText(toggle, expanded ? "−" : "+")) expanded = !expanded;
             var room = new Rect(panel.xMax - 65, panel.y + 5, 57, 26);
-            if (Widgets.ButtonText(room, T("TurboTick_HudRoom"))) MultiplayerWindow.Open();
+            if (Widgets.ButtonText(room, T("RimWorldCoop_HudRoom"))) MultiplayerWindow.Open();
             if (!expanded) { ConsumePointer(panel); return; }
 
             Text.Font = GameFont.Tiny;
             var area = new Rect(panel.x + 12, panel.y + 41, panel.width - 24, panel.height - 49);
-            var status = shared.Phase == SharedPhase.Faulted ? T("TurboTick_HudFaulted")
-                : shared.Phase is SharedPhase.LoadingWorld or SharedPhase.Synchronizing ? T("TurboTick_HudSyncing")
+            var status = shared.Phase == SharedPhase.Faulted ? T("RimWorldCoop_HudFaulted")
+                : shared.Phase is SharedPhase.LoadingWorld or SharedPhase.Synchronizing ? T("RimWorldCoop_HudSyncing")
                 // A refusal outranks the phase line for its window: it is the answer to something the player just did.
                 : RoomNotices.Recent && shared.Phase == SharedPhase.Playing ? RoomNotices.HudText
-                : TurboState.Authority.IsHeld ? T("TurboTick_Held")
+                : TurboState.Authority.IsHeld ? T("RimWorldCoop_Held")
                 : shared.Phase == SharedPhase.Playing && sync.NeedsCheckpoint
-                    ? T("TurboTick_HudBehindCheckpoint", sync.LagTicks)
-                : shared.Phase == SharedPhase.Playing && sync.Behind ? T("TurboTick_HudBehind", sync.LagTicks)
-                : shared.Phase == SharedPhase.Playing ? T("TurboTick_HudSynced", shared.Barrier.AppliedTick)
-                : T("TurboTick_HudLobby");
+                    ? T("RimWorldCoop_HudBehindCheckpoint", sync.LagTicks)
+                : shared.Phase == SharedPhase.Playing && sync.Behind ? T("RimWorldCoop_HudBehind", sync.LagTicks)
+                : shared.Phase == SharedPhase.Playing ? T("RimWorldCoop_HudSynced", shared.Barrier.AppliedTick)
+                : T("RimWorldCoop_HudLobby");
             GUI.color = statusColor;
             Widgets.LabelEllipses(new Rect(area.x, area.y, area.width, 21), status);
             GUI.color = Muted;
             var latency = client?.LatencyMilliseconds ?? -1;
             Widgets.Label(new Rect(area.x, area.y + 23, area.width, 20),
-                (latency < 0 ? T("TurboTick_HudLatencyUnknown") : T("TurboTick_HudLatency", latency)) +
+                (latency < 0 ? T("RimWorldCoop_HudLatencyUnknown") : T("RimWorldCoop_HudLatency", latency)) +
                 "  ·  " + NativeSpeedSync.Label);
             Widgets.Label(new Rect(area.x, area.y + 44, area.width, 20),
-                T("TurboTick_HudTps", TurboState.MeasuredTps.ToString("0"), TurboState.TargetTps.ToString("0")));
+                T("RimWorldCoop_HudTps", TurboState.MeasuredTps.ToString("0"), TurboState.TargetTps.ToString("0")));
             TooltipHandler.TipRegion(new Rect(area.x, area.y, area.width, 65), RoomConnection.LiveStatus
-                + "\n" + T("TurboTick_HudTooltipSync", sync.ServerTick, sync.AppliedTick, sync.LagTicks)
+                + "\n" + T("RimWorldCoop_HudTooltipSync", sync.ServerTick, sync.AppliedTick, sync.LagTicks)
                 + (RoomNotices.Recent ? "\n" + RoomNotices.HudText : "")
                 + (shared.LastError is { Length: > 0 } error ? "\n" + error : ""));
             Widgets.DrawLineHorizontal(area.x, area.y + 70, area.width, Border);
             GUI.color = Color.white;
-            Widgets.Label(new Rect(area.x, area.y + 75, area.width, 20), T("TurboTick_HudPlayers"));
+            Widgets.Label(new Rect(area.x, area.y + 75, area.width, 20), T("RimWorldCoop_HudPlayers"));
             if (players.Count > 0)
             {
                 var viewport = new Rect(area.x, area.y + 96, area.width, Math.Min(164, players.Count * 40));
@@ -157,13 +157,13 @@ public static class TurboHud
                         var color = PlayerPresence.ColorFor(player.ColorIndex);
                         Widgets.DrawBoxSolid(new Rect(4, row.y + 6, 3, 26), color);
                         GUI.color = color;
-                        var name = PlayerPresence.DisplayName(player.Name) + (player.Id == client.PlayerId ? " · " + T("TurboTick_HudYou") : "");
+                        var name = PlayerPresence.DisplayName(player.Name) + (player.Id == client.PlayerId ? " · " + T("RimWorldCoop_HudYou") : "");
                         Widgets.LabelEllipses(new Rect(13, row.y + 1, row.width - 70, 20), name);
                         GUI.color = Muted;
                         Text.Anchor = TextAnchor.UpperRight;
-                        Widgets.Label(new Rect(row.width - 58, row.y + 1, 54, 20), player.LatencyMilliseconds < 0 ? "…" : T("TurboTick_HudLatency", player.LatencyMilliseconds));
+                        Widgets.Label(new Rect(row.width - 58, row.y + 1, 54, 20), player.LatencyMilliseconds < 0 ? "…" : T("RimWorldCoop_HudLatency", player.LatencyMilliseconds));
                         Text.Anchor = TextAnchor.UpperLeft;
-                        var role = T(player.CanEdit ? "TurboTick_HudCanCommand" : "TurboTick_HudViewOnly");
+                        var role = T(player.CanEdit ? "RimWorldCoop_HudCanCommand" : "RimWorldCoop_HudViewOnly");
                         var presence = presences.FirstOrDefault(p => p.PlayerId == player.Id);
                         var detail = role + " · " + PlayerPresence.Status(player, presence);
                         Widgets.LabelEllipses(new Rect(13, row.y + 19, row.width - 17, 19), detail);

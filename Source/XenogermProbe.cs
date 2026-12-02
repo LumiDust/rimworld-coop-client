@@ -4,7 +4,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Round-trips the state a `Dialog_CreateXenogerm` writes, without opening the dialog.
 ///
@@ -46,7 +46,7 @@ internal static class XenogermProbe
             // The same call the dialog's Accept makes, with the smallest legal arguments: no packs, no archites, a name
             // and the default icon. `Start` calls `Reset()` first, so a previously finished assembly cannot mask this.
             var wasWorking = assembler.Working;
-            assembler.Start([], 0, "turbotick-probe", XenotypeIconDefOf.Basic);
+            assembler.Start([], 0, "rimworld-coop-probe", XenotypeIconDefOf.Basic);
             var after = ScribeBridge.Save(assembler) ?? "";
             var afterHits = new List<string>();
             foreach (var field in Fields) if (after.Contains("<" + field, StringComparison.Ordinal)) afterHits.Add(field);

@@ -1,9 +1,9 @@
 using UnityEngine;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
-public class TurboTickSettings : ModSettings
+public class RimWorldCoopSettings : ModSettings
 {
     // Connection/presentation preferences are local. Enabled/multiplier/cap are local defaults only;
     // once a room is requested every simulation setting must be confirmed by its server.
@@ -58,39 +58,39 @@ public class TurboTickSettings : ModSettings
         listing.Begin(area);
         var entries = listing.GetRect(34f);
         var entryWidth = (entries.width - 12f) / 2f;
-        if (Widgets.ButtonText(new Rect(entries.x, entries.y, entryWidth, 32f), T("TurboTick_OpenLobby"))) MultiplayerWindow.Open();
-        if (Widgets.ButtonText(new Rect(entries.x + entryWidth + 12f, entries.y, entryWidth, 32f), T("TurboTick_ManageServer"))) ServerAdminWindow.Open();
-        listing.Label(T("TurboTick_Prototype"), 48f);
-        ServerHost = Field(listing, T("TurboTick_Host"), ServerHost);
-        ServerPort = Field(listing, T("TurboTick_Port"), ServerPort);
-        PlayerName = Field(listing, T("TurboTick_Player"), PlayerName);
+        if (Widgets.ButtonText(new Rect(entries.x, entries.y, entryWidth, 32f), T("RimWorldCoop_OpenLobby"))) MultiplayerWindow.Open();
+        if (Widgets.ButtonText(new Rect(entries.x + entryWidth + 12f, entries.y, entryWidth, 32f), T("RimWorldCoop_ManageServer"))) ServerAdminWindow.Open();
+        listing.Label(T("RimWorldCoop_Prototype"), 48f);
+        ServerHost = Field(listing, T("RimWorldCoop_Host"), ServerHost);
+        ServerPort = Field(listing, T("RimWorldCoop_Port"), ServerPort);
+        PlayerName = Field(listing, T("RimWorldCoop_Player"), PlayerName);
         var buttons = listing.GetRect(30f);
-        if (Widgets.ButtonText(new Rect(buttons.x, buttons.y, 150f, 28f), T("TurboTick_Connect"), true, true, !RoomConnection.Busy))
+        if (Widgets.ButtonText(new Rect(buttons.x, buttons.y, 150f, 28f), T("RimWorldCoop_Connect"), true, true, !RoomConnection.Busy))
             RoomConnection.Connect(this);
-        if (Widgets.ButtonText(new Rect(buttons.x + 160f, buttons.y, 150f, 28f), T("TurboTick_Disconnect")))
+        if (Widgets.ButtonText(new Rect(buttons.x + 160f, buttons.y, 150f, 28f), T("RimWorldCoop_Disconnect")))
             RoomConnection.Leave();
         listing.Label(RoomConnection.LiveStatus, 44f);
-        listing.Label(T("TurboTick_Fingerprint", RoomConnection.Fingerprint), 38f);
+        listing.Label(T("RimWorldCoop_Fingerprint", RoomConnection.Fingerprint), 38f);
         listing.Gap(6f);
 
-        listing.Label(T("TurboTick_NativeControls"), 54f);
-        listing.CheckboxLabeled(T("TurboTick_ShowHud"), ref showHud, T("TurboTick_ShowHudDesc"));
-        listing.CheckboxLabeled(T("TurboTick_ShowPlayerCursors"), ref showPlayerCursors, T("TurboTick_ShowPlayerCursorsDesc"));
-        listing.CheckboxLabeled(T("TurboTick_AutoRecover"), ref autoRecover, T("TurboTick_AutoRecoverDesc"));
-        listing.CheckboxLabeled(T("TurboTick_PauseOnDesync"), ref pauseOnDesync, T("TurboTick_PauseOnDesyncDesc"));
-        listing.CheckboxLabeled(T("TurboTick_Experimental"), ref experimentalInteractions, T("TurboTick_ExperimentalDesc"));
-        listing.CheckboxLabeled(T("TurboTick_EveryoneTrades"), ref everyoneMayTrade, T("TurboTick_EveryoneTradesDesc"));
+        listing.Label(T("RimWorldCoop_NativeControls"), 54f);
+        listing.CheckboxLabeled(T("RimWorldCoop_ShowHud"), ref showHud, T("RimWorldCoop_ShowHudDesc"));
+        listing.CheckboxLabeled(T("RimWorldCoop_ShowPlayerCursors"), ref showPlayerCursors, T("RimWorldCoop_ShowPlayerCursorsDesc"));
+        listing.CheckboxLabeled(T("RimWorldCoop_AutoRecover"), ref autoRecover, T("RimWorldCoop_AutoRecoverDesc"));
+        listing.CheckboxLabeled(T("RimWorldCoop_PauseOnDesync"), ref pauseOnDesync, T("RimWorldCoop_PauseOnDesyncDesc"));
+        listing.CheckboxLabeled(T("RimWorldCoop_Experimental"), ref experimentalInteractions, T("RimWorldCoop_ExperimentalDesc"));
+        listing.CheckboxLabeled(T("RimWorldCoop_EveryoneTrades"), ref everyoneMayTrade, T("RimWorldCoop_EveryoneTradesDesc"));
         listing.Gap(6f);
         var shared = listing.GetRect(30f);
-        if (Widgets.ButtonText(new Rect(shared.x, shared.y, 320f, 28f), T("TurboTick_StartShared"), true, true, RoomConnection.IsHost && RoomConnection.Client?.PresenceEpoch == -1 && Current.ProgramState == ProgramState.Playing))
+        if (Widgets.ButtonText(new Rect(shared.x, shared.y, 320f, 28f), T("RimWorldCoop_StartShared"), true, true, RoomConnection.IsHost && RoomConnection.Client?.PresenceEpoch == -1 && Current.ProgramState == ProgramState.Playing))
             RoomConnection.StartSharedColony();
         listing.Gap(6f);
         var cache = listing.GetRect(30f);
-        if (Widgets.ButtonText(new Rect(cache.x, cache.y, 320f, 28f), T("TurboTick_CacheSnapshot"), true, true, TurboState.Authority.SessionConnected))
+        if (Widgets.ButtonText(new Rect(cache.x, cache.y, 320f, 28f), T("RimWorldCoop_CacheSnapshot"), true, true, TurboState.Authority.SessionConnected))
             RoomConnection.CacheSnapshot();
         listing.Label(RoomConnection.SnapshotStatus, 42f);
         listing.Gap(6f);
-        listing.Label(T("TurboTick_Diagnostics"), 24f);
+        listing.Label(T("RimWorldCoop_Diagnostics"), 24f);
         listing.Label(Diagnostics.Build(), 150f);
         listing.End();
     }
@@ -105,23 +105,23 @@ public class TurboTickSettings : ModSettings
     internal static string T(string key, params object[] args)
     {
         string text = key.Translate().ToString();
-        // A key with no translation renders as the key itself - `TurboTick_ConnectStep` on a button. That is
+        // A key with no translation renders as the key itself - `RimWorldCoop_ConnectStep` on a button. That is
         // what a stale Languages/ folder looks like in game, and the string is unreadable precisely when the
         // player needs to read it. Falling back to the spaced-out name is not a translation, but "Connect Step"
-        // is a label and "TurboTick_ConnectStep" is not.
+        // is a label and "RimWorldCoop_ConnectStep" is not.
         if (text == key) text = ReadableFallback(key);
         return args.Length == 0 ? text : string.Format(text, args);
     }
 
     /// <summary>Turns a missing translation key into something a player can read: drops the mod prefix and
-    /// breaks the camel case (`TurboTick_ConnectGuideStep1` → `Connect Guide Step 1`).
+    /// breaks the camel case (`RimWorldCoop_ConnectGuideStep1` → `Connect Guide Step 1`).
     ///
     /// This exists because the alternative failure mode is silent: RimWorld renders the raw key, the layout still
     /// fits, and nothing in the log says a translation went missing. A screenshot then looks like "the font is
     /// broken" rather than "the Languages folder is older than the code".</summary>
     private static string ReadableFallback(string key)
     {
-        var name = key.StartsWith("TurboTick_", StringComparison.Ordinal) ? key["TurboTick_".Length..] : key;
+        var name = key.StartsWith("RimWorldCoop_", StringComparison.Ordinal) ? key["RimWorldCoop_".Length..] : key;
         if (name.Length == 0) return key;
         var text = new System.Text.StringBuilder(name.Length + 8);
         for (var i = 0; i < name.Length; i++)

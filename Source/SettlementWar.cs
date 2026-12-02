@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>War and alliance between settlements, and what each does to the grant table.
 ///

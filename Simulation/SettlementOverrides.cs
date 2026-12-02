@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>Cells whose owner is not what the rectangles say.
 ///

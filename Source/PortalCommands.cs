@@ -3,11 +3,11 @@ using System.Text;
 using System.Text.Json;
 using RimWorld;
 using RimWorld.Planet;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// The game process's half of the split administration page.
@@ -83,7 +83,7 @@ internal static class PortalCommands
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Log.Warning("[TurboTick portal] 无法准备命令收件箱：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop portal] 无法准备命令收件箱：" + error.GetType().Name + ": " + error.Message);
             folder = "";
         }
     }
@@ -99,7 +99,7 @@ internal static class PortalCommands
         catch (Exception error)
         {
             // A broken inbox must never be able to stop the authority.
-            Log.Warning("[TurboTick portal] 收件箱轮询失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop portal] 收件箱轮询失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -165,7 +165,7 @@ internal static class PortalCommands
                 AnswerDialog(id, argument);
                 return;
             case "save-as":
-                // Writes a loadable save into the profile's `Saves/`, which is what `-turbotick-save=<name>` reads on
+                // Writes a loadable save into the profile's `Saves/`, which is what `-rimworld-coop-save=<name>` reads on
                 // the next start. `save`/`checkpoint` deliberately write a transport copy instead, so without this the
                 // determinism question ("two processes from the same save") has no way to produce its starting point.
                 {
@@ -681,8 +681,8 @@ internal static class PortalCommands
                     var after = SharedActions.CaptureStoryteller();
                     var changed = after is not null && !string.Equals(before, after, StringComparison.Ordinal);
                     // Round-trip on the wire, then load it back so the probe leaves the world as it found it.
-                    var encoded = TurboTick.Simulation.CommandCodec.StorytellerCommand(after ?? before, 1);
-                    var wireOk = TurboTick.Simulation.CommandCodec.TryDecodeStoryteller(encoded.Payload, out var back)
+                    var encoded = RimWorldCoop.Simulation.CommandCodec.StorytellerCommand(after ?? before, 1);
+                    var wireOk = RimWorldCoop.Simulation.CommandCodec.TryDecodeStoryteller(encoded.Payload, out var back)
                         && string.Equals(back, after ?? before, StringComparison.Ordinal);
                     var restored = ScribeBridge.Load(storyteller, before);
                     var text = $"叙事者 {wasDef}，困难 {storyteller.difficultyDef?.defName ?? "无"}"
@@ -767,8 +767,8 @@ internal static class PortalCommands
                     // The wire, in the same reading: encode the fragment as the command the dialog flush would send and
                     // decode it back. A probe that only calls `ScribeBridge.Load` proves the fragment is well-formed and
                     // says nothing about whether the bytes survive the codec.
-                    var encoded = TurboTick.Simulation.CommandCodec.BillsCommand(bench.thingIDNumber, after ?? before, 1);
-                    var wireOk = TurboTick.Simulation.CommandCodec.TryDecodeBills(encoded.Payload, out var wireId, out var wireXml)
+                    var encoded = RimWorldCoop.Simulation.CommandCodec.BillsCommand(bench.thingIDNumber, after ?? before, 1);
+                    var wireOk = RimWorldCoop.Simulation.CommandCodec.TryDecodeBills(encoded.Payload, out var wireId, out var wireXml)
                         && wireId == bench.thingIDNumber
                         && string.Equals(wireXml, after ?? before, StringComparison.Ordinal);
                     text.Append($"；过信道 {(wireOk ? "一致" : "不一致")}（{encoded.Payload.Length} B）");
@@ -1236,10 +1236,10 @@ internal static class PortalCommands
                 // So: attach to our own instance only (via `GetPatchInfo` owners), and print the two counts side by side
                 // so a global/modded difference stays visible instead of being folded into one number.
                 {
-                    var self = TurboTickMod.Harmony;
+                    var self = RimWorldCoopMod.Harmony;
                     var ids = new HashSet<string>(StringComparer.Ordinal);
-                    // **One instance is the whole truth for this mod.** `TurboTickMod.Harmony` is the only `new
-                    // Harmony(...)` in the project (`TurboTickMod.cs:39`) - checked, not assumed, before writing this:
+                    // **One instance is the whole truth for this mod.** `RimWorldCoopMod.Harmony` is the only `new
+                    // Harmony(...)` in the project (`RimWorldCoopMod.cs:39`) - checked, not assumed, before writing this:
                     // a list of auxiliary ids would have been a second place to drift.
                     if (self is not null) ids.Add(self.Id);
 
@@ -2500,7 +2500,7 @@ internal static class PortalCommands
                     var loadBefore = subject.CurJob?.loadID ?? -1;
                     var driverBefore = subject.jobs.curDriver;
 
-                    var stopCommand = TurboTick.Simulation.CommandCodec.StopCommand(
+                    var stopCommand = RimWorldCoop.Simulation.CommandCodec.StopCommand(
                         subject.thingIDNumber, (int)JobCondition.InterruptForced, 0);
                     SharedActions.Apply(stopCommand);
 
@@ -2513,7 +2513,7 @@ internal static class PortalCommands
                     // "Ended" means either nothing is running any more, or the driver behind it is a different one -
                     // a fresh job of the same def is still a different job, and the defName alone cannot say that.
                     var ended = jobAfter == "(无)" || driverChanged || loadAfter != loadBefore;
-                    var payloadOk = TurboTick.Simulation.CommandCodec.TryDecodeStop(
+                    var payloadOk = RimWorldCoop.Simulation.CommandCodec.TryDecodeStop(
                                     stopCommand.Payload, out var decodedPawn, out var decodedCond)
                                     && decodedPawn == subject.thingIDNumber
                                     && decodedCond == (int)JobCondition.InterruptForced;
@@ -3175,7 +3175,7 @@ internal static class PortalCommands
                     if (mode == "apply")
                     {
                         var sequence = SharedColony.NextSequence();
-                        var injected = TurboTick.Simulation.CommandCodec.DiplomacyCommand(def.defName,
+                        var injected = RimWorldCoop.Simulation.CommandCodec.DiplomacyCommand(def.defName,
                             faction?.loadID ?? -1, string.Empty, map.uniqueID, 240000, false, sequence);
                         SharedActions.Apply(injected);
                         result = $"注入 {def.defName} 到应用侧；本端应用 {SharedActions.diplomacyApplied - before} 次、"
@@ -4077,7 +4077,7 @@ internal static class PortalCommands
                         { subject = pawn; break; }
                     if (subject is null) { Answer(id, false, "NoPawn", "没有殖民者"); return; }
                     var started = subject.mindState.mentalStateHandler.TryStartMentalState(
-                        target, "TurboTickProbe", forced: true, forceWake: true, transitionSilently: true);
+                        target, "RimWorldCoopProbe", forced: true, forceWake: true, transitionSilently: true);
                     var handlerNow = subject.mindState.mentalStateHandler;
                     var current = handlerNow.CurState;
                     Answer(id, true, "ok", $"对 {subject.LabelShort} #{subject.thingIDNumber} 起 {target.defName}"
@@ -5473,7 +5473,7 @@ internal static class PortalCommands
                 }
             }
             try { server.PersistAsync().Wait(TimeSpan.FromSeconds(30)); }
-            catch (Exception error) { Log.Warning("[TurboTick portal] 检查点持久化失败：" + error.Message); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop portal] 检查点持久化失败：" + error.Message); }
             return (true, tick, "已提交");
         }
         finally { TickPhaseTiming.AddSince(TickPhaseTiming.Phase.Save, saveStarted); }
@@ -5486,31 +5486,31 @@ internal static class PortalCommands
     {
         if (Scribe.mode != LoadSaveMode.Inactive)
             return CommandOutcome.Bad("busy", "Scribe 正在使用，稍后重试");
-        var mod = LoadedModManager.GetMod<TurboTickMod>();
+        var mod = LoadedModManager.GetMod<RimWorldCoopMod>();
         var folderName = mod?.Content?.FolderName;
         if (string.IsNullOrEmpty(folderName))
-            return CommandOutcome.Bad("settings-mod-missing", "找不到 TurboTickMod 实例");
-        var name = nameof(TurboTickMod);
+            return CommandOutcome.Bad("settings-mod-missing", "找不到 RimWorldCoopMod 实例");
+        var name = nameof(RimWorldCoopMod);
         var path = Path.Combine(GenFilePaths.ConfigFolderPath, "Mod_" + folderName + "_" + name + ".xml");
         if (!File.Exists(path))
             return CommandOutcome.Bad("settings-file-missing",
                 "设置文件不存在：" + path + "（游戏只在关闭设置窗口时写它；手工创建同样格式的文件后再试）");
-        TurboTickSettings fresh;
+        RimWorldCoopSettings fresh;
         try
         {
             // Cheap sanity check before Scribe: a wrong block would silently produce defaults.
             var text = File.ReadAllText(path);
-            if (!text.Contains("TurboTick.TurboTickSettings", StringComparison.Ordinal))
-                return CommandOutcome.Bad("settings-file-invalid", "文件里没有 TurboTick.TurboTickSettings 段：" + path);
-            fresh = LoadedModManager.ReadModSettings<TurboTickSettings>(folderName, name);
+            if (!text.Contains("RimWorldCoop.RimWorldCoopSettings", StringComparison.Ordinal))
+                return CommandOutcome.Bad("settings-file-invalid", "文件里没有 RimWorldCoop.RimWorldCoopSettings 段：" + path);
+            fresh = LoadedModManager.ReadModSettings<RimWorldCoopSettings>(folderName, name);
         }
         catch (Exception error)
         {
             return CommandOutcome.Bad("settings-read-failed", error.GetType().Name + ": " + error.Message);
         }
-        var live = TurboTickMod.Settings;
+        var live = RimWorldCoopMod.Settings;
         var changed = new List<string>();
-        void Copy<T>(string field, Func<TurboTickSettings, T> read, Action<TurboTickSettings, T> write)
+        void Copy<T>(string field, Func<RimWorldCoopSettings, T> read, Action<RimWorldCoopSettings, T> write)
         {
             var value = read(fresh);
             if (EqualityComparer<T>.Default.Equals(value, read(live))) return;
@@ -5553,8 +5553,8 @@ internal static class PortalCommands
         // downloadable mod is reported as such and the next start picks it up.
         var refusal = SaveModsSync.Verify(saveName, options, HeadlessRuntime.InstalledVersion, download: false,
             fetch: null,
-            message => Log.Message("[TurboTick portal] " + message),
-            message => Log.Warning("[TurboTick portal] " + message));
+            message => Log.Message("[RimWorldCoop portal] " + message),
+            message => Log.Warning("[RimWorldCoop portal] " + message));
         saveModsRefusal = refusal;
         return refusal is null;
     }
@@ -5575,7 +5575,7 @@ internal static class PortalCommands
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Log.Warning("[TurboTick portal] 无法写回命令结果 " + id + "：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop portal] 无法写回命令结果 " + id + "：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

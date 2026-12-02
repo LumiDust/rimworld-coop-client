@@ -1,7 +1,7 @@
 using System.Reflection;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>1.7 Root.Update empties Rand's stack every frame. Keep our simulation stream as a value,
 /// not as a long-lived PushState. Only one synchronous tick/command transaction owns the stack.</summary>

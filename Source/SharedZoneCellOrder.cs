@@ -2,7 +2,7 @@ using System.Reflection;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Stops <c>Zone.Cells</c> from shuffling inside a shared world.
@@ -40,7 +40,7 @@ internal static class SharedZoneCellOrderPatch
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 区域格子顺序补丁失败，回退原版行为：" + error.Message);
+            Log.Warning("[RimWorldCoop] 区域格子顺序补丁失败，回退原版行为：" + error.Message);
             return true;
         }
         return false;

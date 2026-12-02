@@ -1,4 +1,4 @@
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>A permit protects one actual game tick, not one render frame. Call Begin immediately before
 /// the engine simulation method and Complete only after it succeeds. Game-thread owned.</summary>

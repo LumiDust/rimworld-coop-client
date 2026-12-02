@@ -3,7 +3,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Records the actual <c>Rand.Value</c> the construction driver compared against, without consuming a draw.
 ///
@@ -40,7 +40,7 @@ internal static class RandValueProbe
         // construction - the interesting ones are exactly those, and a cap would hide the loop the way the first
         // version of the failure log did.
         if (Interlocked.Read(ref samples) <= 12 || value < 0.02f)
-            Log.Warning($"[TurboTick 建造] 建造随机值 #{Interlocked.Read(ref samples)}：Rand.Value={value:0.00000000}"
+            Log.Warning($"[RimWorldCoop 建造] 建造随机值 #{Interlocked.Read(ref samples)}：Rand.Value={value:0.00000000}"
                 + $" 随机流={RandPositionProbe.Sample()}");
     }
 

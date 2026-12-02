@@ -1,4 +1,4 @@
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>Wall-clock budget for the native speed selection. Paused time never becomes catch-up debt.</summary>
 public sealed class NativeTickClock

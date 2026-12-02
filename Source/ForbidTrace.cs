@@ -4,7 +4,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Records when, and from where, a thing's forbidden flag changed - because the measured divergence is a phase
@@ -54,7 +54,7 @@ internal static class ForbidTrace
         }
     }
 
-    /// <summary>The first non-TurboTick frame that called SetForbidden. Returns "?" when it cannot be resolved -
+    /// <summary>The first non-RimWorldCoop frame that called SetForbidden. Returns "?" when it cannot be resolved -
     /// never a placeholder that looks like a real value.</summary>
     internal static string Caller()
     {
@@ -67,7 +67,7 @@ internal static class ForbidTrace
                 if (method is null) continue;
                 var type = method.DeclaringType;
                 if (type is null) continue;
-                if (type.Namespace == "TurboTick") continue;
+                if (type.Namespace == "RimWorldCoop") continue;
                 return type.Name + "." + method.Name;
             }
         }
@@ -138,7 +138,7 @@ internal static class DirectForbidGate
         lock (Recent) Recent.Clear();
     }
 
-    /// <summary>The first three frames outside TurboTick, as "Type.Method&lt;Type.Method&lt;Type.Method".</summary>
+    /// <summary>The first three frames outside RimWorldCoop, as "Type.Method&lt;Type.Method&lt;Type.Method".</summary>
     internal static string CallerChain()
     {
         try
@@ -149,7 +149,7 @@ internal static class DirectForbidGate
             {
                 var method = trace.GetFrame(i)?.GetMethod();
                 var type = method?.DeclaringType;
-                if (type?.Namespace == "TurboTick") continue;
+                if (type?.Namespace == "RimWorldCoop") continue;
                 parts.Add((type?.Name ?? "?") + "." + (method?.Name ?? "?"));
             }
             return parts.Count == 0 ? "?" : string.Join("<", parts);
@@ -223,7 +223,7 @@ internal static class SendGate
             while (Recent.Count > Capacity) Recent.RemoveAt(0);
         }
         // Once per reason, so a burst of 48 drops does not bury the log but the first one is impossible to miss.
-        Log.WarningOnce($"[TurboTick send] 命令未发送（{reason}）：kind={kind} seq={sequence} "
+        Log.WarningOnce($"[RimWorldCoop send] 命令未发送（{reason}）：kind={kind} seq={sequence} "
             + "本地已生效、对端不会收到。", reason.GetHashCode());
     }
 
@@ -315,7 +315,7 @@ internal static class SendFailureGate
             Recent.Add(text);
             while (Recent.Count > Capacity) Recent.RemoveAt(0);
         }
-        Log.WarningOnce("[TurboTick send] " + text, error.GetType().Name.GetHashCode());
+        Log.WarningOnce("[RimWorldCoop send] " + text, error.GetType().Name.GetHashCode());
     }
 
     internal static List<string> Entries()

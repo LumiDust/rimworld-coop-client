@@ -4,10 +4,10 @@ using System.Globalization;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Planning marks, which live in <c>PlanManager</c> rather than in the thing list.
 ///
@@ -193,7 +193,7 @@ internal static class PlanSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] plan apply: " + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] plan apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 

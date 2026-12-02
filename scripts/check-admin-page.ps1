@@ -12,8 +12,8 @@
 
 param(
     [string]$Base = 'http://192.168.0.29:30573',
-    [string]$Password = $env:TURBOTICK_ADMIN_PASSWORD,
-    [string]$Work = (Join-Path $env:TEMP 'turbotick-admin-check'),
+    [string]$Password = $env:RWCOOP_ADMIN_PASSWORD,
+    [string]$Work = (Join-Path $env:TEMP 'rimworld-coop-admin-check'),
     [switch]$SkipWrites
 )
 
@@ -28,8 +28,8 @@ function Check($name, $ok, $detail) {
 function Say($m) { Write-Host "[$(Get-Date -Format HH:mm:ss)] $m" }
 
 $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$csrf = @{ 'X-TurboTick-Csrf' = '1' }
-$json = @{ 'X-TurboTick-Csrf' = '1'; 'Content-Type' = 'application/json' }
+$csrf = @{ 'X-RimWorldCoop-Csrf' = '1' }
+$json = @{ 'X-RimWorldCoop-Csrf' = '1'; 'Content-Type' = 'application/json' }
 
 function Get-Or($path) {
     $r = Invoke-WebRequest -Uri "$Base$path" -WebSession $session -TimeoutSec 60 -SkipHttpErrorCheck

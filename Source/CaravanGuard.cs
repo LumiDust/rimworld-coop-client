@@ -1,9 +1,9 @@
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Simulation;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Caravan forming removes pawns and goods from the map. Replaying it is not supported, so while a shared
@@ -18,7 +18,7 @@ internal static class CaravanGuardPatch
         if (InteractionPolicy.CanRunColonyWideAction(
                 sharedPlaying: true,
                 isOwner: RoomConnection.IsHost,
-                allowEveryone: TurboTickMod.Settings is { everyoneMayTrade: true }))
+                allowEveryone: RimWorldCoopMod.Settings is { everyoneMayTrade: true }))
             return true;
         __result = false;
         Messages.Message(InteractionPolicy.DeniedMessage("组建远行队"), MessageTypeDefOf.RejectInput, false);

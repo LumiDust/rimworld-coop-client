@@ -4,7 +4,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Puts the def lists the simulation iterates into a deterministic order at startup.
@@ -41,7 +41,7 @@ internal static class DefLoadOrder
             var field = AccessTools.Field(typeof(DefDatabase<InteractionDef>), "defsList");
             if (field?.GetValue(null) is not List<InteractionDef> list)
             {
-                Log.Warning("[TurboTick] 找不到 DefDatabase<InteractionDef>.defsList，跳过 def 顺序规范化。");
+                Log.Warning("[RimWorldCoop] 找不到 DefDatabase<InteractionDef>.defsList，跳过 def 顺序规范化。");
                 return;
             }
             // All of them, not the first few: the original order differed from index 5 onwards, so a five-entry
@@ -58,7 +58,7 @@ internal static class DefLoadOrder
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] def 顺序规范化失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] def 顺序规范化失败：" + error.Message);
         }
     }
 
@@ -93,7 +93,7 @@ internal static class DefLoadOrder
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 工作优先级排序失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 工作优先级排序失败：" + error.Message);
         }
     }
 

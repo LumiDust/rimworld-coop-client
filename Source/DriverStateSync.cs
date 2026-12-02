@@ -4,11 +4,11 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using HarmonyLib;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Each working pawn's <see cref="Verse.AI.JobDriver"/>, carried as the driver's own Scribe fragment.
 ///
@@ -129,7 +129,7 @@ internal static class DriverStateSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 驱动片段发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 驱动片段发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }

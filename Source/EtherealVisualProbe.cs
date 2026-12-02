@@ -4,7 +4,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Measures the visual-carrier channel without a bombardment having to happen: spawn a whitelisted carrier, give
 /// it a shell list, read its row, destroy the local copy, apply the row back, and clean up. Nothing here simulates the

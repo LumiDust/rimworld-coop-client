@@ -4,7 +4,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Attributes a pawn's shared-random draws to the subsystem that made them.
@@ -16,7 +16,7 @@ namespace TurboTick;
 ///
 /// <c>Pawn.TickInterval</c> (<c>Verse/Pawn.cs:1626-1737</c>) calls each subsystem in a fixed order, so wrapping them
 /// names the culprit directly: <c>draw mind 288 3</c> says the mind state rolled three times on this peer and fewer
-/// on the other. Off unless <c>TURBOTICK_TRACE_THING_DRAWS=1</c>, because this costs two counter reads per subsystem
+/// on the other. Off unless <c>RWCOOP_TRACE_THING_DRAWS=1</c>, because this costs two counter reads per subsystem
 /// per pawn per tick.
 /// </summary>
 internal static class PawnSubsystemTrace

@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using UnityEngine;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Authoritative mode: the headless host is the only simulator. A joining client still loads the same
@@ -70,7 +70,7 @@ internal static class AuthoritativeReplica
     /// run independent AI, so roughly a quarter of the pawns exceed the correction radius every frame and
     /// are snapped back, which reads as teleporting. The display path is the shipping default.</summary>
     internal static readonly bool Predictive =
-        string.Equals(Environment.GetEnvironmentVariable("TURBOTICK_PREDICTIVE"), "1", StringComparison.Ordinal);
+        string.Equals(Environment.GetEnvironmentVariable("RWCOOP_PREDICTIVE"), "1", StringComparison.Ordinal);
 
     /// <summary>Local simulation must not advance. Derived from the live phase so no tick can slip in
     /// between the load finishing and the first frame.</summary>
@@ -130,7 +130,7 @@ internal static class AuthoritativeReplica
     {
         if (!Frozen || !Simulation.CommandCodec.IsEntityLifecycle(kind)) return true;
         if (skippedCommands++ < 8)
-            Log.Message($"[TurboTick] 副本跳过命令 kind={kind}：它会在本端生成/销毁物体，"
+            Log.Message($"[RimWorldCoop] 副本跳过命令 kind={kind}：它会在本端生成/销毁物体，"
                 + "而物体只能由权威帧创建。");
         return false;
     }
@@ -153,7 +153,7 @@ internal static class AuthoritativeReplica
         hediffVersions.Clear();
         lastPlanVersion = -1;
         pendingCreations.Clear();
-        if (enabled) Log.Message("[TurboTick] 权威模式：本端为显示副本，不参与本地模拟。");
+        if (enabled) Log.Message("[RimWorldCoop] 权威模式：本端为显示副本，不参与本地模拟。");
     }
 
     internal static void OnLeft() => enabled = false;
@@ -163,7 +163,7 @@ internal static class AuthoritativeReplica
     {
         if (!enabled) return;
         if (Interlocked.Increment(ref receivedFrames) == 1)
-            Log.Message($"[TurboTick] 收到首个权威帧：tick={frame.Tick}，{frame.Pawns.Count} 个角色。");
+            Log.Message($"[RimWorldCoop] 收到首个权威帧：tick={frame.Tick}，{frame.Pawns.Count} 个角色。");
         // 只有一个槽位：两帧之间本端循环可能一次都没跑到，后到的那帧会把前一帧整个顶掉。
         // 顶掉 Pawns/Changed 没关系（下一帧就是更新的状态），但 Created/Removed 是**事件**不是状态：
         // 那个 id 只有那一帧说过它存在。实测长跑 tick 84346 只应用了 29700 帧（约三分之二被顶掉），
@@ -869,7 +869,7 @@ internal static class AuthoritativeReplica
             // Verification probe: TicksGame is patched to report the host clock, so it cannot answer "did this
             // peer actually simulate". The engine's own counter can. It only moves inside DoSingleTick, so a
             // replica that never ticked keeps reporting the tick its checkpoint was loaded at.
-            Log.Message($"[TurboTick] 引擎tick={EngineTicks()} 帧tick={frame.Tick} "
+            Log.Message($"[RimWorldCoop] 引擎tick={EngineTicks()} 帧tick={frame.Tick} "
                 + $"权威帧 {frame.Tick}：{frame.Pawns.Count} 个角色（滑动中 {SmoothCount()}），{frame.Changed?.Count ?? 0} 个物体变化（累计 {changedThingsTotal}），" +
                 $"新建 {Created} 失败 {CreateFailures} 缺Def {MissingDefs}，" +
                 $"禁止修复 {forbidRepairs} 次（修复后仍未对上 {forbidMisses} 次），翻转 {forbidFlips} 次"
@@ -954,7 +954,7 @@ internal static class AuthoritativeReplica
     {
         if (plant.Destroyed) return;
         if (!BrokenLogged.Add(plant.thingIDNumber) || BrokenLogged.Count > 12) return;
-        Log.Warning($"[TurboTick] 跳过绘制 id={plant.thingIDNumber} def={plant.def?.defName} " +
+        Log.Warning($"[RimWorldCoop] 跳过绘制 id={plant.thingIDNumber} def={plant.def?.defName} " +
             $"graphicData={(plant.def?.graphicData is null ? "null" : "ok")} " +
             $"defPlant={(plant.def?.plant is null ? "null" : "ok")} map={(plant.Map is null ? "null" : "ok")} " +
             $"spawned={plant.Spawned} pos={plant.Position}");
@@ -1028,7 +1028,7 @@ internal static class AuthoritativeReplica
             pawnMissFrames.Clear();
             reconcileSkips++;
             if (reconcileSkips <= 8)
-                Log.Warning($"[TurboTick] 名单对账跳过：本端 {localPawns} 个角色与权威 {present.Count} 个 id 无一重合"
+                Log.Warning($"[RimWorldCoop] 名单对账跳过：本端 {localPawns} 个角色与权威 {present.Count} 个 id 无一重合"
                     + "（疑似 id 计数分叉，先不动它们）");
             return;
         }
@@ -1053,7 +1053,7 @@ internal static class AuthoritativeReplica
             catch (Exception error)
             {
                 if (pawnReconcileFailures++ < 8)
-                    Log.Warning("[TurboTick] 清理掉队角色失败 id=" + id + "：" + error.GetType().Name + " " + error.Message);
+                    Log.Warning("[RimWorldCoop] 清理掉队角色失败 id=" + id + "：" + error.GetType().Name + " " + error.Message);
             }
         }
     }
@@ -1086,7 +1086,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (pawnReconcileFailures++ < 8)
-                Log.Warning("[TurboTick] 恢复角色失败 id=" + id + "：" + error.GetType().Name + " " + error.Message);
+                Log.Warning("[RimWorldCoop] 恢复角色失败 id=" + id + "：" + error.GetType().Name + " " + error.Message);
         }
         return false;
     }
@@ -1153,7 +1153,7 @@ internal static class AuthoritativeReplica
         {
             mapRelocateFailures++;
             if (mapRelocateFailures <= 6)
-                Log.Warning($"[TurboTick] 跨图转移失败 id={state.Id} 图{(origin is null ? "?" : origin.uniqueID.ToString(CultureInfo.InvariantCulture))}"
+                Log.Warning($"[RimWorldCoop] 跨图转移失败 id={state.Id} 图{(origin is null ? "?" : origin.uniqueID.ToString(CultureInfo.InvariantCulture))}"
                     + $"→{state.Map}：{error.GetType().Name}: {error.Message}");
             return null;
         }
@@ -1303,7 +1303,7 @@ internal static class AuthoritativeReplica
             if (respawned is null || !thing.Spawned)
             {
                 if (RespawnFailures++ < 8)
-                    Log.Warning($"[TurboTick] 重定位失败 {thing.def.defName} id={thing.thingIDNumber} -> {cell}");
+                    Log.Warning($"[RimWorldCoop] 重定位失败 {thing.def.defName} id={thing.thingIDNumber} -> {cell}");
             }
         }
         var rotation = new Rot4(state.Rotation);
@@ -1359,7 +1359,7 @@ internal static class AuthoritativeReplica
                     if (container[i]?.def == cost.thingDef) have += container[i].stackCount;
                 if (have >= need) continue;
                 if (contentsShort++ < 8)
-                    Log.Warning($"[TurboTick] 建造材料缺失 {thing.def.defName}#{thing.thingIDNumber}"
+                    Log.Warning($"[RimWorldCoop] 建造材料缺失 {thing.def.defName}#{thing.thingIDNumber}"
                         + $"（{thing.Position.x},{thing.Position.z}）：应为 {need} 个 {cost.thingDef.defName}，"
                         + $"本端只有 {have} 个（片段里的引用目标本端从未见过）");
             }
@@ -1367,7 +1367,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (contentsErrors++ < 4)
-                Log.Warning("[TurboTick] 建造材料对账失败：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 建造材料对账失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -1512,7 +1512,7 @@ internal static class AuthoritativeReplica
             var def = DefDatabase<ThingDef>.GetNamedSilentFail(state.Def);
             if (def is null)
             {
-                if (MissingDefs++ < 8) Log.Warning("[TurboTick] 副本缺少 Def：" + state.Def);
+                if (MissingDefs++ < 8) Log.Warning("[RimWorldCoop] 副本缺少 Def：" + state.Def);
                 continue;
             }
             try
@@ -1530,7 +1530,7 @@ internal static class AuthoritativeReplica
             }
             catch (Exception error)
             {
-                Log.Warning("[TurboTick] 容器内容创建失败 " + state.Def + " id=" + state.Id + "：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 容器内容创建失败 " + state.Def + " id=" + state.Id + "：" + error.GetType().Name + ": " + error.Message);
             }
         }
         if (created is null) return;
@@ -1572,13 +1572,13 @@ internal static class AuthoritativeReplica
                 if (id < 0) continue;
                 if (FindReferencedThing(id) is { } target) { ScribeBridge.RegisterReference(target); continue; }
                 if (MissingReferences++ < 16)
-                    Log.Warning($"[TurboTick] 引用目标缺失 {loadId}：地图上有 {CountOnMaps(id)} 个，" +
+                    Log.Warning($"[RimWorldCoop] 引用目标缺失 {loadId}：地图上有 {CountOnMaps(id)} 个，" +
                         $"世界 pawn 里 {(WorldPawnCount(id))} 个，帧索引来源 {(frameIndex is null ? "空" : frameIndex.Count.ToString())} 条。");
             }
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 预注册引用目标失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 预注册引用目标失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -1706,7 +1706,7 @@ internal static class AuthoritativeReplica
                 // with an empty container. The cause is fixed above (such objects are now loaded before they spawn);
                 // what is left here is that one bad object must not take the frame down with it.
                 if (resourceCountFailures++ < 4)
-                    Log.Warning("[TurboTick] 资源计数刷新失败：" + error.GetType().Name + ": " + error.Message);
+                    Log.Warning("[RimWorldCoop] 资源计数刷新失败：" + error.GetType().Name + ": " + error.Message);
             }
         }
     }
@@ -1741,7 +1741,7 @@ internal static class AuthoritativeReplica
         // the player's debug log with red lines for a sequence that is exactly what is supposed to happen.
         if (thing is null || thing.Destroyed) return;
         try { thing.Destroy(DestroyMode.Vanish); }
-        catch (Exception error) { if (destroyFailures++ < 4) Log.Warning("[TurboTick] 副本销毁失败：" + error.Message); }
+        catch (Exception error) { if (destroyFailures++ < 4) Log.Warning("[RimWorldCoop] 副本销毁失败：" + error.Message); }
     }
 
     private static int destroyFailures;
@@ -1786,16 +1786,16 @@ internal static class AuthoritativeReplica
             {
                 pendingCreations[state.Id] = state;
                 if (pendingCreationRetries++ < 4)
-                    Log.Message($"[TurboTick] 物体 id={state.Id} 的地图 {state.Map} 尚未建立，已排队重试");
+                    Log.Message($"[RimWorldCoop] 物体 id={state.Id} 的地图 {state.Map} 尚未建立，已排队重试");
             }
             else if (pendingCreationDrops++ < 4)
-                Log.Warning($"[TurboTick] 待建物体超过 {PendingCreationLimit} 个，丢弃 id={state.Id}（地图 {state.Map}）");
+                Log.Warning($"[RimWorldCoop] 待建物体超过 {PendingCreationLimit} 个，丢弃 id={state.Id}（地图 {state.Map}）");
             return;
         }
         var def = DefDatabase<ThingDef>.GetNamedSilentFail(state.Def);
         if (def is null)
         {
-            if (MissingDefs++ < 8) Log.Warning("[TurboTick] 副本缺少 Def：" + state.Def);
+            if (MissingDefs++ < 8) Log.Warning("[RimWorldCoop] 副本缺少 Def：" + state.Def);
             return;
         }
         Thing? made = null;
@@ -1862,7 +1862,7 @@ internal static class AuthoritativeReplica
             if (!thing.Spawned)
             {
                 if (RespawnFailures++ < 8)
-                    Log.Warning($"[TurboTick] 新建后未落地 {state.Def} id={state.Id} -> {cell}");
+                    Log.Warning($"[RimWorldCoop] 新建后未落地 {state.Def} id={state.Id} -> {cell}");
                 thing.Destroy(DestroyMode.Vanish);
                 return;
             }
@@ -1888,7 +1888,7 @@ internal static class AuthoritativeReplica
             }
             catch (Exception) { }
             if (CreateFailures++ < 8)
-                Log.Warning("[TurboTick] 副本创建失败 " + state.Def + "：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 副本创建失败 " + state.Def + "：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -1934,7 +1934,7 @@ internal static class AuthoritativeReplica
             manager.TransitionTo(def);
             weatherChanges++;
             if (weatherChanges <= 8)
-                Log.Message($"[TurboTick] 副本跟随天气：{manager.lastWeather?.defName ?? "-"} -> {def.defName}");
+                Log.Message($"[RimWorldCoop] 副本跟随天气：{manager.lastWeather?.defName ?? "-"} -> {def.defName}");
         }
         if (previous is not null && manager.lastWeather != previous) manager.lastWeather = previous;
         if (manager.curWeatherAge != state.Age) manager.curWeatherAge = state.Age;
@@ -2009,13 +2009,13 @@ internal static class AuthoritativeReplica
         {
             if (ahead > worstIdAhead) worstIdAhead = ahead;
             if (idAheadEvents++ < 8)
-                Log.Warning($"[TurboTick] 副本多分配了 {ahead} 个物体 id：本地 nextThingID={local}，权威={authoritativeNext}"
+                Log.Warning($"[RimWorldCoop] 副本多分配了 {ahead} 个物体 id：本地 nextThingID={local}，权威={authoritativeNext}"
                     + "（仍有路径在副本上创建物体，id 已对齐回权威值） 调用栈：" + IdAheadTrace() + "");
         }
         else if (idAlignments <= 8)
-            Log.Message($"[TurboTick] 副本 id 计数落后 {-ahead}（权威端创建了本端不跟踪的对象），已对齐到 {authoritativeNext}");
+            Log.Message($"[RimWorldCoop] 副本 id 计数落后 {-ahead}（权威端创建了本端不跟踪的对象），已对齐到 {authoritativeNext}");
         if (!SharedActions.SetNextThingId(authoritativeNext) && idCheckFailures++ < 8)
-            Log.Warning("[TurboTick] id 计数自检失败：无法写回 UniqueIDsManager.nextThingID");
+            Log.Warning("[RimWorldCoop] id 计数自检失败：无法写回 UniqueIDsManager.nextThingID");
     }
 
     /// <summary>How much of the frame's job information actually landed on the replica.
@@ -2255,7 +2255,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (healthStateFailures++ < 6)
-                Log.Warning("[TurboTick] 健康状态应用失败 " + pawn.LabelShortCap + " → " + healthState + "："
+                Log.Warning("[RimWorldCoop] 健康状态应用失败 " + pawn.LabelShortCap + " → " + healthState + "："
                     + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -2310,7 +2310,7 @@ internal static class AuthoritativeReplica
         {
             failures++;
             if (failures <= 6)
-                Log.Warning("[TurboTick] 派系应用失败 " + pawn.LabelShortCap + " → " + factionLoadId
+                Log.Warning("[RimWorldCoop] 派系应用失败 " + pawn.LabelShortCap + " → " + factionLoadId
                     + "：" + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -2506,7 +2506,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (carryDisplayFailures++ < 4)
-                Log.Warning("[TurboTick] 携带物显示失败：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 携带物显示失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -2534,7 +2534,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (jobAlignmentFailures++ < 8)
-                Log.Warning("[TurboTick] 工作对齐失败 " + jobName + "：" + error.GetType().Name);
+                Log.Warning("[RimWorldCoop] 工作对齐失败 " + jobName + "：" + error.GetType().Name);
         }
     }
 
@@ -2638,7 +2638,7 @@ internal static class AuthoritativeReplica
             catch (Exception error)
             {
                 if (startFailures++ < 8)
-                    Log.Warning("[TurboTick] Notify_Starting 失败 " + jobName + "：" + error.GetType().Name + " " + error.Message);
+                    Log.Warning("[RimWorldCoop] Notify_Starting 失败 " + jobName + "：" + error.GetType().Name + " " + error.Message);
             }
             setupToilsMethod ??= AccessTools.Method(typeof(JobDriver), "SetupToils");
             setupToilsMethod?.Invoke(driver, null);
@@ -2649,7 +2649,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (jobSyncFailures++ < 8)
-                Log.Warning("[TurboTick] 工作同步失败 " + jobName + "：" + error.GetType().Name + " " + error.Message);
+                Log.Warning("[RimWorldCoop] 工作同步失败 " + jobName + "：" + error.GetType().Name + " " + error.Message);
         }
     }
 
@@ -2693,7 +2693,7 @@ internal static class AuthoritativeReplica
             // `BillStack` 里没有这条 bill。两者的改法完全不同，而计数器只报一个数字——实测 `找不到 5–7 次`
             // 就是靠这行区分开的。
             if (billMissNotes++ < 3)
-                Log.Warning($"[TurboTick] 配方找不到：目标不是 IBillGiver（thing={(giver.Thing?.def?.defName ?? "null")}，"
+                Log.Warning($"[RimWorldCoop] 配方找不到：目标不是 IBillGiver（thing={(giver.Thing?.def?.defName ?? "null")}，"
                     + $"cell={giver.Cell}，bill={billId}）");
             return null;
         }
@@ -2701,14 +2701,14 @@ internal static class AuthoritativeReplica
         if (stack?.Bills is null)
         {
             if (billMissNotes++ < 3)
-                Log.Warning($"[TurboTick] 配方找不到：{giver.Thing.def.defName} 没有 BillStack（bill={billId}）");
+                Log.Warning($"[RimWorldCoop] 配方找不到：{giver.Thing.def.defName} 没有 BillStack（bill={billId}）");
             return null;
         }
         foreach (var bill in stack.Bills)
             if (bill is not null && string.Equals(bill.GetUniqueLoadID(), billId, StringComparison.Ordinal))
                 return bill;
         if (billMissNotes++ < 3)
-            Log.Warning($"[TurboTick] 配方找不到：{giver.Thing.def.defName} 的 BillStack 有 {stack.Count} 条"
+            Log.Warning($"[RimWorldCoop] 配方找不到：{giver.Thing.def.defName} 的 BillStack 有 {stack.Count} 条"
                 + $"（{string.Join(",", stack.Bills.Select(b => b?.GetUniqueLoadID() ?? "null"))}），要找 {billId}");
         return null;
     }
@@ -2765,7 +2765,7 @@ internal static class AuthoritativeReplica
         jobsKept++;
         var key = driver.GetType().FullName ?? driver.GetType().Name;
         if (!reportedJobKeeps.Add(key)) return;
-        Log.Message("[TurboTick] 副本保留权威工作：" + (pawn?.LabelShort ?? "?") + "（" + driver.GetType().Name
+        Log.Message("[RimWorldCoop] 副本保留权威工作：" + (pawn?.LabelShort ?? "?") + "（" + driver.GetType().Name
             + "）的步骤在本端无法重建，按权威端的进度显示，不退回等待。");
     }
 
@@ -2806,7 +2806,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (toilForceFailures++ < 8)
-                Log.Warning("[TurboTick] toil 对齐失败：" + error.GetType().Name + " " + error.Message);
+                Log.Warning("[RimWorldCoop] toil 对齐失败：" + error.GetType().Name + " " + error.Message);
         }
     }
 
@@ -3022,7 +3022,7 @@ internal static class AuthoritativeReplica
         catch (Exception error)
         {
             if (hediffFailures++ < 8)
-                Log.Warning("[TurboTick] 重建伤势失败 id=" + state.Pawn + "：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 重建伤势失败 id=" + state.Pawn + "：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -3098,7 +3098,7 @@ internal static class AuthoritativeReplica
             // 目标物体不在本端：绝不退化成格子。一个指向格子的 targetA 会被 driver 当成「物体」解引用，
             // 那正是 `Casted LocalTargetInfo to Thing` 的来源。
             if (TargetMisses++ < 8)
-                Log.Warning($"[TurboTick] 目标物体缺失 id={thingId}（cell={cell}），该 job 本帧跳过。");
+                Log.Warning($"[RimWorldCoop] 目标物体缺失 id={thingId}（cell={cell}），该 job 本帧跳过。");
             return LocalTargetInfo.Invalid;
         }
         // x * 1000 + z, so the divisor recovers the column.
@@ -3133,7 +3133,7 @@ internal static class AuthoritativeReplica
     /// <summary>Wall-clock budget for object updates in one rendered frame. Each update is a Scribe round
     /// trip, and enough of them in one frame blocks rendering until Windows calls the window hung.</summary>
     private static readonly float ObjectBudgetSeconds =
-        float.TryParse(Environment.GetEnvironmentVariable("TURBOTICK_OBJECT_BUDGET_MS"), out var ms) && ms > 0
+        float.TryParse(Environment.GetEnvironmentVariable("RWCOOP_OBJECT_BUDGET_MS"), out var ms) && ms > 0
             ? ms / 1000f : 0.006f;
     private static int DroppedWork;
     /// <summary>How long the per-frame pawn pass takes. The `帧间隔` reading cannot separate "the host sent late"
@@ -3284,7 +3284,7 @@ internal static class ReplicaPawnRenderGuard
         // `def` first: `RaceProps` is `def.race` and `DefaultRenderFlagsNow` then reads `pawn.health.hediffSet`.
         if (pawn.def?.race is not null && pawn.health?.hediffSet is not null) return true;
         if (reported.Add(pawn.thingIDNumber) && reported.Count <= 12)
-            Log.Warning($"[TurboTick] 跳过绘制角色 id={pawn.thingIDNumber} "
+            Log.Warning($"[RimWorldCoop] 跳过绘制角色 id={pawn.thingIDNumber} "
                 + $"def={(pawn.def is null ? "null" : "ok")} race={(pawn.def?.race is null ? "null" : "ok")} "
                 + $"health={(pawn.health is null ? "null" : "ok")} hediffSet={(pawn.health?.hediffSet is null ? "null" : "ok")} "
                 + $"spawned={pawn.Spawned} dead={pawn.Dead}");
@@ -3339,7 +3339,7 @@ internal static class ReplicaBlueprintDefGuard
         if (blueprint.def?.entityDefToBuild is not null) return;
         var name = blueprint.def?.defName ?? "<null def>";
         if (!reported.Add(name) || reported.Count > 8) return;
-        Log.Warning($"[TurboTick] 蓝图的 Def 缺少 entityDefToBuild：{name} id={blueprint.thingIDNumber} "
+        Log.Warning($"[RimWorldCoop] 蓝图的 Def 缺少 entityDefToBuild：{name} id={blueprint.thingIDNumber} "
             + $"类型={blueprint.GetType().Name} spawned={blueprint.Spawned} "
             + "（该 Def 不是 ThingDefGenerator_Buildings 生成的蓝图 Def）");
     }
@@ -3384,7 +3384,7 @@ internal static class ReplicaFloatMenuProbe
             + cell.z.ToString(CultureInfo.InvariantCulture) : "?");
         if (!reportedMenus.Add(key)) return;
         if (reportedMenus.Count > 8) return;
-        Log.Warning("[TurboTick] 右键菜单为空：选中=" + who
+        Log.Warning("[RimWorldCoop] 右键菜单为空：选中=" + who
             + $" 格=({cell.x.ToString(CultureInfo.InvariantCulture)},{cell.z.ToString(CultureInfo.InvariantCulture)})"
             + $" 数量={pawns?.Count ?? 0}（该格在权威端也可能本来就 0 个选项：空格上没有可执行动作。"
             + "用 floatmenu-probe 查同一格的基线，两者不同才是缺陷）");

@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Multiple settlements inside one shared world, each with an owner and its own access rules.
 ///
@@ -266,7 +266,7 @@ public sealed class SettlementData : IExposable
     public int SettlementAt(int mapId, IntVec3 cell)
     {
         RecheckAbsentMaps();
-        // The rule itself lives in `TurboTick.Simulation.SettlementOwnership`, where it can be unit-tested without a
+        // The rule itself lives in `RimWorldCoop.Simulation.SettlementOwnership`, where it can be unit-tested without a
         // running game. This method only projects the sites into the flat claims that function takes - building the
         // projection on every call would allocate, so a reusable buffer is refilled instead. `SettlementAt` runs thousands
         // of times a second from the reservation gate, and an `IntVec3` cannot cross into the simulation assembly.

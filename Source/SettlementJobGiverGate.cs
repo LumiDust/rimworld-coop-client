@@ -4,7 +4,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Keeps a pawn from being <i>issued</i> a job whose target we already present as forbidden to them.
 ///
@@ -53,7 +53,7 @@ internal static class SettlementJobGiverGate
         {
             // A failed job gate must leave the chosen job alone: vanilla already knows how to abandon a job it cannot
             // reserve, and swallowing the job here would turn a permission bug into "this pawn does nothing".
-            Log.Warning("[TurboTick] 工作 giver 闸门失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 工作 giver 闸门失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

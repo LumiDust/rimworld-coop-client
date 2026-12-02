@@ -1,6 +1,6 @@
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Vanilla load recreates moving pawns' requests but not their current paths. Its first
 /// PathFinderTick only schedules those jobs, and PatherTick returns without paying movement cost.

@@ -1,8 +1,8 @@
 using RimWorld;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Coordinates the room host's save selection after the dedicated server grants that role.
 /// This client owns no listener or server process. Every intent belongs to one connected room.</summary>
@@ -15,7 +15,7 @@ internal static class MultiplayerHosting
     private static string? expectedSave;
     private static bool expectNew;
     private static double armedAt;
-    private sealed record ResetReconnect(int ConnectionGeneration, TurboTickSettings Target);
+    private sealed record ResetReconnect(int ConnectionGeneration, RimWorldCoopSettings Target);
     private static ResetReconnect? resetReconnect;
     public static string Status { get; private set; } = "";
     public static bool Pending => stage != LaunchStage.None;
@@ -24,7 +24,7 @@ internal static class MultiplayerHosting
         && RoomConnection.Client?.PresenceEpoch == -1
         && SharedColony.Session.Phase is Simulation.SharedPhase.Offline or Simulation.SharedPhase.Faulted;
 
-    public static bool Validate(TurboTickSettings settings, out string error)
+    public static bool Validate(RimWorldCoopSettings settings, out string error)
     {
         // A copied endpoint may include its port; both Host and Join use the same parsing rules.
         var raw = settings.ServerHost.Trim();
@@ -34,22 +34,22 @@ internal static class MultiplayerHosting
             settings.ServerHost = endpoint.Host.Trim('[', ']');
             settings.ServerPort = endpoint.Port.ToString();
         }
-        if (string.IsNullOrWhiteSpace(settings.ServerHost)) error = T("TurboTick_InvalidHost");
+        if (string.IsNullOrWhiteSpace(settings.ServerHost)) error = T("RimWorldCoop_InvalidHost");
         else if (!int.TryParse(settings.ServerPort, out var port) || port is < 1 or > 65535)
-            error = T("TurboTick_InvalidPort");
+            error = T("RimWorldCoop_InvalidPort");
         else if (string.IsNullOrWhiteSpace(settings.PlayerName) || settings.PlayerName.Trim().Length > 32
-            || settings.PlayerName.Any(char.IsControl)) error = T("TurboTick_InvalidName");
+            || settings.PlayerName.Any(char.IsControl)) error = T("RimWorldCoop_InvalidName");
         else { error = ""; return true; }
         return false;
     }
 
-    internal static void ReconnectAfterServerReset(TurboTickSettings target)
+    internal static void ReconnectAfterServerReset(RimWorldCoopSettings target)
     {
         // Native scenario setup belongs to the entry scene, never an abandoned live Game instance.
         RoomConnection.Leave();
         if (!GenScene.InEntryScene || Current.ProgramState != ProgramState.Entry) GenScene.GoToMainMenu();
         // GoToMainMenu also leaves the room. Arm only afterwards, bound to that exact disconnected generation.
-        resetReconnect = new ResetReconnect(RoomConnection.SessionGeneration, new TurboTickSettings
+        resetReconnect = new ResetReconnect(RoomConnection.SessionGeneration, new RimWorldCoopSettings
         {
             ServerHost = target.ServerHost, ServerPort = target.ServerPort, PlayerName = target.PlayerName
         });
@@ -57,15 +57,15 @@ internal static class MultiplayerHosting
 
     public static bool Begin(FileInfo? save, bool newGame, bool useCurrent)
     {
-        if (!ReadyToChoose) { Status = T("TurboTick_HostConnectFirst"); return false; }
-        if (!PatchInstaller.AllCritical) { Status = T("TurboTick_HostPatchesMissing"); return false; }
+        if (!ReadyToChoose) { Status = T("RimWorldCoop_HostConnectFirst"); return false; }
+        if (!PatchInstaller.AllCritical) { Status = T("RimWorldCoop_HostPatchesMissing"); return false; }
         generation++;
         connectionGeneration = RoomConnection.SessionGeneration;
         expectedSave = save == null ? null : Path.GetFileNameWithoutExtension(save.Name);
         expectNew = newGame;
         stage = LaunchStage.Choosing;
         armedAt = Clock.Now;
-        Status = T(newGame ? "TurboTick_HostCreating" : "TurboTick_HostLoading");
+        Status = T(newGame ? "RimWorldCoop_HostCreating" : "RimWorldCoop_HostLoading");
         try
         {
             if (SharedColony.Session.Phase == Simulation.SharedPhase.Faulted) SharedColony.Reset();
@@ -76,7 +76,7 @@ internal static class MultiplayerHosting
                 Find.WindowStack.Add(new Page_SelectScenario());
             }
             else if (save != null) GameDataSaveLoader.CheckVersionAndLoadGame(expectedSave!);
-            else throw new InvalidOperationException(T("TurboTick_ChooseSave"));
+            else throw new InvalidOperationException(T("RimWorldCoop_ChooseSave"));
             return true;
         }
         catch (Exception failure) { Fail(failure.Message); return false; }
@@ -99,14 +99,14 @@ internal static class MultiplayerHosting
     private static void Publish(Game game)
     {
         if (connectionGeneration != RoomConnection.SessionGeneration || !IsHosting)
-        { Fail(T("TurboTick_HostConnectionLost")); return; }
+        { Fail(T("RimWorldCoop_HostConnectionLost")); return; }
         // A running world received from the server always wins over a local setup intent.
         if (RoomConnection.Client?.PresenceEpoch != -1) { Cancel(); return; }
         if (!ReferenceEquals(Current.Game, game) || Current.ProgramState != ProgramState.Playing)
-            throw new InvalidOperationException(T("TurboTick_HostLoading"));
+            throw new InvalidOperationException(T("RimWorldCoop_HostLoading"));
         stage = LaunchStage.Publishing;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-        Status = T("TurboTick_HostPublishing");
+        Status = T("RimWorldCoop_HostPublishing");
         RoomConnection.StartSharedColony();
         MultiplayerWindow.Open();
     }
@@ -125,7 +125,7 @@ internal static class MultiplayerHosting
         }
         if (!Pending) return;
         if (connectionGeneration != RoomConnection.SessionGeneration || !IsHosting)
-        { Fail(T("TurboTick_HostConnectionLost")); return; }
+        { Fail(T("RimWorldCoop_HostConnectionLost")); return; }
         if (stage == LaunchStage.Choosing)
         {
             if (RoomConnection.Client?.PresenceEpoch != -1) { Cancel(); return; }
@@ -134,14 +134,14 @@ internal static class MultiplayerHosting
                 && !Find.WindowStack.Windows.Any(window => window is Page or Dialog_MessageBox or Dialog_ModMismatch))
             {
                 Cancel();
-                Status = T("TurboTick_HostCancelled");
+                Status = T("RimWorldCoop_HostCancelled");
                 MultiplayerWindow.Open();
             }
         }
         else if (SharedColony.Session.Phase == Simulation.SharedPhase.Playing)
         {
             Cancel();
-            Status = T("TurboTick_HostReady");
+            Status = T("RimWorldCoop_HostReady");
             Find.WindowStack.WindowOfType<MultiplayerWindow>()?.Close();
         }
         else if (SharedColony.Session.Phase == Simulation.SharedPhase.Faulted)
@@ -158,8 +158,8 @@ internal static class MultiplayerHosting
     private static void Fail(string reason)
     {
         Cancel(); // Keep a healthy dedicated connection and its host role so save selection can be retried.
-        Status = T("TurboTick_HostFailed", reason);
-        Log.Warning("[TurboTick] " + Status);
+        Status = T("RimWorldCoop_HostFailed", reason);
+        Log.Warning("[RimWorldCoop] " + Status);
         MultiplayerWindow.Open();
     }
 

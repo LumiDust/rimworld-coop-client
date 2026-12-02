@@ -1,4 +1,4 @@
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>
 /// Which files in RimWorld's Config folder belong to a mod that is actually loaded.

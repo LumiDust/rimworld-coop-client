@@ -3,11 +3,11 @@ using System.Globalization;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Synchronises a whole <see cref="Designator"/> action instead of the low-level mutation it performs.
@@ -536,7 +536,7 @@ internal static class DesignatorSync
                 if (candidate is Blueprint blueprint) { LastPlaced.Add(blueprint); break; }
         }
         if (requests <= 8 || requests % 50 == 0)
-            Log.Message($"[TurboTick] 重放建筑蓝图 {requests} 次：放置 {placed} 格，方块仍无蓝图 {missing} 格，"
+            Log.Message($"[RimWorldCoop] 重放建筑蓝图 {requests} 次：放置 {placed} 格，方块仍无蓝图 {missing} 格，"
                 + $"被拒 {refused} 格；跳过 形状{skippedShape}/缺Def{skippedDef}/缺材料{skippedStuff}/无地图{skippedMap}，"
                 + $"异常 {failed}，教程模式={noteTutor}，当前地图={(map?.Index.ToString(CultureInfo.InvariantCulture) ?? "无")}");
     }
@@ -629,7 +629,7 @@ internal static class DesignatorSync
             // a map the player never pointed at.
             wrongMap++;
             if (wrongMap <= 8)
-                Log.Warning($"[TurboTick] 重放取消跳过：当前地图 {Find.CurrentMap?.Index.ToString(CultureInfo.InvariantCulture) ?? "无"}，"
+                Log.Warning($"[RimWorldCoop] 重放取消跳过：当前地图 {Find.CurrentMap?.Index.ToString(CultureInfo.InvariantCulture) ?? "无"}，"
                     + $"命令指向 {mapIndex}");
             return;
         }
@@ -660,7 +660,7 @@ internal static class DesignatorSync
         cancelledMarks += marked;
         cancelRequests++;
         if (cancelRequests <= 8 || cancelRequests % 25 == 0)
-            Log.Message($"[TurboTick] 重放取消 {cancelRequests} 次：{visited} 格，拆蓝图 {destroyed} 个，"
+            Log.Message($"[RimWorldCoop] 重放取消 {cancelRequests} 次：{visited} 格，拆蓝图 {destroyed} 个，"
                 + $"清标记 {marked} 条，累计 {cancelledCells} 格；异常 {failed}"
                 + (wrongMap > 0 ? $"，地图不符 {wrongMap} 次" : ""));
     }
@@ -690,7 +690,7 @@ internal static class DesignatorSync
     private static void Note(string reason, string payload)
     {
         if (notes++ >= 8) return;
-        Log.Warning($"[TurboTick] 重放建筑蓝图跳过（{reason}）：{(payload.Length <= 120 ? payload : payload[..120])}");
+        Log.Warning($"[RimWorldCoop] 重放建筑蓝图跳过（{reason}）：{(payload.Length <= 120 ? payload : payload[..120])}");
     }
 
     /// <summary>Just the half of <see cref="Summary"/> that answers "did the player's gesture turn into commands?".
@@ -998,7 +998,7 @@ internal static class DesignatorSingleCellPatch
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 枚举 Designator 子类失败，只补丁基类：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 枚举 Designator 子类失败，只补丁基类：" + error.GetType().Name + ": " + error.Message);
             return [typeof(Designator)];
         }
         types.RemoveAll(type => !DesignatorTargets.Acceptable(type));

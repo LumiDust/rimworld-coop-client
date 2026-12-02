@@ -3,7 +3,7 @@
 # 在 .29 上运行。
 set -uo pipefail
 
-CT=turbotick-server
+CT=rimworld-coop-server
 PROXY="${1:-http://192.168.0.30:7897}"
 WID=2009463077   # Harmony，仅用于验证
 

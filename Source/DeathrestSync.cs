@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>How far a sanguophage has got through a deathrest, and how many buildings it may bind.
 ///
@@ -92,7 +92,7 @@ internal static class DeathrestSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 死眠发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 死眠发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }

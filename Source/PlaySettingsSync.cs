@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Var = Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Carries the three `PlaySettings` fields that are simulation inputs, and nothing else.
 ///
@@ -58,7 +58,7 @@ internal static class PlaySettingsSync
         }
         catch (System.Exception error)
         {
-            Var.Log.Warning("[TurboTick] play settings publish: " + error.GetType().Name + ": " + error.Message);
+            Var.Log.Warning("[RimWorldCoop] play settings publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -127,7 +127,7 @@ internal static class PlaySettingsSync
         catch (System.Exception error)
         {
             ApplyFailures++;
-            Var.Log.Warning("[TurboTick] play settings apply: " + error.GetType().Name + ": " + error.Message);
+            Var.Log.Warning("[RimWorldCoop] play settings apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 

@@ -4,7 +4,7 @@ using RimWorld;
 using Verse;
 using Verse.AI.Group;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Splits <c>MapPostTick</c> into its components, because the draw counter said the difference lives inside it.
@@ -84,7 +84,7 @@ internal static class MapPostStagePatches
                 var target = AccessTools.Method(type, method);
                 if (target is null)
                 {
-                    Log.Warning($"[TurboTick] 找不到 {type.Name}.{method}，MapPost 分段缺 {name}。");
+                    Log.Warning($"[RimWorldCoop] 找不到 {type.Name}.{method}，MapPost 分段缺 {name}。");
                     continue;
                 }
                 Names[target] = name;
@@ -92,7 +92,7 @@ internal static class MapPostStagePatches
             }
             catch (Exception error)
             {
-                Log.Warning($"[TurboTick] MapPost 分段 {name} 未挂载：{error.Message}");
+                Log.Warning($"[RimWorldCoop] MapPost 分段 {name} 未挂载：{error.Message}");
             }
         }
     }

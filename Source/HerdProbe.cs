@@ -5,7 +5,7 @@ using Verse;
 using Verse.AI;
 using Verse.AI.Group;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Records the herd root a herd-wander decision was built from, and the lord that owns the pawn.

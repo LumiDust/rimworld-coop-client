@@ -2,7 +2,7 @@ using System.Reflection;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Installs each patch independently. A RimWorld build that moved one method should cost exactly one
@@ -20,11 +20,11 @@ public static class PatchInstaller
     {
         status.Clear();
         try { SimulationRandom.Validate(); status["simulation-rng"] = true; }
-        catch (Exception error) { status["simulation-rng"] = false; Log.Warning("[TurboTick] RNG adapter: " + error.Message); }
+        catch (Exception error) { status["simulation-rng"] = false; Log.Warning("[RimWorldCoop] RNG adapter: " + error.Message); }
         try { TurboEnvironmentState.ValidateBindings(); status["environment-state"] = true; }
-        catch (Exception error) { status["environment-state"] = false; Log.Warning("[TurboTick] Environment adapter: " + error.Message); }
+        catch (Exception error) { status["environment-state"] = false; Log.Warning("[RimWorldCoop] Environment adapter: " + error.Message); }
         try { TurboPawnPathState.ValidateBindings(); status["pawn-path-state"] = true; }
-        catch (Exception error) { status["pawn-path-state"] = false; Log.Warning("[TurboTick] Pawn path adapter: " + error.Message); }
+        catch (Exception error) { status["pawn-path-state"] = false; Log.Warning("[RimWorldCoop] Pawn path adapter: " + error.Message); }
         // A wrong constant in the deterministic maths is not a "small numeric difference": `Log` was off by 52*ln2, so
         // `Pow(0.88, 1.7/95)` returned 0.274 instead of 0.9977, the construction failure threshold became 0.73 instead
         // of 0.002, and every wall was destroyed a few ticks after its first plank went in. Nothing else in the log
@@ -36,10 +36,10 @@ public static class PatchInstaller
             var mathProblem = DeterministicMath.SelfCheck();
             status["deterministic-math-check"] = mathProblem is null;
             if (mathProblem is not null)
-                Log.Error("[TurboTick] 确定性数学自检失败：" + mathProblem
+                Log.Error("[RimWorldCoop] 确定性数学自检失败：" + mathProblem
                     + " —— 所有 Pow/Log/Sin/Cos 结果都会偏，建筑、命中、生长等一切概率判定都会失真。");
         }
-        catch (Exception error) { status["deterministic-math-check"] = false; Log.Warning("[TurboTick] 数学自检异常：" + error.Message); }
+        catch (Exception error) { status["deterministic-math-check"] = false; Log.Warning("[RimWorldCoop] 数学自检异常：" + error.Message); }
         // The designator as a whole: the client must not allocate thing ids, and cancelling here does not touch the
         // drag rectangle (that is drawn before the commit).
         Try(harmony, "designator-multi", typeof(DesignatorMultiCellPatch));
@@ -115,7 +115,7 @@ public static class PatchInstaller
         Try(harmony, "tick-stage-mappost", typeof(TickStageMapPostPatch));
         // Inside MapPostTick: nine marks, one per component.
         try { MapPostStagePatches.Install(harmony); status["mappost-stages"] = true; }
-        catch (Exception error) { status["mappost-stages"] = false; Log.Warning("[TurboTick] mappost-stages 未挂载：" + error.Message); }
+        catch (Exception error) { status["mappost-stages"] = false; Log.Warning("[RimWorldCoop] mappost-stages 未挂载：" + error.Message); }
         Try(harmony, "tick-stage-gamecomponents", typeof(TickStageGameComponentPatch));
         // Which individual thing drew from the shared stream (diagnostic only, off by default).
         Try(harmony, "thing-draw-trace", typeof(ThingDrawTracePatch));
@@ -432,23 +432,23 @@ public static class PatchInstaller
             && status.GetValueOrDefault("native-speed")
             && status.GetValueOrDefault("native-pause");
         var summary = string.Join(" ", status.Select(pair => pair.Key + (pair.Value ? "✓" : "✗")));
-        if (AllCritical) Log.Message("[TurboTick] 补丁已就绪：" + summary);
-        else Log.Warning("[TurboTick] 部分补丁未挂载，共享殖民地将被禁用：" + summary);
+        if (AllCritical) Log.Message("[RimWorldCoop] 补丁已就绪：" + summary);
+        else Log.Warning("[RimWorldCoop] 部分补丁未挂载，共享殖民地将被禁用：" + summary);
         // The designator patches are discovered at runtime, so "installed" and "installed over every subclass that
         // matters" are different claims. A patch count of 1 (the base class only) is installed, green in the audit and
         // captures nothing the player does - which is exactly how the wall blueprints went unrecorded for a whole
         // session. Naming the target count turns that into a visible number.
-        Log.Message("[TurboTick] 设计器补丁：" + DesignatorSingleCellPatch.Describe());
+        Log.Message("[RimWorldCoop] 设计器补丁：" + DesignatorSingleCellPatch.Describe());
         // Last, not first: the audit compares against the vanilla bodies, so it must run after the targets exist and
         // after any patch decided the feature is unavailable. A body change is reported, never fatal.
         PatchTargetAudit.Verify();
         // Log the digest of the deterministic maths so two peers' logs can be compared directly: a mismatch
         // here means they replaced a different set of functions and nothing else will line up.
-        Log.Message("[TurboTick] 确定性数学指纹：" + DeterministicMath.Fingerprint());
+        Log.Message("[RimWorldCoop] 确定性数学指纹：" + DeterministicMath.Fingerprint());
         // What actually loaded. Two peers must print the same line: the rig found one machine with the four
         // expansions on disk and the other with only Core while ModsConfig listed the same mods on both, which
         // makes any comparison of "installed content" meaningless unless it comes from DefDatabase.
-        Log.Message("[TurboTick] 内容指纹：" + ContentProbe.Describe());
+        Log.Message("[RimWorldCoop] 内容指纹：" + ContentProbe.Describe());
         ReportUnregisteredPatches();
     }
 
@@ -459,7 +459,7 @@ public static class PatchInstaller
             registered.Add(patchClass);
             var patched = harmony.CreateClassProcessor(patchClass).Patch();
             status[name] = patched.Count > 0;
-            if (patched.Count == 0) Log.Warning($"[TurboTick] 补丁 {name} 没有匹配到目标方法");
+            if (patched.Count == 0) Log.Warning($"[RimWorldCoop] 补丁 {name} 没有匹配到目标方法");
         }
         catch (Exception error)
         {
@@ -472,7 +472,7 @@ public static class PatchInstaller
             var hint = error is System.Reflection.AmbiguousMatchException
                 ? "（目标方法有重载：改用 [HarmonyPatch] + TargetMethod() 显式给出签名，或给特性传 Type[] 参数表）"
                 : string.Empty;
-            Log.Warning($"[TurboTick] 补丁 {name} 失败：{error.Message}{hint}");
+            Log.Warning($"[RimWorldCoop] 补丁 {name} 失败：{error.Message}{hint}");
         }
     }
 
@@ -527,9 +527,9 @@ public static class PatchInstaller
                 .OrderBy(name => name, StringComparer.Ordinal)
                 .ToArray();
             if (orphans.Length > 0)
-                Log.Warning("[TurboTick] 以下补丁类已声明但未安装（对应功能不会生效）：" + string.Join(", ", orphans));
+                Log.Warning("[RimWorldCoop] 以下补丁类已声明但未安装（对应功能不会生效）：" + string.Join(", ", orphans));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 补丁登记自检失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 补丁登记自检失败：" + error.Message); }
     }
 }
 

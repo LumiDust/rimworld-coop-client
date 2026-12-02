@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using HarmonyLib;
 using Verse;
 using RimWorld;
 using RimWorld.Planet;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Which maps exist, so a replica that loads a save with one map can still show the second one the authority
 /// generated afterwards.
@@ -107,7 +107,7 @@ internal static class MapLifecycleSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] map publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] map publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -144,7 +144,7 @@ internal static class MapLifecycleSync
             CreateFailures++;
             failures[state.Id] = error.GetType().Name + ": " + error.Message;
             if (CreateFailures <= 6)
-                Log.Warning($"[TurboTick] map create failed ({state.Id}): "
+                Log.Warning($"[RimWorldCoop] map create failed ({state.Id}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -251,7 +251,7 @@ internal static class MapLifecycleSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] map parent bind: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] map parent bind: " + error.GetType().Name + ": " + error.Message);
         }
         return bound;
     }

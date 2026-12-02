@@ -17,7 +17,7 @@ using System.Runtime.Loader;
 using HarmonyLib;
 using RimWorld;
 using Verse;
-using TurboTick;
+using RimWorldCoop;
 
 internal static class Program
 {
@@ -48,7 +48,7 @@ internal static class Program
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int Run()
     {
-        var harmony = new Harmony("turbotick.letter.runtime.tests");
+        var harmony = new Harmony("rimworld-coop.letter.runtime.tests");
         foreach (var name in new[] { "Message", "Warning", "Error" })
             foreach (var method in typeof(Log).GetMethods(BindingFlags.Public | BindingFlags.Static)
                          .Where(m => m.Name == name && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(string)))

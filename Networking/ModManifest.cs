@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>One active mod, in load order.</summary>
 /// <param name="Digest">Short digest of everything this mod contributes to the simulation (its hashed files, in path
@@ -356,19 +356,19 @@ public static class ModManifest
     {
         string Tr(string key, params object[] args) => t is null ? key : t(key, args);
         var bad = rows.Where(row => row.Verdict != ModVerdict.Ok).ToList();
-        if (bad.Count == 0) return Tr("TurboTick_ModCheck_AllOk", rows.Count);
+        if (bad.Count == 0) return Tr("RimWorldCoop_ModCheck_AllOk", rows.Count);
         var parts = new List<string>(4);
         void Add(ModVerdict verdict, string key)
         {
             var count = bad.Count(row => row.Verdict == verdict);
             if (count > 0) parts.Add(Tr(key, count));
         }
-        Add(ModVerdict.Missing, "TurboTick_ModCheck_CountMissing");
-        Add(ModVerdict.VersionMismatch, "TurboTick_ModCheck_CountVersion");
-        Add(ModVerdict.ContentMismatch, "TurboTick_ModCheck_CountContent");
-        Add(ModVerdict.OutOfOrder, "TurboTick_ModCheck_CountOrder");
-        Add(ModVerdict.Extra, "TurboTick_ModCheck_CountExtra");
-        return Tr("TurboTick_ModCheck_Summary", rows.Count, string.Join(" / ", parts), rows.Count - bad.Count);
+        Add(ModVerdict.Missing, "RimWorldCoop_ModCheck_CountMissing");
+        Add(ModVerdict.VersionMismatch, "RimWorldCoop_ModCheck_CountVersion");
+        Add(ModVerdict.ContentMismatch, "RimWorldCoop_ModCheck_CountContent");
+        Add(ModVerdict.OutOfOrder, "RimWorldCoop_ModCheck_CountOrder");
+        Add(ModVerdict.Extra, "RimWorldCoop_ModCheck_CountExtra");
+        return Tr("RimWorldCoop_ModCheck_Summary", rows.Count, string.Join(" / ", parts), rows.Count - bad.Count);
     }
 
     /// <summary>Round-trips through the wire representation. Kept here so the format has one owner.</summary>
@@ -423,9 +423,9 @@ public static class ModManifest
             var side = row.VersionOlderSide;
             var note = side switch
             {
-                "room" => t is null ? "room copy is older - update the server" : t("TurboTick_ModCheck_RoomOlder", []),
-                "local" => t is null ? "local copy is older - update this client" : t("TurboTick_ModCheck_LocalOlder", []),
-                _ => t is null ? "cannot order these version strings" : t("TurboTick_ModCheck_VersionUnordered", []),
+                "room" => t is null ? "room copy is older - update the server" : t("RimWorldCoop_ModCheck_RoomOlder", []),
+                "local" => t is null ? "local copy is older - update this client" : t("RimWorldCoop_ModCheck_LocalOlder", []),
+                _ => t is null ? "cannot order these version strings" : t("RimWorldCoop_ModCheck_VersionUnordered", []),
             };
             parts.Add($"{row.Name} {serverLabel} {Show(row.ServerVersion)} / {localLabel} {Show(row.LocalVersion)}：{note}");
         }

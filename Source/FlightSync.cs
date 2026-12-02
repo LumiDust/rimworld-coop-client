@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Whether a pawn is on the ground, taking off, flying or landing - and how far into that it is.
 ///
@@ -113,7 +113,7 @@ internal static class FlightSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 飞行发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 飞行发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         PawnsFlying = flying;
         PawnsSeen = seen;

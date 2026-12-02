@@ -3,7 +3,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Answers "is the pawn standing still, or is the picture of it standing still?" from the authority's own
 /// state, on demand.

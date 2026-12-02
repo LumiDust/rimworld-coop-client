@@ -1,7 +1,7 @@
 using System.Xml;
 using System.Xml.Linq;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>One mod directory found on disk, identified by the packageId in its <c>About/About.xml</c>.</summary>
 public sealed record InstalledMod(string PackageId, string Name, string Directory, long WorkshopId, string? Problem);

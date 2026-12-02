@@ -1,7 +1,7 @@
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Scripted player actions for the headless acceptance run.
@@ -12,13 +12,13 @@ namespace TurboTick;
 /// and a human tester can only report "it rolled back". So the participant drives the same capture helpers
 /// the UI calls, and a divergence in the two logs then points at the command path instead.
 ///
-/// Enabled with <c>-turbotick-acceptance</c>; the actions are deliberately ordinary (draft, work priority,
+/// Enabled with <c>-rimworld-coop-acceptance</c>; the actions are deliberately ordinary (draft, work priority,
 /// forbid, a serialised thing edit) so they work on any generated colony.
 /// </summary>
 internal static class AcceptanceRun
 {
     private static readonly bool enabled = Environment.GetCommandLineArgs()
-        .Any(a => a.Equals("-turbotick-acceptance", StringComparison.OrdinalIgnoreCase));
+        .Any(a => a.Equals("-rimworld-coop-acceptance", StringComparison.OrdinalIgnoreCase));
 
     private static float nextAction;
     private static int step;
@@ -34,7 +34,7 @@ internal static class AcceptanceRun
         if (Clock.Now < nextAction) return;
         nextAction = Clock.Now + 1f;
         try { Act(step++ % 5); }
-        catch (Exception error) { Log.Warning("[TurboTick] 验收脚本动作失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 验收脚本动作失败：" + error.Message); }
     }
 
     private static void Act(int which)
@@ -74,7 +74,7 @@ internal static class AcceptanceRun
                 break;
         }
         issued++;
-        if (issued % 30 == 0) Log.Message($"[TurboTick] 验收脚本已发出 {issued} 个操作");
+        if (issued % 30 == 0) Log.Message($"[RimWorldCoop] 验收脚本已发出 {issued} 个操作");
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ internal static class AcceptanceRun
                      ?? candidates.FirstOrDefault(t => t.def.useHitPoints && t.HitPoints > 1);
         if (target is null)
         {
-            if (gizmoSamples == 0) Log.Message("[TurboTick] 验收脚本：地图上没有可写的带组件目标");
+            if (gizmoSamples == 0) Log.Message("[RimWorldCoop] 验收脚本：地图上没有可写的带组件目标");
             return;
         }
         Find.Selector.ClearSelection();
@@ -102,7 +102,7 @@ internal static class AcceptanceRun
         var snapshots = SharedActions.CaptureGizmoTargets();
         if (snapshots is null or { Count: 0 })
         {
-            if (gizmoSamples == 0) Log.Warning("[TurboTick] 验收脚本：gizmo 采样为空（选择或输入状态不允许）");
+            if (gizmoSamples == 0) Log.Warning("[RimWorldCoop] 验收脚本：gizmo 采样为空（选择或输入状态不允许）");
             return;
         }
         var flickable = target.GetComp<CompFlickable>();
@@ -112,7 +112,7 @@ internal static class AcceptanceRun
         SharedActions.FlushGizmoTargets(snapshots);
         gizmoSamples++;
         if (gizmoSamples <= 3)
-            Log.Message($"[TurboTick] 验收脚本：gizmo #{gizmoSamples} {target.def.defName} "
+            Log.Message($"[RimWorldCoop] 验收脚本：gizmo #{gizmoSamples} {target.def.defName} "
                 + $"switch={flickable is not null} 片段变化={changed}");
     }
 
@@ -147,7 +147,7 @@ internal static class AcceptanceRun
         if (target is null)
         {
             if (realClicks == 0 && ++noFlickableTargets == 1)
-                Log.Message("[TurboTick] 验收脚本：地图上没有带 CompFlickable 的物体，真实 gizmo 点击跳过");
+                Log.Message("[RimWorldCoop] 验收脚本：地图上没有带 CompFlickable 的物体，真实 gizmo 点击跳过");
             return;
         }
         realGizmoTarget = target;
@@ -171,7 +171,7 @@ internal static class AcceptanceRun
         {
             // A door without a faction never yields this gizmo (CompFlickable checks Faction.OfPlayer), so
             // "target found, gizmo missing" has to be visible instead of looking like a silent pass.
-            if (realClicks == 0) Log.Message($"[TurboTick] 验收脚本：{target.def.defName} 的 flickable 没有可点 gizmo（多半不是玩家阵营）");
+            if (realClicks == 0) Log.Message($"[RimWorldCoop] 验收脚本：{target.def.defName} 的 flickable 没有可点 gizmo（多半不是玩家阵营）");
             return;
         }
         var ev = new UnityEngine.Event
@@ -186,7 +186,7 @@ internal static class AcceptanceRun
         var after = comp.WantsFlick();
         realClicks++;
         if (realClicks <= 6)
-            Log.Message($"[TurboTick] 验收脚本：真实 gizmo 点击 #{realClicks} {target.def.defName} "
+            Log.Message($"[RimWorldCoop] 验收脚本：真实 gizmo 点击 #{realClicks} {target.def.defName} "
                 + $"wantsFlick {before}→{after}");
     }
 

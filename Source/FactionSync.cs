@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using RimWorld;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Faction standing - goodwill and relation kind - applied on a replica onto the same <c>FactionRelation</c>.
 ///
@@ -45,7 +45,7 @@ internal static class FactionSync
         if ((byte)FactionRelationKind.Hostile != (byte)FactionRelationKindWire.Hostile
             || (byte)FactionRelationKind.Neutral != (byte)FactionRelationKindWire.Neutral
             || (byte)FactionRelationKind.Ally != (byte)FactionRelationKindWire.Ally)
-            Log.Error("[TurboTick] Networking.FactionRelationKindWire 与 RimWorld.FactionRelationKind 不一致："
+            Log.Error("[RimWorldCoop] Networking.FactionRelationKindWire 与 RimWorld.FactionRelationKind 不一致："
                 + "请同步 Networking/SettlementGrants.cs 的 FactionRelationKindWire。");
     }
 
@@ -119,7 +119,7 @@ internal static class FactionSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] faction publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] faction publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -165,7 +165,7 @@ internal static class FactionSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] cooldown publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] cooldown publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -195,7 +195,7 @@ internal static class FactionSync
         catch (Exception error)
         {
             CooldownFailures++;
-            Log.Warning("[TurboTick] cooldown apply: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] cooldown apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -261,7 +261,7 @@ internal static class FactionSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] faction apply failed ({state.Faction}->{state.Other}): "
+                Log.Warning($"[RimWorldCoop] faction apply failed ({state.Faction}->{state.Other}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -329,7 +329,7 @@ internal static class FactionSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] faction ideo publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] faction ideo publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -377,7 +377,7 @@ internal static class FactionSync
         {
             IdeoFailures++;
             if (IdeoFailures <= 6)
-                Log.Warning($"[TurboTick] faction ideo apply failed ({state.Faction}): "
+                Log.Warning($"[RimWorldCoop] faction ideo apply failed ({state.Faction}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Carries the four `Policy` databases (outfit / drug / food / reading) so a policy a player creates on one peer
 /// exists on the other (round 160).
@@ -92,7 +92,7 @@ internal static class PolicyTableSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 方案表发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 方案表发布失败：" + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -129,7 +129,7 @@ internal static class PolicyTableSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] 方案表应用失败：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 方案表应用失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

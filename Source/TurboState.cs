@@ -1,8 +1,8 @@
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Game-thread adapter for the independent room protocol. No reference-mod integration.</summary>
 public static class TurboState
@@ -15,11 +15,11 @@ public static class TurboState
     public static double TargetTps => meter.TargetTps;
     public static bool Behind => meter.Behind;
 
-    public static void InitializeLocal(TurboTickSettings settings) =>
+    public static void InitializeLocal(RimWorldCoopSettings settings) =>
         Authority.SetLocal(settings.enabled, Math.Clamp(settings.multiplier, 1f, 20f), Math.Clamp(settings.maxRateCap, 1f, 240f));
 
     // Native speed buttons already supply the rate. Do not silently multiply normal speed by a legacy
-    // TurboTick setting. Connection loss still holds the simulation instead of falling back locally.
+    // RimWorldCoop setting. Connection loss still holds the simulation instead of falling back locally.
     public static float Apply(float originalRate, bool forcedNormal) => Authority.IsHeld ? 0f : originalRate;
 
     public static void Request(bool enabled, float multiplier, float maxRate) =>

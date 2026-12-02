@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>The vocabulary of the multi-settlement ownership layer: what a player may do, to what, and what kind of
 /// thing they are doing it to.
@@ -163,7 +163,7 @@ public enum PassionWire
 /// <summary>A mirror of <c>RimWorld.FactionRelationKind</c> for the same reason as <see cref="GuestStatusWire"/>.
 ///
 /// <para>The wire carries it as a <c>byte</c>, so a value from a bad frame would compare unequal to every game-side member
-/// and leave the faction painted with whatever kind it loaded with - silently. <see cref="TurboTick.FactionSync"/> checks the
+/// and leave the faction painted with whatever kind it loaded with - silently. <see cref="RimWorldCoop.FactionSync"/> checks the
 /// two sides against each other once at startup and refuses to apply an out-of-range value.</para></summary>
 public enum FactionRelationKindWire
 {

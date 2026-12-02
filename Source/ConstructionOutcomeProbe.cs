@@ -2,7 +2,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Counts construction outcomes and records the one stat that decides them.
 ///
@@ -37,7 +37,7 @@ internal static class ConstructionOutcomeProbe
         var skill = -1;
         try { chance = worker?.GetStatValue(StatDefOf.ConstructSuccessChance) ?? -1f; } catch (Exception) { }
         try { skill = worker?.skills?.GetSkill(SkillDefOf.Construction)?.Level ?? -1; } catch (Exception) { }
-        Log.Warning($"[TurboTick 建造] 建造失败 #{count}：{frame.def.defName}#{frame.thingIDNumber}"
+        Log.Warning($"[RimWorldCoop 建造] 建造失败 #{count}：{frame.def.defName}#{frame.thingIDNumber}"
             + $" @{frame.Position.x},{frame.Position.z} 工人={worker?.LabelShort ?? "无"}"
             + $" 建筑技能={skill} 成功率={chance:0.00} 已完成工作={frame.workDone:0}/{frame.WorkToBuild:0}"
             // The random position is what separates "unlucky" from "impossible": this branch fires when

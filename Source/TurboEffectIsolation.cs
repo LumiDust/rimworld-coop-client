@@ -4,7 +4,7 @@ using RimWorld;
 using Verse;
 using Verse.Sound;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Isolates visual motes, flecks, and audio effects from the simulation RNG.
 /// Cosmetic effects draw random rotation, scale, pitch and volume, but must never advance

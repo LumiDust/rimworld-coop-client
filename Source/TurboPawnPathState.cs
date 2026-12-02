@@ -3,7 +3,7 @@ using HarmonyLib;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Serializes an exact snapshot of moving and idle pather state during shared saves.
 /// Vanilla RimWorld discards curPath on save, forcing every moving pawn to re-path asynchronously on load.

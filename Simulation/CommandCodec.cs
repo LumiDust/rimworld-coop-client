@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>
 /// Wire format for player actions. Encodes every player-issued action into a compact payload:

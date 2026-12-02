@@ -2,7 +2,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
-namespace TurboTick.DeterminismScan;
+namespace RimWorldCoop.DeterminismScan;
 
 /// <summary>One way a mod can make two machines disagree. Every rule names the IL member it matches and
 /// says what it does to a lockstep room, because "risky" alone does not tell a player what to do.</summary>

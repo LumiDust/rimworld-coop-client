@@ -1,6 +1,6 @@
 using System;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>The rule table that decides whether a grant permits an action on a kind of thing - pure policy, no game
 /// state.

@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Compressed map cells rebuild stones/chunks with new ThingIDs when loaded. Shared snapshots
 /// need original IDs for object commands, tick phases and future ID allocation. This only affects our

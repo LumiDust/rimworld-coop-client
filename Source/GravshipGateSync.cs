@@ -3,7 +3,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The two gravship flags that decide whether <b>the whole game</b> is paused and whether a player may act at all.
 ///
@@ -51,7 +51,7 @@ internal static class GravshipGateSync
     // **No `FieldRefAccess` here.** `cutsceneInProgress` is `static` (`:26542`) and `landingMarker` is an instance
     // field, so `FieldRefAccess<T, …>` builds an accessor for an instance field of the *wrong* shape on a static class -
     // and because these were `static readonly` initialisers, the failure surfaced as
-    // `TypeInitializationException: The type initializer for 'TurboTick.GravshipGateSync' threw an exception` at the
+    // `TypeInitializationException: The type initializer for 'RimWorldCoop.GravshipGateSync' threw an exception` at the
     // first command that touched the type, i.e. the whole census. Plain `AccessTools.Field` is resolved on use instead,
     // and a null is reported rather than thrown.
 

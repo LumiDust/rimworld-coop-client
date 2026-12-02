@@ -4,11 +4,11 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The gates that make the ownership layer real: the three places the engine asks "may this pawn do this".
 ///
@@ -453,7 +453,7 @@ internal static class SettlementGates
         byAct[(act, kind)] = byAct.GetValueOrDefault((act, kind)) + 1;
         if (!reported.Add((act, kind))) return;
         var required = SettlementRuleTable.Required(act, kind);
-        Log.Message($"[TurboTick] 据点权限拒绝 {act}/{kind}：需要授权 {required}（后续同类不再逐条记录）");
+        Log.Message($"[RimWorldCoop] 据点权限拒绝 {act}/{kind}：需要授权 {required}（后续同类不再逐条记录）");
     }
 
     /// <summary>Refusal counts keyed by the pair that was refused. Never cleared by <see cref="Note"/>'s throttle, and
@@ -493,7 +493,7 @@ internal static class SettlementGates
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 据点权限提示失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 据点权限提示失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -783,7 +783,7 @@ internal static class SettlementDesignatorGate
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 据点权限：枚举 Designator 子类失败：" + error.GetType().Name);
+            Log.Warning("[RimWorldCoop] 据点权限：枚举 Designator 子类失败：" + error.GetType().Name);
             return targets;
         }
         foreach (var type in family)
@@ -927,7 +927,7 @@ internal static class SettlementJoyGate
         // has hit before with `TargetMethods`. Logged rather than thrown: an empty scan is a fact about the assembly, and
         // the installer's own "every gameplay patch must install" check would then fail on nothing at all.
         if (found == 0)
-            Log.Warning("[TurboTick] 娱乐闸门：没有找到任何具体的 JoyGiver.TryGiveJob，补丁未安装");
+            Log.Warning("[RimWorldCoop] 娱乐闸门：没有找到任何具体的 JoyGiver.TryGiveJob，补丁未安装");
     }
 
     private static void Postfix(Pawn pawn, ref Job? __result)

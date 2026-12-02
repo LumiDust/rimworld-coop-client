@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Snow depth the host accumulated, applied on a replica through the same <c>SnowGrid.SetDepth</c>.
 ///
@@ -115,7 +115,7 @@ internal static class SnowSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] snow apply failed (cell " + state.Index + "): "
+                Log.Warning("[RimWorldCoop] snow apply failed (cell " + state.Index + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

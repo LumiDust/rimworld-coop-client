@@ -1,9 +1,9 @@
 using HarmonyLib;
 using UnityEngine;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Vanilla stops the whole update loop when the window loses focus and RunInBackground is off.
 /// For a shared colony that is wrong: the timeline belongs to the server, so losing focus must not pause
@@ -33,7 +33,7 @@ internal static class BackgroundRunPatch
 
     private static bool Sharing() =>
         Current.ProgramState == ProgramState.Playing && TurboState.Authority.SessionRequested
-        && TurboTickMod.Settings is not null;
+        && RimWorldCoopMod.Settings is not null;
 }
 
 /// <summary>Prefs.runInBackground is the same switch seen by the options menu. Writing it through the

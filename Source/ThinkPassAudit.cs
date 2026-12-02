@@ -3,7 +3,7 @@ using HarmonyLib;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Remembers the last tick each pawn ran a main think pass, so a wander-parity divergence names a tick and not

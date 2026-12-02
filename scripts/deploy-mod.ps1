@@ -1,7 +1,7 @@
 ﻿# 把当前构建推送到两个真实运行位置：本机游戏目录，以及远端专服。
 #
 # 为什么需要这个脚本：客户端和服务端的 mod 是**两份独立的拷贝**，而「两边 mod 内容必须一致」正是
-# TurboTick 握手的前提。手工 `cp` 的结果是实测过的：客户端升到 22:30 的构建，服务端还停在 11 月的
+# RimWorldCoop 握手的前提。手工 `cp` 的结果是实测过的：客户端升到 22:30 的构建，服务端还停在 11 月的
 # `af33973a`，于是玩家看到的是旧服务端发出的那句旧文案，而我从客户端一侧怎么查都是「已是最新」。
 #
 # 用法：
@@ -30,14 +30,14 @@ $repo = Split-Path -Parent $PSScriptRoot
 $env:DOTNET_ROOT = 'E:\dsh\workspace\rimworld\tools\dotnet10'
 $dotnet = 'E:\dsh\workspace\rimworld\tools\dotnet10\dotnet.exe'
 $refs = 'E:\dsh\workspace\rimworld\tools\ref17\ref\net10.0'
-$assemblies = @('TurboTick.dll', 'TurboTick.Networking.dll', 'TurboTick.Simulation.dll')
+$assemblies = @('RimWorldCoop.dll', 'RimWorldCoop.Networking.dll', 'RimWorldCoop.Simulation.dll')
 
 function Say($m) { Write-Host "[$(Get-Date -Format HH:mm:ss)] $m" }
 function Fail($m) { Write-Host "[$(Get-Date -Format HH:mm:ss)] 失败：$m" -ForegroundColor Red; exit 1 }
 
 if (-not $SkipBuild) {
     Say '构建'
-    & $dotnet build (Join-Path $repo 'Source/TurboTick.csproj') -c Release -p:RimWorldDir=$refs 2>&1 |
+    & $dotnet build (Join-Path $repo 'Source/RimWorldCoop.csproj') -c Release -p:RimWorldDir=$refs 2>&1 |
         Select-String -Pattern 'error CS|个警告|个错误' | ForEach-Object { Write-Host ('    ' + $_.Line.Trim()) }
     if ($LASTEXITCODE -ne 0) { Fail '构建未通过' }
 }
@@ -58,7 +58,7 @@ if ((($stamps | Measure-Object -Maximum).Maximum - ($stamps | Measure-Object -Mi
 
 function CopyMod([string]$dest, [string]$label) {
     Say "推送到$label：$dest"
-    $root = Join-Path $dest 'TurboTick'
+    $root = Join-Path $dest 'RimWorldCoop'
     New-Item -ItemType Directory -Path (Join-Path $root '1.7/Assemblies') -Force | Out-Null
     foreach ($name in $assemblies) {
         Copy-Item -LiteralPath (Join-Path $repo "1.7/Assemblies/$name") -Destination (Join-Path $root "1.7/Assemblies/$name") -Force
@@ -84,7 +84,7 @@ if (-not $ClientOnly) {
     $stage = Join-Path ([IO.Path]::GetTempPath()) ('tt-deploy-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
     try {
-        $mod = Join-Path $stage 'TurboTick'
+        $mod = Join-Path $stage 'RimWorldCoop'
         New-Item -ItemType Directory -Path (Join-Path $mod '1.7/Assemblies') -Force | Out-Null
         foreach ($name in $assemblies) {
             Copy-Item -LiteralPath (Join-Path $repo "1.7/Assemblies/$name") -Destination (Join-Path $mod "1.7/Assemblies/$name")
@@ -94,7 +94,7 @@ if (-not $ClientOnly) {
         }
         Copy-Item -LiteralPath (Join-Path $repo 'LoadFolders.xml') -Destination $mod
         $tarball = Join-Path $stage 'mod.tgz'
-        tar czf $tarball -C $stage TurboTick
+        tar czf $tarball -C $stage RimWorldCoop
         if ($LASTEXITCODE -ne 0) { Fail '打包失败' }
         # 二进制走 stdin：ssh 传多行脚本会被 CRLF 破坏，二进制更不能走命令行参数。
         # **不能**写 `$bytes | ssh …`：Windows PowerShell 5.1 会把 byte[] 按「每个字节一行」转成文本再喂给
@@ -109,13 +109,13 @@ if (-not $ClientOnly) {
         $remote = @"
 set -e
 rm -rf /tmp/tt-mod && mkdir -p /tmp/tt-mod && tar xzf /tmp/tt-mod.tgz -C /tmp/tt-mod
-D=$ServerMods/TurboTick
+D=$ServerMods/RimWorldCoop
 # 先解到暂存目录，再整体替换，避免中途失败留下半个 mod（半套 dll 会让服务端启动即报类型加载失败）。
 rm -rf /tmp/tt-mod/old && mv `$D /tmp/tt-mod/old
-cp -a /tmp/tt-mod/TurboTick `$D
+cp -a /tmp/tt-mod/RimWorldCoop `$D
 chown -R 10001:10001 `$D
 for f in $($assemblies -join ' '); do
-    cmp -s "`$D/1.7/Assemblies/`$f" "/tmp/tt-mod/TurboTick/1.7/Assemblies/`$f" || { echo "VERIFY FAIL `$f"; exit 1; }
+    cmp -s "`$D/1.7/Assemblies/`$f" "/tmp/tt-mod/RimWorldCoop/1.7/Assemblies/`$f" || { echo "VERIFY FAIL `$f"; exit 1; }
 done
 echo "server-verify-ok"
 "@
@@ -132,7 +132,7 @@ echo "server-verify-ok"
 
 if ($Restart) {
     Say '重启容器以加载新程序集'
-    & ssh -o ConnectTimeout=15 $ServerHost 'docker stop turbotick-server >/dev/null; docker start turbotick-server >/dev/null; echo restarted' |
+    & ssh -o ConnectTimeout=15 $ServerHost 'docker stop rimworld-coop-server >/dev/null; docker start rimworld-coop-server >/dev/null; echo restarted' |
         ForEach-Object { Write-Host ('    ' + $_) }
 }
 

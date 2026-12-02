@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Conservative content/order/config fingerprint. Capture Verse objects on the game thread; hash on a worker.</summary>
 /// <param name="Folders">The mod's own folder plus every subfolder its <c>LoadFolders.xml</c> activates for this game
@@ -69,7 +69,7 @@ internal static class CompatibilityManifest
             var bytes = Encoding.UTF8.GetBytes(text + "\n");
             hash.AppendData(bytes);
         }
-        Append("TurboTick-manifest-v2");
+        Append("RimWorldCoop-manifest-v2");
         Append(input.GameVersion);
         // Mods are hashed in package-id order, not load order.
         //
@@ -102,7 +102,7 @@ internal static class CompatibilityManifest
                 .Select(mod => ModSettingsOwnership.Prefix(mod.Id, GenText.SanitizeFilename))
                 .ToArray();
             foreach (var file in Directory.EnumerateFiles(input.ConfigDirectory, "Mod_*.xml")
-                .Where(p => !Path.GetFileName(p).Contains("turbotick", StringComparison.OrdinalIgnoreCase)
+                .Where(p => !Path.GetFileName(p).Contains("rimworld-coop", StringComparison.OrdinalIgnoreCase)
                          && !Path.GetFileName(p).Contains("mpturbo", StringComparison.OrdinalIgnoreCase))
                 .Where(p => !ModSettingsOwnership.IsDeploymentLocal(Path.GetFileName(p)))
                 .Where(p => ModSettingsOwnership.IsOwnedBy(Path.GetFileName(p), ownedPrefixes))
@@ -146,7 +146,7 @@ internal static class CompatibilityManifest
         try { cachedDigests = ModDigests(Capture()); }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 计算模组摘要失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 计算模组摘要失败：" + error.Message);
             cachedDigests = new Dictionary<string, string>(StringComparer.Ordinal);
         }
         return cachedDigests;
@@ -188,7 +188,7 @@ internal static class CompatibilityManifest
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 读取模组时间戳失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 读取模组时间戳失败：" + error.Message);
         }
         cachedStamps = stamps;
         return stamps;
@@ -221,14 +221,14 @@ internal static class CompatibilityManifest
                 foreach (var mod in Capture().Mods) names[mod.Id.ToLowerInvariant()] = mod.Id;
             }
             catch (Exception) { }
-            var path = Path.Combine(GenFilePaths.ConfigFolderPath, "TurboTick", "mod-stamps.json");
+            var path = Path.Combine(GenFilePaths.ConfigFolderPath, "RimWorldCoop", "mod-stamps.json");
             Dictionary<string, long>? previous = null;
             try
             {
                 if (File.Exists(path))
                     previous = JsonSerializer.Deserialize<Dictionary<string, long>>(File.ReadAllText(path));
             }
-            catch (Exception error) { Log.Warning("[TurboTick] 读取上次模组时间戳失败：" + error.Message); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop] 读取上次模组时间戳失败：" + error.Message); }
             if (previous is { Count: > 0 })
             {
                 // Only an increase counts. A *decrease* is a rollback or a fresh extract from an older archive, and
@@ -239,7 +239,7 @@ internal static class CompatibilityManifest
                     .ToArray();
                 UpdatedSinceLastLaunch = changed;
                 if (changed.Length > 0)
-                    Log.Message("[TurboTick] 检测到 " + changed.Length + " 个模组自上次启动后被更新："
+                    Log.Message("[RimWorldCoop] 检测到 " + changed.Length + " 个模组自上次启动后被更新："
                         + string.Join("，", changed.Select(entry => entry.Item2)));
             }
             try
@@ -247,11 +247,11 @@ internal static class CompatibilityManifest
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 File.WriteAllText(path, JsonSerializer.Serialize(stamps));
             }
-            catch (Exception error) { Log.Warning("[TurboTick] 记录模组时间戳失败：" + error.Message); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop] 记录模组时间戳失败：" + error.Message); }
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 模组更新检测失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 模组更新检测失败：" + error.Message);
         }
     }
 

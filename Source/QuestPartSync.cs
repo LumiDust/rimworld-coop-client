@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The counters that live on a <see cref="QuestPart"/>, for a replica that never ticks a quest.
 ///
@@ -101,7 +101,7 @@ internal static class QuestPartSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 任务部件发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 任务部件发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }

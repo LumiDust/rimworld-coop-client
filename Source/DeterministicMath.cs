@@ -1,7 +1,7 @@
 using HarmonyLib;
 using UnityEngine;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Replaces the few <see cref="Mathf"/> functions whose results differ between operating systems with

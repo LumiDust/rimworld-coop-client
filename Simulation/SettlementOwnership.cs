@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>Which of several claimed land rectangles owns a cell, as plain integers.
 ///

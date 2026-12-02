@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text.Json;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
 internal static class AdminVerification
 {
@@ -277,7 +277,7 @@ internal static class AdminVerification
         var iterations = challenge.GetProperty("iterations").GetInt32();
         Assert(salt.Length == 32 && nonce.Length == 32 && iterations >= 100_000, "Weak challenge parameters.");
         var key = Rfc2898DeriveBytes.Pbkdf2(secret, salt, iterations, HashAlgorithmName.SHA256, 32);
-        byte[] transcript = [.. "TurboTick.Admin.v4\0"u8, .. salt, .. nonce];
+        byte[] transcript = [.. "RimWorldCoop.Admin.v4\0"u8, .. salt, .. nonce];
         try { return HMACSHA256.HashData(key, transcript); }
         finally { CryptographicOperations.ZeroMemory(key); }
     }

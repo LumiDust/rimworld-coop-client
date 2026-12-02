@@ -1,6 +1,6 @@
-# TurboTick（客户端 Mod）
+# RimWorldCoop（客户端 Mod）
 
-[![Build](https://github.com/LumiDust/TurboTick/actions/workflows/build.yml/badge.svg)](https://github.com/LumiDust/TurboTick/blob/main/.github/workflows/build.yml)
+[![Build](https://github.com/LumiDust/RimWorldCoop/actions/workflows/build.yml/badge.svg)](https://github.com/LumiDust/RimWorldCoop/blob/main/.github/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > **仓库拆分（2026-12-02）**：这是「环世界联机」的**客户端仓库**（Steam 创意工坊分发的 Mod）。
@@ -18,9 +18,9 @@ RimWorld 的**权威副本**，世界在服务器上推进，玩家端副本按�
 | 谁 | 从哪拿 | 说明 |
 |---|---|---|
 | **玩家** | [Steam 创意工坊 3834465013](https://steamcommunity.com/sharedfiles/filedetails/?id=3834465013) | 订阅即可，版本由 Steam 更新；**不要**手工塞 zip，否则容易和专服版本不一致 |
-| **服主** | `ghcr.io/lumidust/turbotick-headless:0.7.2`（linux/amd64） | 服务端镜像，**不含游戏本体**；游戏、Harmony、存档都在宿主卷里 |
-| 离线 / 固定版本 | Release 里的 `TurboTick-0.7.2-mod-1.7.zip` | 与镜像 payload **同字节**；只在不能连工坊（离线、锁版本、自建分发）时用 |
-| 无游戏本体的旧形态 | `TurboTick-0.7.2-coordinator-linux-x64` | 0.6.1–0.7.0 的协调器，供旧局或不装游戏的机器回退 |
+| **服主** | `ghcr.io/lumidust/rimworld-coop-server:0.7.2`（linux/amd64） | 服务端镜像，**不含游戏本体**；游戏、Harmony、存档都在宿主卷里 |
+| 离线 / 固定版本 | Release 里的 `RimWorldCoop-0.7.2-mod-1.7.zip` | 与镜像 payload **同字节**；只在不能连工坊（离线、锁版本、自建分发）时用 |
+| 无游戏本体的旧形态 | `RimWorldCoop-0.7.2-coordinator-linux-x64` | 0.6.1–0.7.0 的协调器，供旧局或不装游戏的机器回退 |
 
 一句话：**客户端走工坊，服务端走镜像**。Release 里的 `mod-1.7.zip` 是服务端 payload 与离线玩家的同一份字节，
 不是玩家的常规获取途径。
@@ -32,20 +32,20 @@ RimWorld 的**权威副本**，世界在服务器上推进，玩家端副本按�
 | **权威副本 + 每端副本**（0.7.2 默认） | 1 个权威 + N 个副本 | 原生正确 | N 份状态差量 |
 | 协调器 + 每端模拟（0.6.1–0.7.0） | N | 原生正确 | N 份命令与回执 |
 
-镜像只装服务端软件：TurboTick payload、部署脚本、SteamCMD bootstrap。`/game` 在镜像内是**空目录**，
-RimWorld 本体、DLC、Harmony、存档、账号材料一律由宿主卷提供。启动前会逐文件校验 `Mods/TurboTick`
+镜像只装服务端软件：RimWorldCoop payload、部署脚本、SteamCMD bootstrap。`/game` 在镜像内是**空目录**，
+RimWorld 本体、DLC、Harmony、存档、账号材料一律由宿主卷提供。启动前会逐文件校验 `Mods/RimWorldCoop`
 与镜像内容一致，缺失/改动/多余都要求停服重装。
 
 ## 服务端部署（镜像）
 
 ```sh
 # 0) 前提：x86-64 Linux、Docker Engine + Compose v2、能下载 RimWorld 的 Steam 账号
-mkdir -p /srv/turbotick/data/{game,profile,state,steam-cache}
-chown -R 10001:10001 /srv/turbotick/data
+mkdir -p /srv/rimworld-coop/data/{game,profile,state,steam-cache}
+chown -R 10001:10001 /srv/rimworld-coop/data
 
 # 1) 取部署文件（Release 里的 headless-installer.zip，或仓库根 docker-compose.yml + .env.example）
-cd /srv/turbotick
-unzip TurboTick-0.7.2-headless-installer.zip
+cd /srv/rimworld-coop
+unzip RimWorldCoop-0.7.2-headless-installer.zip
 cp .env.example .env          # 目录、端口、UID/GID、可选代理
 
 # 2) 校验配置
@@ -63,19 +63,19 @@ docker compose --profile watch up -d update-check
 
 - `/game`：RimWorld 本体 + `Mods/Harmony`（run 阶段只读）；`/profile`：配置与存档；`/state`：运行状态与更新状态。
 - 游戏有新 build 时：停服 → `docker compose --profile setup run --rm installer install --user ACCOUNT` → 起服。
-- 换版本镜像：`TURBOTICK_IMAGE=ghcr.io/lumidust/turbotick-headless:<版本>` 后 `docker compose up -d headless`，
+- 换版本镜像：`RWCOOP_IMAGE=ghcr.io/lumidust/rimworld-coop-server:<版本>` 后 `docker compose up -d headless`，
   payload 不一致会拒绝启动并提示重装。
-- 本地构建（无 ghcr 出口时）：`docker build -t turbotick-headless:0.7.2 .`，再把 `TURBOTICK_IMAGE` 指向该标签；
+- 本地构建（无 ghcr 出口时）：`docker build -t rimworld-coop-server:0.7.2 .`，再把 `RWCOOP_IMAGE` 指向该标签；
   或者在有出口的机器 `docker save` 后到目标机 `docker load`，见 [deploy/README.md](deploy/README.md) 的「无外网出口时离线导入镜像」。
 - 完整变量表、目录权限、文件清单与回滚：见 [`deploy/container/README.md`](deploy/container/README.md)。
 
-协调器（旧形态，不需要游戏本体）：`deploy/turbotick-coordinator.service` + `TurboTick-0.7.2-coordinator-linux-x64`，
+协调器（旧形态，不需要游戏本体）：`deploy/rimworld-coop-coordinator.service` + `RimWorldCoop-0.7.2-coordinator-linux-x64`，
 参数见 `--help`。
 
 ## 客户端安装
 
 1. 订阅工坊 [Harmony 2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) 与
-   [TurboTick 3834465013](https://steamcommunity.com/sharedfiles/filedetails/?id=3834465013)。
+   [RimWorldCoop 3834465013](https://steamcommunity.com/sharedfiles/filedetails/?id=3834465013)。
 2. 模组顺序与专服保持一致（专服的 `ModsConfig.xml` 在 `/profile/Config`，可对照）。
 3. 游戏内「多人游戏 → 加入游戏」，填 `服务器地址:30572`。
 
@@ -84,7 +84,7 @@ docker compose --profile watch up -d update-check
 客户端只有一条常规发布途径——工坊：`scripts/prepare-workshop.ps1` 从 Release 的 mod zip 生成工坊目录，
 按 [`docs/STEAM_WORKSHOP.md`](docs/STEAM_WORKSHOP.md) 上传；玩家订阅后由 Steam 分发与更新。
 服务端只有一条常规发布途径——镜像：CI 在打 `v*` 标签时用**同一份** mod zip 做 payload 构建
-`ghcr.io/lumidust/turbotick-headless:<版本>` 并跑容器契约测试，两条途径因此永远是同字节。
+`ghcr.io/lumidust/rimworld-coop-server:<版本>` 并跑容器契约测试，两条途径因此永远是同字节。
 
 ## 主持与加入
 
@@ -121,7 +121,7 @@ docker compose --profile watch up -d update-check
 
 跨平台确定性的完整定位记录（收敛路径、被证伪的假设、失败过的改法、两个会静默失效的 Harmony 坑）见 [`docs/audit/DETERMINISM.md`](docs/audit/DETERMINISM.md)。
 
-双端验收环境：Windows 客户端（2560×1440）+ `192.168.0.29` 的 Xvfb `:99` GUI 客户端（1600×900），协调器在独立 VPS，全部使用 Core + Harmony + TurboTick。
+双端验收环境：Windows 客户端（2560×1440）+ `192.168.0.29` 的 Xvfb `:99` GUI 客户端（1600×900），协调器在独立 VPS，全部使用 Core + Harmony + RimWorldCoop。
 
 | 场景 | 结果 | 证据 |
 |---|---|---|
@@ -135,7 +135,7 @@ docker compose --profile watch up -d update-check
 | 检查点唯一性 | 同一 tick 只出现一次 `checkpoint accepted`（四轮） | `VERIFY-LAB.md` §7.8 |
 | 逐条命令对账 | `迟到命令` 0 条（多轮） | `VERIFY-LAB.md` §7.5 |
 
-单元测试 73 项、网络协议测试 30 组全绿（`dotnet run --project Tests/TurboTick.Tests.csproj`）。客户端启动时会自检补丁挂载并输出一行汇总；任何「已声明但未安装」的补丁会点名，通用 gizmo 捕获若没挂上任何入口也会显式告警；解析不到的 gizmo 类型也会单独点名。
+单元测试 73 项、网络协议测试 30 组全绿（`dotnet run --project Tests/RimWorldCoop.Tests.csproj`）。客户端启动时会自检补丁挂载并输出一行汇总；任何「已声明但未安装」的补丁会点名，通用 gizmo 捕获若没挂上任何入口也会显式告警；解析不到的 gizmo 类型也会单独点名。
 
 已确认的限制：
 
@@ -150,7 +150,7 @@ docker compose --profile watch up -d update-check
   - 频率约每 10 万 tick 一次；十次观测落在五条不同路径上。完整的定位记录与被证伪的假设见 [`docs/audit/DETERMINISM.md`](docs/audit/DETERMINISM.md)。
 - 第三方 Mod 若使用 `UnityEngine.Random`，其行为无法被确定化——该 API 全部是 `extern`，没有可供拦截的托管方法体。共享随机流只覆盖 Verse 的 `Rand`。
 - 交易、远行队默认限制房主操作；运输舱同步为实验开关。
-- 真实鼠标点击这一跳现由自动验收覆盖（`-turbotick-acceptance` 会合成 `ProcessInput` 事件），但**合成事件不经窗口命中测试**，所以"UI 布局把 gizmo 挪到别处"这类问题仍需人工看一次。
+- 真实鼠标点击这一跳现由自动验收覆盖（`-rimworld-coop-acceptance` 会合成 `ProcessInput` 事件），但**合成事件不经窗口命中测试**，所以"UI 布局把 gizmo 挪到别处"这类问题仍需人工看一次。
 
 
 

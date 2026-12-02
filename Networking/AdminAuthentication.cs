@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 internal sealed record AdminChallenge(byte[] Salt, byte[] Nonce, int Iterations);
 internal sealed record AdminProof(byte[] Nonce, byte[] Proof);
@@ -13,7 +13,7 @@ internal static class AdminAuthentication
     internal const int SaltLength = 32;
     internal const int NonceLength = 32;
     internal const int KeyLength = 32;
-    private static readonly byte[] Domain = "TurboTick.Admin.v4\0"u8.ToArray();
+    private static readonly byte[] Domain = "RimWorldCoop.Admin.v4\0"u8.ToArray();
 
     internal static byte[] DeriveKey(string password, byte[] salt, int iterations)
     {

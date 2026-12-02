@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>Values shared by this standalone protocol, with no game assembly dependencies.</summary>
 public static class NetworkProtocol
@@ -794,7 +794,7 @@ public sealed record ReplicaSnow(int Map, int Index, float Depth);
 /// becomes a no-op instead of an error.</para>
 ///
 /// <para>Outdoor rooms need nothing: their temperature is a computed getter over the world tile temperature, which is
-/// derived from <c>absTick</c>, and <see cref="TurboTick.ReplicaAbsClockPatch"/> already makes that the host's.</para>
+/// derived from <c>absTick</c>, and <see cref="RimWorldCoop.ReplicaAbsClockPatch"/> already makes that the host's.</para>
 /// </summary>
 public sealed record ReplicaRoomTemp(int Map, int X, int Z, float Temp);
 

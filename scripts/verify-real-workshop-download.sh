@@ -44,7 +44,7 @@ print('已生成', dst, len(raw), 'bytes')
 PY
 
 echo "=== 上传 ==="
-UP=$(curl -s -b "$CJ" -H 'X-TurboTick-Csrf: 1' \
+UP=$(curl -s -b "$CJ" -H 'X-RimWorldCoop-Csrf: 1' \
      -H 'Content-Type: application/octet-stream' --data-binary "@$TMP" \
      "$BASE/api/saves/upload")
 echo "  $UP" | head -c 300; echo
@@ -62,7 +62,7 @@ for m in d.get('mods',[]):
 
 echo "=== apply（应真的匿名下载）==="
 T0=$(date +%s)
-R=$(curl -s -b "$CJ" -H 'X-TurboTick-Csrf: 1' -H 'Content-Type: application/json' \
+R=$(curl -s -b "$CJ" -H 'X-RimWorldCoop-Csrf: 1' -H 'Content-Type: application/json' \
     -d "{\"save\":\"$NAME\"}" "$BASE/api/saves/mods/apply")
 T1=$(date +%s)
 echo "  耗时 $((T1-T0))s"
@@ -76,4 +76,4 @@ else
 fi
 
 echo "=== mods 目录是否已链入 ==="
-docker exec turbotick-server sh -c "ls -ld /data/game/Mods/$PKG 2>/dev/null || echo '  未链入'"
+docker exec rimworld-coop-server sh -c "ls -ld /data/game/Mods/$PKG 2>/dev/null || echo '  未链入'"

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Storyteller adaptation, which decides how large a raid is - and which a replica never advances.
 ///
@@ -94,7 +94,7 @@ internal static class AdaptationSync
         catch (Exception)
         {
             if (ApplyFailures++ < 8)
-                Log.Warning("[TurboTick] 恢复适应度失败：" + state.AdaptDays.ToString("F1", CultureInfo.InvariantCulture));
+                Log.Warning("[RimWorldCoop] 恢复适应度失败：" + state.AdaptDays.ToString("F1", CultureInfo.InvariantCulture));
         }
     }
 

@@ -5,7 +5,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Every need the needs card would show, encoded generically.
 ///
@@ -137,7 +137,7 @@ internal static class NeedsSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] needs apply: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] needs apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 }

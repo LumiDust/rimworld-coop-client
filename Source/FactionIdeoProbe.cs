@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using RimWorld;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Round-trips each faction's belief set through the wire shape and back.
 ///

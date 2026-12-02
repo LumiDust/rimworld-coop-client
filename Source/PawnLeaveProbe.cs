@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Reports whether the three "this pawn leaves the colony" decisions actually publish a command.
 ///

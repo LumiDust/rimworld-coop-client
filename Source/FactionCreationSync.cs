@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Carries factions the authority adds to `FactionManager` after the shared save was loaded (round 162).
 ///
@@ -80,7 +80,7 @@ internal static class FactionCreationSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 派系新建发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 派系新建发布失败：" + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -112,7 +112,7 @@ internal static class FactionCreationSync
             {
                 ApplyFailures++;
                 if (ApplyFailures <= 6)
-                    Log.Warning("[TurboTick] 派系新建应用失败：" + error.GetType().Name + ": " + error.Message);
+                    Log.Warning("[RimWorldCoop] 派系新建应用失败：" + error.GetType().Name + ": " + error.Message);
             }
         }
     }

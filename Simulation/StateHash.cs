@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Globalization;
 using System.Text;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>
 /// Canonical hash of the simulated colony. Two peers that ran the same commands from the same snapshot

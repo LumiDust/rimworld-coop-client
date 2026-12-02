@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using UnityEngine;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Independent administration connection; a failed player Hello never hides this window.</summary>
 public sealed class ServerAdminWindow : Window
@@ -38,8 +38,8 @@ public sealed class ServerAdminWindow : Window
 
     private ServerAdminWindow()
     {
-        host = TurboTickMod.Settings.ServerHost;
-        port = TurboTickMod.Settings.ServerPort;
+        host = RimWorldCoopMod.Settings.ServerHost;
+        port = RimWorldCoopMod.Settings.ServerPort;
         doCloseX = true;
         absorbInputAroundWindow = true;
         preventCameraMotion = true;
@@ -78,7 +78,7 @@ public sealed class ServerAdminWindow : Window
         if (!closed && authenticatedEndpoint != null && !busy && client?.IsConnected != true)
         {
             Invalidate();
-            ShowFailure("TurboTick_AdminConnectionFailed");
+            ShowFailure("RimWorldCoop_AdminConnectionFailed");
         }
     }
 
@@ -92,11 +92,11 @@ public sealed class ServerAdminWindow : Window
         {
             Text.Anchor = TextAnchor.UpperLeft;
             Text.WordWrap = true;
-            Label(new Rect(8, 4, inRect.width - 40, 36), T("TurboTick_ManageServer"), GameFont.Medium);
+            Label(new Rect(8, 4, inRect.width - 40, 36), T("RimWorldCoop_ManageServer"), GameFont.Medium);
             var viewport = new Rect(4, 48, inRect.width - 8, inRect.height - 54);
             var width = viewport.width - 20;
             Text.Font = GameFont.Small;
-            var guideHeight = Math.Max(52f, Text.CalcHeight(T("TurboTick_AdminGuide"), width) + 8f);
+            var guideHeight = Math.Max(52f, Text.CalcHeight(T("RimWorldCoop_AdminGuide"), width) + 8f);
             var statusHeight = Math.Max(78f, Text.CalcHeight(status, width) + 8f);
             var body = new Rect(0, 0, width, guideHeight + 450f + statusHeight);
             Widgets.BeginScrollView(viewport, ref scroll, body);
@@ -109,16 +109,16 @@ public sealed class ServerAdminWindow : Window
     private void DrawBody(Rect body, float guideHeight, float statusHeight)
     {
         var width = body.width;
-        Label(new Rect(0, 0, width, guideHeight), T("TurboTick_AdminGuide"), GameFont.Small, Muted);
+        Label(new Rect(0, 0, width, guideHeight), T("RimWorldCoop_AdminGuide"), GameFont.Small, Muted);
         var y = guideHeight + 8f;
         var previousHost = host;
         var previousPort = port;
         var previousPassword = password;
-        host = Field(new Rect(0, y, width, 56), T("TurboTick_Host"), host);
+        host = Field(new Rect(0, y, width, 56), T("RimWorldCoop_Host"), host);
         y += 62f;
-        port = Field(new Rect(0, y, width, 56), T("TurboTick_Port"), port);
+        port = Field(new Rect(0, y, width, 56), T("RimWorldCoop_Port"), port);
         y += 62f;
-        Label(new Rect(0, y, width, 24), T("TurboTick_AdminPassword"), GameFont.Tiny, Muted);
+        Label(new Rect(0, y, width, 24), T("RimWorldCoop_AdminPassword"), GameFont.Tiny, Muted);
         // Verified in unitystubs17.txt: GUI.PasswordField(Rect, String, Char). Widgets has no equivalent.
         Text.Font = GameFont.Small;
         password = GUI.PasswordField(new Rect(0, y + 26f, width, 28), password, '*');
@@ -126,27 +126,27 @@ public sealed class ServerAdminWindow : Window
         if (previousHost != host || previousPort != port || previousPassword != password)
         {
             Invalidate();
-            status = T("TurboTick_AdminCredentialsChanged");
+            status = T("RimWorldCoop_AdminCredentialsChanged");
             failed = false;
         }
 
         var authenticated = client?.IsConnected == true && authenticatedEndpoint != null;
-        if (Widgets.ButtonText(new Rect(0, y, width * 0.49f, 34), T(failed ? "TurboTick_AdminRetry" : "TurboTick_AdminAuthenticate"), true, true,
+        if (Widgets.ButtonText(new Rect(0, y, width * 0.49f, 34), T(failed ? "RimWorldCoop_AdminRetry" : "RimWorldCoop_AdminAuthenticate"), true, true,
             !busy && !confirming && password.Length > 0)) Authenticate();
-        if (Widgets.ButtonText(new Rect(width * 0.51f, y, width * 0.49f, 34), T("TurboTick_AdminRefresh"), true, true,
+        if (Widgets.ButtonText(new Rect(width * 0.51f, y, width * 0.49f, 34), T("RimWorldCoop_AdminRefresh"), true, true,
             authenticated && !busy && !confirming)) RefreshStatus();
         y += 50f;
 
         if (serverStatus != null && authenticated)
         {
-            Label(new Rect(0, y, width, 30), T(serverStatus.GameRunning ? "TurboTick_AdminWorldRunning" : "TurboTick_AdminWorldEmpty"), GameFont.Small);
-            Label(new Rect(0, y + 34f, width, 28), T("TurboTick_AdminTickPlayers", serverStatus.Tick, serverStatus.PlayerCount), GameFont.Small);
-            Label(new Rect(0, y + 66f, width, 28), T("TurboTick_AdminVersion", Brief(serverStatus.GameVersion, 36)), GameFont.Small, Muted);
-            Label(new Rect(0, y + 98f, width, 28), T("TurboTick_AdminFingerprint", Brief(serverStatus.ModHash, 16)), GameFont.Small, Muted);
-            if (Widgets.ButtonText(new Rect(0, y + 138f, width, 38), T("TurboTick_AdminReset"), true, true, !busy && !confirming)) ConfirmReset();
+            Label(new Rect(0, y, width, 30), T(serverStatus.GameRunning ? "RimWorldCoop_AdminWorldRunning" : "RimWorldCoop_AdminWorldEmpty"), GameFont.Small);
+            Label(new Rect(0, y + 34f, width, 28), T("RimWorldCoop_AdminTickPlayers", serverStatus.Tick, serverStatus.PlayerCount), GameFont.Small);
+            Label(new Rect(0, y + 66f, width, 28), T("RimWorldCoop_AdminVersion", Brief(serverStatus.GameVersion, 36)), GameFont.Small, Muted);
+            Label(new Rect(0, y + 98f, width, 28), T("RimWorldCoop_AdminFingerprint", Brief(serverStatus.ModHash, 16)), GameFont.Small, Muted);
+            if (Widgets.ButtonText(new Rect(0, y + 138f, width, 38), T("RimWorldCoop_AdminReset"), true, true, !busy && !confirming)) ConfirmReset();
         }
         else
-            Label(new Rect(0, y + 4f, width, 118), T("TurboTick_AdminUnauthenticated"), GameFont.Small, Muted);
+            Label(new Rect(0, y + 4f, width, 118), T("RimWorldCoop_AdminUnauthenticated"), GameFont.Small, Muted);
 
         Label(new Rect(0, y + 194f, width, statusHeight), status, GameFont.Small, failed ? new Color(1f, 0.66f, 0.53f) : Muted);
     }
@@ -161,9 +161,9 @@ public sealed class ServerAdminWindow : Window
             portText = uri.Port.ToString();
         }
         if (string.IsNullOrWhiteSpace(candidate) || candidate.Any(char.IsControl))
-        { endpoint = null!; ShowFailure("TurboTick_InvalidHost"); return false; }
+        { endpoint = null!; ShowFailure("RimWorldCoop_InvalidHost"); return false; }
         if (!int.TryParse(portText, out var number) || number is < 1 or > 65535)
-        { endpoint = null!; ShowFailure("TurboTick_InvalidPort"); return false; }
+        { endpoint = null!; ShowFailure("RimWorldCoop_InvalidPort"); return false; }
         endpoint = new Endpoint(candidate.Trim('[', ']'), number);
         return true;
     }
@@ -175,7 +175,7 @@ public sealed class ServerAdminWindow : Window
         var socket = client = new DedicatedAdminClient();
         var operation = Begin(endpoint);
         var secret = password; // Never placed in settings, error strings or logs.
-        status = T("TurboTick_AdminConnecting");
+        status = T("RimWorldCoop_AdminConnecting");
         _ = Run(operation, async () =>
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(operation.Token);
@@ -187,7 +187,7 @@ public sealed class ServerAdminWindow : Window
                 authenticatedEndpoint = endpoint;
                 serverStatus = result;
                 busy = false;
-                status = T("TurboTick_AdminAuthenticated");
+                status = T("RimWorldCoop_AdminAuthenticated");
             });
         });
     }
@@ -196,13 +196,13 @@ public sealed class ServerAdminWindow : Window
     {
         if (busy || confirming || client is not { IsConnected: true } socket || authenticatedEndpoint is not { } endpoint) return;
         var operation = Begin(endpoint);
-        status = T("TurboTick_AdminRefreshing");
+        status = T("RimWorldCoop_AdminRefreshing");
         _ = Run(operation, async () =>
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(operation.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(15));
             var result = await socket.GetStatusAsync(timeout.Token).ConfigureAwait(false);
-            Post(operation, () => { serverStatus = result; busy = false; status = T("TurboTick_AdminAuthenticated"); });
+            Post(operation, () => { serverStatus = result; busy = false; status = T("RimWorldCoop_AdminAuthenticated"); });
         });
     }
 
@@ -212,7 +212,7 @@ public sealed class ServerAdminWindow : Window
         var operation = Begin(endpoint);
         busy = false;
         confirming = true;
-        confirmation = Dialog_MessageBox.CreateConfirmation(T("TurboTick_AdminConfirmReset", endpoint.Display), () =>
+        confirmation = Dialog_MessageBox.CreateConfirmation(T("RimWorldCoop_AdminConfirmReset", endpoint.Display), () =>
         {
             if (!IsCurrent(operation) || !confirming || !ReferenceEquals(client, socket)) return;
             confirming = false;
@@ -231,9 +231,9 @@ public sealed class ServerAdminWindow : Window
     {
         if (!IsCurrent(operation) || !socket.IsConnected) return;
         var endpoint = operation.Endpoint;
-        var target = new TurboTickSettings
+        var target = new RimWorldCoopSettings
         {
-            ServerHost = endpoint.Host, ServerPort = endpoint.Port.ToString(), PlayerName = TurboTickMod.Settings.PlayerName
+            ServerHost = endpoint.Host, ServerPort = endpoint.Port.ToString(), PlayerName = RimWorldCoopMod.Settings.PlayerName
         };
         if (!MultiplayerHosting.Validate(target, out var validation)) { status = validation; failed = true; return; }
         // These are the only Verse reads for the worker; they happen after the user's confirmation.
@@ -242,11 +242,11 @@ public sealed class ServerAdminWindow : Window
         try
         {
             inputs = CompatibilityManifest.Capture();
-            exportFile = Path.Combine(GenFilePaths.ConfigFolderPath, "TurboTick", "compatibility-manifest.json");
+            exportFile = Path.Combine(GenFilePaths.ConfigFolderPath, "RimWorldCoop", "compatibility-manifest.json");
         }
-        catch (Exception) { ShowFailure("TurboTick_AdminManifestFailed"); return; }
+        catch (Exception) { ShowFailure("RimWorldCoop_AdminManifestFailed"); return; }
         busy = true;
-        status = T("TurboTick_AdminResetting");
+        status = T("RimWorldCoop_AdminResetting");
         _ = Run(operation, async () =>
         {
             var hello = CompatibilityManifest.Build(inputs, target.PlayerName.Trim(), exportFile, operation.Token);
@@ -298,7 +298,7 @@ public sealed class ServerAdminWindow : Window
     private void RoomChanging()
     {
         Invalidate();
-        status = T("TurboTick_AdminCancelled");
+        status = T("RimWorldCoop_AdminCancelled");
         failed = false;
     }
 
@@ -331,18 +331,18 @@ public sealed class ServerAdminWindow : Window
 
     private static string ErrorText(Exception error) => T(error switch
     {
-        NetworkException { Code: "AdminDisabled" } => "TurboTick_AdminDisabled",
-        NetworkException { Code: "AdminAuthenticationFailed" } => "TurboTick_AdminAuthenticationFailed",
-        NetworkException { Code: "AdminRateLimited" } => "TurboTick_AdminRateLimited",
+        NetworkException { Code: "AdminDisabled" } => "RimWorldCoop_AdminDisabled",
+        NetworkException { Code: "AdminAuthenticationFailed" } => "RimWorldCoop_AdminAuthenticationFailed",
+        NetworkException { Code: "AdminRateLimited" } => "RimWorldCoop_AdminRateLimited",
         NetworkException { Code: "AdminUnsupported" or "HelloRequired" or "UnsupportedMessage" or "UnknownMessage" or "ProtocolMismatch"
             or "VersionMismatch" or "ClientVersionMismatch" or "InvalidAdminChallenge" or "InvalidAdminWelcome" }
-            => "TurboTick_AdminUnsupported",
-        NetworkException { Code: "HandshakeTimedOut" or "AdminAuthenticationTimedOut" or "RequestTimedOut" } => "TurboTick_AdminTimeout",
-        OperationCanceledException => "TurboTick_AdminTimeout",
-        _ => "TurboTick_AdminConnectionFailed"
+            => "RimWorldCoop_AdminUnsupported",
+        NetworkException { Code: "HandshakeTimedOut" or "AdminAuthenticationTimedOut" or "RequestTimedOut" } => "RimWorldCoop_AdminTimeout",
+        OperationCanceledException => "RimWorldCoop_AdminTimeout",
+        _ => "RimWorldCoop_AdminConnectionFailed"
     });
 
-    private static string Brief(string? value, int limit) => string.IsNullOrWhiteSpace(value) ? T("TurboTick_AdminUnknown")
+    private static string Brief(string? value, int limit) => string.IsNullOrWhiteSpace(value) ? T("RimWorldCoop_AdminUnknown")
         : value.Length <= limit ? value : value[..limit] + "…";
 
     private static string Field(Rect rect, string label, string value)

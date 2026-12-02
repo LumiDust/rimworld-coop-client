@@ -8,7 +8,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Pins the IL body of the vanilla methods this mod's behaviour depends on, and says which ones moved.
 ///
@@ -56,7 +56,7 @@ internal static class PatchTargetAudit
     {
         get
         {
-            var mod = LoadedModManager.GetMod<TurboTickMod>()?.Content?.RootDir;
+            var mod = LoadedModManager.GetMod<RimWorldCoopMod>()?.Content?.RootDir;
             if (string.IsNullOrEmpty(mod)) return "";
             return Path.Combine(mod, "1.7", "patch-targets.sha256.json");
         }
@@ -76,17 +76,17 @@ internal static class PatchTargetAudit
                 var path = FilePath;
                 if (string.IsNullOrEmpty(path))
                 {
-                    Log.Warning("[TurboTick] 补丁目标体检：找不到 mod 根目录，跳过");
+                    Log.Warning("[RimWorldCoop] 补丁目标体检：找不到 mod 根目录，跳过");
                     return;
                 }
                 if (!File.Exists(path))
                 {
-                    Log.Message("[TurboTick] 补丁目标体检：尚未固定（" + Targets.Length + " 个方法）；"
+                    Log.Message("[RimWorldCoop] 补丁目标体检：尚未固定（" + Targets.Length + " 个方法）；"
                         + "确认这版游戏行为无碍后执行 patch-targets-write 生成 " + path);
                     return;
                 }
                 var table = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path));
-                if (table is null) { Log.Warning("[TurboTick] 补丁目标体检：表为空，跳过"); return; }
+                if (table is null) { Log.Warning("[RimWorldCoop] 补丁目标体检：表为空，跳过"); return; }
                 var changed = new List<string>();
                 var unknown = new List<string>();
                 foreach (var pair in actual)
@@ -96,19 +96,19 @@ internal static class PatchTargetAudit
                 }
                 if (changed.Count == 0 && unknown.Count == 0)
                 {
-                    Log.Message("[TurboTick] 补丁目标体检：" + actual.Count + " 个方法体与固定表一致");
+                    Log.Message("[RimWorldCoop] 补丁目标体检：" + actual.Count + " 个方法体与固定表一致");
                     return;
                 }
                 if (changed.Count > 0)
-                    Log.Warning("[TurboTick] 补丁目标体检：以下方法体与固定表不同（游戏更新过？先看差异再决定是否重钉）："
+                    Log.Warning("[RimWorldCoop] 补丁目标体检：以下方法体与固定表不同（游戏更新过？先看差异再决定是否重钉）："
                         + string.Join(", ", changed));
                 if (unknown.Count > 0)
-                    Log.Warning("[TurboTick] 补丁目标体检：固定表里没有这些方法（新增目标？）：" + string.Join(", ", unknown));
+                    Log.Warning("[RimWorldCoop] 补丁目标体检：固定表里没有这些方法（新增目标？）：" + string.Join(", ", unknown));
             }
             catch (Exception error)
             {
                 // A broken table must not take the server down; it is an audit, not a precondition.
-                Log.Warning("[TurboTick] 补丁目标体检失败：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 补丁目标体检失败：" + error.GetType().Name + ": " + error.Message);
             }
         }
     }

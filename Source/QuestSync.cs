@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The quest acceptance and ending the host accumulated, applied on a replica's own <c>Quest</c> objects.
 ///
@@ -80,7 +80,7 @@ internal static class QuestSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] quest publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] quest publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -137,7 +137,7 @@ internal static class QuestSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] quest apply failed ({state.Id}): "
+                Log.Warning($"[RimWorldCoop] quest apply failed ({state.Id}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

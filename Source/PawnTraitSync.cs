@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Every pawn's trait list, for a replica that never re-derives it.
 ///
@@ -101,7 +101,7 @@ internal static class PawnTraitSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] trait publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] trait publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -179,7 +179,7 @@ internal static class PawnTraitSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] trait apply failed (pawn " + state.Pawn + "): "
+                Log.Warning("[RimWorldCoop] trait apply failed (pawn " + state.Pawn + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

@@ -3,7 +3,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>How far the administration page is allowed to reach.</summary>
 public enum AdminBindKind
@@ -17,11 +17,11 @@ public enum AdminBindKind
 }
 
 /// <summary>
-/// The resolved form of <c>-turbotick-admin-bind</c>.
+/// The resolved form of <c>-rimworld-coop-admin-bind</c>.
 ///
 /// The rule this type exists to enforce: a panel that can save, download a game or quit a server must never be
 /// reachable from another machine without a password. Widening the bind is therefore allowed, but widening it
-/// without <c>TURBOTICK_ADMIN_PASSWORD</c> produces a <see cref="Refusal"/> instead of a listener.
+/// without <c>RWCOOP_ADMIN_PASSWORD</c> produces a <see cref="Refusal"/> instead of a listener.
 /// </summary>
 public sealed record AdminBindPlan(AdminBindKind Kind, string Address, string Spec)
 {
@@ -69,7 +69,7 @@ public static class AdminBinding
         var loopback = IPAddress.IsLoopback(address);
         if (!loopback && string.IsNullOrEmpty(password))
             return AdminBindPlan.Disabled(spec,
-                "拒绝把管理页绑到 " + spec + "：绑定非回环地址时必须设置 TURBOTICK_ADMIN_PASSWORD"
+                "拒绝把管理页绑到 " + spec + "：绑定非回环地址时必须设置 RWCOOP_ADMIN_PASSWORD"
                 + "（否则任何能访问该端口的人都能下载游戏、载入存档或关掉服务器）");
 
         return new AdminBindPlan(loopback ? AdminBindKind.Loopback : AdminBindKind.External,
@@ -474,7 +474,7 @@ public static class SteamCmd
 public sealed record SaveEntry(string Name, string FileName, long Bytes, DateTime ModifiedUtc);
 
 /// <summary>
-/// Save names as the authority accepts them. The name travels into <c>-turbotick-save=</c> and is resolved against
+/// Save names as the authority accepts them. The name travels into <c>-rimworld-coop-save=</c> and is resolved against
 /// the Saves directory, so it must not be able to name a path: this is the only place that decides that.
 /// </summary>
 public static class SaveLibrary

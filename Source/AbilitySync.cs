@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Charges and cooldown for every ability a pawn has, for a replica whose powers never recharge.
 ///
@@ -187,7 +187,7 @@ public static class AbilitySync
         catch (Exception)
         {
             if (ApplyFailures++ < 8)
-                Log.Warning("[TurboTick] 恢复能力次数失败 id=" + state.Pawn);
+                Log.Warning("[RimWorldCoop] 恢复能力次数失败 id=" + state.Pawn);
         }
     }
 

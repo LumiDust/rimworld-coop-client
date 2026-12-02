@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Every pawn's gene list, for a replica that never re-derives it.
 ///
@@ -107,7 +107,7 @@ internal static class GeneSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] gene publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] gene publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -175,7 +175,7 @@ internal static class GeneSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] gene apply failed (pawn " + state.Pawn + "): "
+                Log.Warning("[RimWorldCoop] gene apply failed (pawn " + state.Pawn + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

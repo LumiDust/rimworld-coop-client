@@ -5,7 +5,7 @@
 // Letter/DiaOption/Dialog_NodeTree/WindowStack types without booting a colony or a socket.
 using System.Collections.Generic;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 internal static class SharedActions
 {

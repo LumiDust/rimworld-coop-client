@@ -9,8 +9,8 @@ using System.Text;
 using System.Text.Json.Nodes;
 using HarmonyLib;
 using RimWorld;
-using TurboTick;
-using TurboTick.Networking;
+using RimWorldCoop;
+using RimWorldCoop.Networking;
 using Verse;
 
 internal static class Program
@@ -43,7 +43,7 @@ internal static class Program
     private static int Run(string[] args)
     {
         var clock = Stopwatch.StartNew();
-        var harmony = new Harmony("turbotick.storage.runtime.tests");
+        var harmony = new Harmony("rimworld-coop.storage.runtime.tests");
         var game = Bootstrap(harmony);
         Console.WriteLine($"RUNTIME game={typeof(ThingFilter).Assembly.Location} version={File.ReadAllText(GameDir + "/Version.txt").Trim()}");
         Console.WriteLine("RUNTIME production=Source/*.cs + Networking/*.cs + Simulation/*.cs (unchanged source-linked)");
@@ -136,7 +136,7 @@ internal static class Program
         Check("control:gizmo-state-published", Sent.Count == 1, $"sent={Sent.Count} kind={(Sent.Count > 0 ? Sent[^1].Kind : "-")}");
         Sent.Clear();
         // Actual production Harmony classes only; omission is an explicit negative control for the missing hook.
-        var patches = typeof(SharedActions).Assembly.GetTypes().Where(t => t.Namespace == "TurboTick" && t.Name.Contains("Storage", StringComparison.Ordinal) && t.GetCustomAttributes(typeof(HarmonyPatch), false).Length > 0).ToList();
+        var patches = typeof(SharedActions).Assembly.GetTypes().Where(t => t.Namespace == "RimWorldCoop" && t.Name.Contains("Storage", StringComparison.Ordinal) && t.GetCustomAttributes(typeof(HarmonyPatch), false).Length > 0).ToList();
         if (!omitHooks) foreach (var patch in patches) harmony.CreateClassProcessor(patch).Patch();
         Console.WriteLine($"CAPTURE productionStoragePatches={(omitHooks ? 0 : patches.Count)} omittedForNegativeControl={omitHooks}");
         using (SharedActions.StateWrite()) client.settings.filter.SetAllow(Component, false);

@@ -4,7 +4,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Skills, which a replica freezes at whatever level the save was loaded with.
 ///
@@ -39,11 +39,11 @@ internal static class SkillSync
     {
         if (mirrorChecked) return;
         mirrorChecked = true;
-        foreach (TurboTick.Networking.PassionWire wire in Enum.GetValues<TurboTick.Networking.PassionWire>())
+        foreach (RimWorldCoop.Networking.PassionWire wire in Enum.GetValues<RimWorldCoop.Networking.PassionWire>())
         {
             var game = (Passion)(byte)wire;
             if (Enum.IsDefined(typeof(Passion), game) && game.ToString() == wire.ToString()) continue;
-            Log.Error($"[TurboTick] Passion 与线上镜像不一致：游戏侧 {game}，镜像侧 {wire}。"
+            Log.Error($"[RimWorldCoop] Passion 与线上镜像不一致：游戏侧 {game}，镜像侧 {wire}。"
                 + "技能热情会传到错误的档位，请同步 Networking/SettlementGrants.cs 的 PassionWire。");
             return;
         }
@@ -128,7 +128,7 @@ internal static class SkillSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] skill apply: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] skill apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 }

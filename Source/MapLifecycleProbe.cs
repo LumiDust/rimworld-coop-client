@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using RimWorld;
 using RimWorld.Planet;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Checks the map roster channel from both ends: what this peer can see, and whether a map it does not have
 /// would actually be built.

@@ -14,7 +14,7 @@
 // <para>841 comp classes were scanned; 173 declare at least one label directly.
 // 668 declare none directly (helper-scribed or genuinely stateless) and are listed in
 // `NoDirectLabel` so their absence is stated rather than assumed.</para>
-namespace TurboTick;
+namespace RimWorldCoop;
 
 internal static class CompScribeLabels
 {

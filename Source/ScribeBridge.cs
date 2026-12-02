@@ -7,7 +7,7 @@ using HarmonyLib;
 using RimWorld.Planet;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Mod compatibility core. Third-party mods never cooperate with a custom delta protocol, but every
@@ -54,7 +54,7 @@ internal static class ScribeBridge
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 注册引用目标失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 注册引用目标失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -71,7 +71,7 @@ internal static class ScribeBridge
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] Scribe save failed: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] Scribe save failed: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -109,7 +109,7 @@ internal static class ScribeBridge
         try { document.LoadXml("<r>" + xml + "</r>"); }
         catch (XmlException error)
         {
-            Log.Warning("[TurboTick] Scribe payload is not valid XML: " + error.Message);
+            Log.Warning("[RimWorldCoop] Scribe payload is not valid XML: " + error.Message);
             return false;
         }
         var root = document.DocumentElement?.FirstChild;
@@ -198,7 +198,7 @@ internal static class ScribeBridge
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] Scribe load failed: " + error.GetType().Name + ": " + error.Message
+            Log.Warning("[RimWorldCoop] Scribe load failed: " + error.GetType().Name + ": " + error.Message
                 + (StackSample(error) is { Length: > 0 } stack ? "\n" + stack : string.Empty));
             return false;
         }
@@ -252,7 +252,7 @@ internal static class ScribeBridge
             catch (Exception error)
             {
                 success = false;
-                Log.Error("[TurboTick] 解析引用失败：" + exposables[i].GetType().Name + ": " + error);
+                Log.Error("[RimWorldCoop] 解析引用失败：" + exposables[i].GetType().Name + ": " + error);
             }
         }
         loader.curParent = null;
@@ -263,7 +263,7 @@ internal static class ScribeBridge
         var total = Interlocked.Increment(ref loads);
         try { loader.crossRefs.Clear(errorIfNotEmpty: false); } catch (Exception) { }
         if (total % 600 == 0 && UnreadReferences > 0)
-            Log.Message($"[TurboTick] 引用残留 {UnreadReferences} 条（{total} 次回灌，最近一次 {leftover} 条）。"
+            Log.Message($"[RimWorldCoop] 引用残留 {UnreadReferences} 条（{total} 次回灌，最近一次 {leftover} 条）。"
                 + "存档里本来为空的引用会被注册成 null 且无人读取，属预期。");
         return success;
     }
@@ -386,7 +386,7 @@ internal static class ScribeBridge
             if (!liveReferences.ContainsKey(id)) IndexLiveGraph(value);
             if (!liveReferences.TryGetValue(id, out var target))
             {
-                Log.Warning("[TurboTick] Scribe fragment has unresolved reference " + id + "; skipping reference/lifecycle passes.");
+                Log.Warning("[RimWorldCoop] Scribe fragment has unresolved reference " + id + "; skipping reference/lifecycle passes.");
                 return false;
             }
             RegisterReference(target);
@@ -441,9 +441,9 @@ internal static class ScribeBridge
             var list = map.listerThings.ThingsMatching(ThingRequest.ForDef(thing.def));
             for (var i = 0; i < list.Count; i++) if (ReferenceEquals(list[i], thing)) copies++;
             if (copies > 1)
-                Log.Error($"[TurboTick] 回灌后同一物体在 listerThings 里有 {copies} 份：{thing.def.defName}#{thing.thingIDNumber}");
+                Log.Error($"[RimWorldCoop] 回灌后同一物体在 listerThings 里有 {copies} 份：{thing.def.defName}#{thing.thingIDNumber}");
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 重复注册自检失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 重复注册自检失败：" + error.Message); }
     }
 
     /// <summary>Thing.ExposeData deliberately clears the map index on load, because a real save re-registers
@@ -470,7 +470,7 @@ internal static class ScribeBridge
                 Type.EmptyTypes);
             if (method is null) continue;
             try { method.Invoke(value, null); }
-            catch (Exception error) { Log.Warning("[TurboTick] PostLoad: " + error.GetType().Name); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop] PostLoad: " + error.GetType().Name); }
             return;
         }
     }

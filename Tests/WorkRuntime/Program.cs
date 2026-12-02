@@ -11,9 +11,9 @@ using System.Runtime.Loader;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 using Verse.AI;
 
@@ -50,7 +50,7 @@ internal static class Program
     private static int Run(string[] args)
     {
         var clock = Stopwatch.StartNew();
-        var harmony = new Harmony("turbotick.work.runtime.tests");
+        var harmony = new Harmony("rimworld-coop.work.runtime.tests");
         var game = Bootstrap(harmony);
         var expectFix = args.Contains("--expect-fix");
         var omitHook = args.Contains("--without-priority-hook");
@@ -380,7 +380,7 @@ internal static class Program
         catch (Exception error)
         {
             Check(label + "-did-not-throw", false, error.GetType().Name + ": " + error.Message
-                + " at " + (error.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("TurboTick."))?.Trim() ?? "?"));
+                + " at " + (error.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("RimWorldCoop."))?.Trim() ?? "?"));
             return false;
         }
     }

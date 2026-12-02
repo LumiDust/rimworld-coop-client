@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Keeps a visitor from paying a trade ship with the host settlement's goods.
 ///
@@ -84,7 +84,7 @@ internal static class SettlementLaunchableGate
         {
             // A trade that cannot be paid is a refusal vanilla already knows how to report; a failed filter must not
             // change what the game does with the list it asked for.
-            Log.Warning("[TurboTick] 贸易付款过滤失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 贸易付款过滤失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

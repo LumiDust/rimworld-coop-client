@@ -2,12 +2,12 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Shared-colony action layer. Every player-issued action passes through choke points:
@@ -63,7 +63,7 @@ public static class SharedActions
     /// server stamps the tick, so two peers must show identical tick, order and state; the first line that
     /// differs is the exact place the command path stops being deterministic.</summary>
     private static readonly bool TraceCommands = Environment.GetCommandLineArgs()
-        .Any(a => a.Equals("-turbotick-trace-commands", StringComparison.OrdinalIgnoreCase));
+        .Any(a => a.Equals("-rimworld-coop-trace-commands", StringComparison.OrdinalIgnoreCase));
     public static void ResetTickWork()
     {
         Applying = false;
@@ -129,8 +129,8 @@ public static class SharedActions
     /// full call stack to every log line, and a 240-action acceptance run produced 618 KB of log
     /// (<c>192.168.0.29:/data/rimworld/det/peerA/console.log</c>).</summary>
     private static readonly bool TraceInput = Environment.GetCommandLineArgs()
-        .Any(a => a.Equals("-turbotick-trace-input", StringComparison.OrdinalIgnoreCase))
-        || Environment.GetEnvironmentVariable("TURBOTICK_TRACE_INPUT") == "1";
+        .Any(a => a.Equals("-rimworld-coop-trace-input", StringComparison.OrdinalIgnoreCase))
+        || Environment.GetEnvironmentVariable("RWCOOP_TRACE_INPUT") == "1";
 
     /// <summary>Records why a click was not captured.
     ///
@@ -154,7 +154,7 @@ public static class SharedActions
         // told apart from a half-closed socket, and that ambiguity is exactly what the last round of "I pressed F and
         // nothing happened" ran into: acceptsInput and tickExecuting both read normal while the action still never
         // left the machine. `DeliveryState` is the same string SendCommand's own precondition uses.
-        Log.Warning($"[TurboTick input] {what} 未捕获：applying={Applying} "
+        Log.Warning($"[RimWorldCoop input] {what} 未捕获：applying={Applying} "
             + $"acceptsInput={SharedColony.Session.AcceptsInput} tickExecuting={SharedColony.TickExecuting} "
             + $"phase={SharedColony.Session.Phase} {RoomConnection.DeliveryState()}");
     }
@@ -169,7 +169,7 @@ public static class SharedActions
         var now = Clock.Now;
         if (now - lastForbidGateNote < 5f) return;
         lastForbidGateNote = now;
-        Log.Warning($"[TurboTick input] forbid(gizmo) 未捕获：value={forbidden} applying={Applying} "
+        Log.Warning($"[RimWorldCoop input] forbid(gizmo) 未捕获：value={forbidden} applying={Applying} "
             + $"acceptsInput={SharedColony.Session.AcceptsInput} tickExecuting={SharedColony.TickExecuting} "
             + $"phase={SharedColony.Session.Phase} {RoomConnection.DeliveryState()}");
     }
@@ -179,7 +179,7 @@ public static class SharedActions
     /// <summary>One line per captured action, only when input tracing was asked for.</summary>
     internal static void TraceCapture(string text)
     {
-        if (TraceInput) Log.Message("[TurboTick input] " + text);
+        if (TraceInput) Log.Message("[RimWorldCoop input] " + text);
     }
 
     /// <summary>Publishes a designation. Returns false when nothing was published.
@@ -429,7 +429,7 @@ public static class SharedActions
             // Scribe is re-entrant-hostile: this can only happen if a capture fires from inside another save/load.
             // Reported rather than silently dropped, because a dropped order is invisible to the player.
             if (orderSaveFailures++ < 8)
-                Log.Warning($"[TurboTick] 无法序列化工作指令（{job.def.defName}），该指令未发送。");
+                Log.Warning($"[RimWorldCoop] 无法序列化工作指令（{job.def.defName}），该指令未发送。");
             return;
         }
         Publish(CommandCodec.OrderCommand(pawn.thingIDNumber, xml, SharedColony.NextSequence(), context));
@@ -725,7 +725,7 @@ public static class SharedActions
             var payloadBytes = Encoding.UTF8.GetByteCount(after);
             if (payloadBytes > MaxThingStatePayload)
             {
-                Log.Warning($"[TurboTick] 状态过大（{payloadBytes} 字节），未同步：{snapshot.Kind}#{snapshot.Id}");
+                Log.Warning($"[RimWorldCoop] 状态过大（{payloadBytes} 字节），未同步：{snapshot.Kind}#{snapshot.Id}");
                 continue;
             }
             Publish(CommandCodec.StateCommand(snapshot.Kind, snapshot.Id, after, SharedColony.NextSequence()));
@@ -884,13 +884,13 @@ public static class SharedActions
             var worldObject = FindWorldObjectById(id);
             if (worldObject is null) return;
             if (!ScribeBridge.Load(worldObject, xml))
-                Log.Warning($"[TurboTick] 应用状态失败：w#{id}");
+                Log.Warning($"[RimWorldCoop] 应用状态失败：w#{id}");
             return;
         }
         var thing = FindThingById(id);
         if (thing is null) return;
         if (!ScribeBridge.Load(thing, xml))
-            Log.Warning($"[TurboTick] 应用状态失败：{kind}#{id}");
+            Log.Warning($"[RimWorldCoop] 应用状态失败：{kind}#{id}");
     }
 
     /// <summary>A zone's gizmo state is its storage settings; its cells are changed by the zone-cell command,
@@ -902,12 +902,12 @@ public static class SharedActions
         var cellsBefore = zone.CellCount;
         if (!ScribeBridge.Load(zone, xml))
         {
-            Log.Warning($"[TurboTick] 应用区域状态失败：z#{zone.ID}");
+            Log.Warning($"[RimWorldCoop] 应用区域状态失败：z#{zone.ID}");
             return;
         }
         if (zone.CellCount != cellsBefore)
         {
-            Log.Error($"[TurboTick] 区域状态片段改动了格子数（{cellsBefore} → {zone.CellCount}），z#{zone.ID}；"
+            Log.Error($"[RimWorldCoop] 区域状态片段改动了格子数（{cellsBefore} → {zone.CellCount}），z#{zone.ID}；"
                 + "格子变化必须走 zone-cell 命令，本次改动已忽略其格子部分。");
             return;
         }
@@ -1113,7 +1113,7 @@ public static class SharedActions
             + (stock?.Length ?? 0);
         if (bytes > MaxThingStatePayload)
         {
-            Log.Warning($"[TurboTick] 策略状态过大（{bytes} 字符），未同步：pawn#{before.PawnId}");
+            Log.Warning($"[RimWorldCoop] 策略状态过大（{bytes} 字符），未同步：pawn#{before.PawnId}");
             return;
         }
         Publish(CommandCodec.PolicyCommand(before.PawnId, outfit, drug, food, timetable, SharedColony.NextSequence(), stock));
@@ -1146,7 +1146,7 @@ public static class SharedActions
         // server enforces applies; refuse here where the reason is visible rather than losing the whole action.
         if (xml.Length > MaxThingStatePayload)
         {
-            Log.Warning($"[TurboTick] 手术账单过大（{xml.Length} 字符），未同步：pawn#{medPawn.thingIDNumber}");
+            Log.Warning($"[RimWorldCoop] 手术账单过大（{xml.Length} 字符），未同步：pawn#{medPawn.thingIDNumber}");
             return;
         }
         Publish(CommandCodec.SurgeryBillCommand(medPawn.thingIDNumber, bill.recipe.defName, xml,
@@ -1162,7 +1162,7 @@ public static class SharedActions
         var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail(recipeDefName);
         if (recipe is null)
         {
-            if (surgeryLoadFailures++ < 8) Log.Warning($"[TurboTick] 手术账单的配方不存在：{recipeDefName}");
+            if (surgeryLoadFailures++ < 8) Log.Warning($"[RimWorldCoop] 手术账单的配方不存在：{recipeDefName}");
             return;
         }
         // A `Bill_Medical` has to exist before its fragment can be loaded, and constructing one needs the recipe - which
@@ -1170,7 +1170,7 @@ public static class SharedActions
         var bill = new Bill_Medical(recipe, null);
         if (!ScribeBridge.Load(bill, xml))
         {
-            if (surgeryLoadFailures++ < 8) Log.Warning($"[TurboTick] 手术账单无法应用（pawn={pawnId}，配方 {recipeDefName}）");
+            if (surgeryLoadFailures++ < 8) Log.Warning($"[RimWorldCoop] 手术账单无法应用（pawn={pawnId}，配方 {recipeDefName}）");
             return;
         }
         // Replacement first, while the index still means what the sender meant: deleting later could hit a different
@@ -1289,7 +1289,7 @@ public static class SharedActions
     public static bool CaptureTransport(CompTransporter transporter, TransferableOneWay transferable, int count)
     {
         if (Applying || !SharedColony.Session.AcceptsInput) return false;
-        if (TurboTickMod.Settings is { experimentalInteractions: false }) return false;
+        if (RimWorldCoopMod.Settings is { experimentalInteractions: false }) return false;
         if (transporter?.parent is not { } pod || transferable?.AnyThing is not { } thing || count <= 0) return false;
         Publish(CommandCodec.TransportCommand(pod.thingIDNumber, thing.thingIDNumber, count, SharedColony.NextSequence()));
         return true;
@@ -1327,7 +1327,7 @@ public static class SharedActions
     public static bool CapturePortalCancel(MapPortal? portal)
     {
         if (Applying || !SharedColony.Session.AcceptsInput) return false;
-        if (TurboTickMod.Settings is { experimentalInteractions: false }) return false;
+        if (RimWorldCoopMod.Settings is { experimentalInteractions: false }) return false;
         if (portal is null || portal.Destroyed) return false;
         Publish(CommandCodec.PortalCancelCommand(portal.thingIDNumber, SharedColony.NextSequence()));
         return true;
@@ -1336,7 +1336,7 @@ public static class SharedActions
     public static bool CapturePortal(MapPortal? portal, TransferableOneWay transferable, int count)
     {
         if (Applying || !SharedColony.Session.AcceptsInput) return false;
-        if (TurboTickMod.Settings is { experimentalInteractions: false }) return false;
+        if (RimWorldCoopMod.Settings is { experimentalInteractions: false }) return false;
         if (portal is null || portal.Destroyed || transferable?.AnyThing is not { } thing || count <= 0) return false;
         Publish(CommandCodec.PortalCommand(portal.thingIDNumber, thing.thingIDNumber, count, SharedColony.NextSequence()));
         return true;
@@ -1369,7 +1369,7 @@ public static class SharedActions
         try
         {
             if (TraceCommands)
-                Log.Message($"[TurboTick cmd] tick={command.Tick} seq={command.Sequence} kind={command.Kind} "
+                Log.Message($"[RimWorldCoop cmd] tick={command.Tick} seq={command.Sequence} kind={command.Kind} "
                     + $"before={SimulationRandom.Capture():x16} local={SharedColony.Session.Barrier.AppliedTick}");
             switch (command.Kind)
             {
@@ -1476,7 +1476,7 @@ public static class SharedActions
                     ApplyPawnLeave(command.Payload);
                     break;
                 default:
-                    Log.Warning("[TurboTick] 未知共享命令：" + command.Kind);
+                    Log.Warning("[RimWorldCoop] 未知共享命令：" + command.Kind);
                     break;
             }
         }
@@ -1571,7 +1571,7 @@ public static class SharedActions
         // trusting it.
         if (buildable.MadeFromStuff && stuff is null)
         {
-            Log.Warning($"[TurboTick] 忽略缺少材质的建造蓝图：{buildable.defName}（会破坏建造工作扫描）");
+            Log.Warning($"[RimWorldCoop] 忽略缺少材质的建造蓝图：{buildable.defName}（会破坏建造工作扫描）");
             return;
         }
         var cell = new IntVec3(x, 0, z);
@@ -1615,7 +1615,7 @@ public static class SharedActions
         {
             // The counter was already past the agreed id (this peer spawned something else meanwhile). Assigning it
             // keeps the identity stable; the id this one had is simply retired.
-            Log.WarningOnce($"[TurboTick] 蓝图 ID 已对齐为 {requestedId}（原 {placed.thingIDNumber}）",
+            Log.WarningOnce($"[RimWorldCoop] 蓝图 ID 已对齐为 {requestedId}（原 {placed.thingIDNumber}）",
                 requestedId.GetHashCode());
             placed.thingIDNumber = requestedId;
         }
@@ -1658,7 +1658,7 @@ public static class SharedActions
         if (!ScribeBridge.Load(job, jobXml) || job.def is null)
         {
             if (orderLoadFailures++ < 8)
-                Log.Warning($"[TurboTick] 工作指令无法还原（pawn={pawnId}），本帧跳过。");
+                Log.Warning($"[RimWorldCoop] 工作指令无法还原（pawn={pawnId}），本帧跳过。");
             return;
         }
         ParseOrderContext(context, out var tag, out var requestQueueing, out var giver, out var cell);
@@ -1765,7 +1765,7 @@ public static class SharedActions
                     .Append("设为").Append(value ? "T" : "F").Append("现为").Append(comp.Forbidden ? "T" : "F").Append(' ');
         }
         if (revertedThisRound > 0)
-            Log.Warning($"[TurboTick cmd] 禁止位没能留住：本轮 {revertedThisRound} 件被改回（累计 {revertedForbids} 件）；"
+            Log.Warning($"[RimWorldCoop cmd] 禁止位没能留住：本轮 {revertedThisRound} 件被改回（累计 {revertedForbids} 件）；"
                 + $"样本 {revertSamples}");
     }
 
@@ -1800,7 +1800,7 @@ public static class SharedActions
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 写禁止位失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 写禁止位失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -1835,7 +1835,7 @@ public static class SharedActions
         {
             // The command arrived but the receiver has no such thing - a carried or contained item is not in
             // the lister. Saying so is what separates a lost command from a lost target.
-            Log.Warning($"[TurboTick cmd] 禁止状态无法应用：本端找不到 thing={thingId}");
+            Log.Warning($"[RimWorldCoop cmd] 禁止状态无法应用：本端找不到 thing={thingId}");
             return;
         }
         SetForbiddenThroughSetter(thing, forbidden);
@@ -1932,14 +1932,14 @@ public static class SharedActions
         if (missing > 0 || stuck > 0 || notForbiddable > 0 || duplicates > 0 || batchApplied < 20 || batchApplied % 50 == 0)
         {
             if (missing > 0)
-                Log.Warning($"[TurboTick cmd] 批量禁止：本端找不到 {missing}/{thingIds.Count} 个物体（value={forbidden}，本端物品 {itemsHere} 件）"
+                Log.Warning($"[RimWorldCoop cmd] 批量禁止：本端找不到 {missing}/{thingIds.Count} 个物体（value={forbidden}，本端物品 {itemsHere} 件）"
                     + $"；应用 {applied} 件，未生效 {stuck} 件，不可禁止 {notForbiddable} 件；找到 {foundIds}；缺少 {missingIds}；本端物品 {itemsHere} 件其中禁止 {forbiddenHere} 件，样本 {itemSample}"
                     + $"；标记修复 {ForbidSetterRepairs} 次/修复后仍错 {ForbidSetterMisses} 次");
             else if (stuck > 0 || notForbiddable > 0 || duplicates > 0)
-                Log.Warning($"[TurboTick cmd] 批量禁止：应用 {applied}/{thingIds.Count} 件，但 {stuck} 件的值没变成 {forbidden}，"
+                Log.Warning($"[RimWorldCoop cmd] 批量禁止：应用 {applied}/{thingIds.Count} 件，但 {stuck} 件的值没变成 {forbidden}，"
                     + $"{notForbiddable} 件没有 CompForbiddable，{duplicates} 次同一 id 查到不同对象；形状 {shapes} 重复 {dupSamples}");
             else
-                Log.Message($"[TurboTick cmd] 批量禁止：应用 {applied}/{thingIds.Count} 个物体（value={forbidden}）"
+                Log.Message($"[RimWorldCoop cmd] 批量禁止：应用 {applied}/{thingIds.Count} 个物体（value={forbidden}）"
                     + $"；标记修复 {ForbidSetterRepairs} 次/修复后仍错 {ForbidSetterMisses} 次");
         }
         batchApplied++;
@@ -2041,7 +2041,7 @@ public static class SharedActions
             var current = (int)(nextThingIdField.GetValue(ids) ?? 0);
             if (current <= thingId) nextThingIdField.SetValue(ids, thingId + 1);
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 无法推进物体 ID 计数器：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 无法推进物体 ID 计数器：" + error.Message); }
     }
 
     private static System.Reflection.FieldInfo? nextThingIdField;
@@ -2076,7 +2076,7 @@ public static class SharedActions
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 无法写回物体 ID 计数器：" + error.Message);
+            Log.Warning("[RimWorldCoop] 无法写回物体 ID 计数器：" + error.Message);
             return false;
         }
     }
@@ -2092,7 +2092,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
             var current = (int)(nextZoneIdField.GetValue(ids) ?? 0);
             if (current <= zoneId) nextZoneIdField.SetValue(ids, zoneId + 1);
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 无法推进区域 ID 计数器：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 无法推进区域 ID 计数器：" + error.Message); }
     }
 
     private static void ApplyZoneDelete(byte[] payload)
@@ -2151,7 +2151,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
             return;
         }
         if (areaOpMisses++ < 4)
-            Log.Warning($"[TurboTick] 区域操作找不到目标：{op} id={areaId}");
+            Log.Warning($"[RimWorldCoop] 区域操作找不到目标：{op} id={areaId}");
     }
 
     private static int areaOpMisses;
@@ -2186,7 +2186,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
         if (timetable is not null && pawn.timetable is not null && ScribeBridge.Load(pawn.timetable, timetable)) applied++;
         if (stock is not null && pawn.inventoryStock is not null && ScribeBridge.Load(pawn.inventoryStock, stock)) applied++;
         if (applied == 0 && policyLoadFailures++ < 8)
-            Log.Warning($"[TurboTick] 策略状态无法应用（pawn={pawnId}）：本端没有对应的 tracker。");
+            Log.Warning($"[RimWorldCoop] 策略状态无法应用（pawn={pawnId}）：本端没有对应的 tracker。");
     }
 
     private static int policyLoadFailures;
@@ -2208,7 +2208,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
         if (now is null || string.Equals(before, now, StringComparison.Ordinal)) return;
         if (now.Length > MaxThingStatePayload)
         {
-            Log.Warning($"[TurboTick] 账单状态过大（{now.Length} 字符），未同步：{(giver as Thing)?.thingIDNumber}");
+            Log.Warning($"[RimWorldCoop] 账单状态过大（{now.Length} 字符），未同步：{(giver as Thing)?.thingIDNumber}");
             return;
         }
         if (giver is not Thing owner) return;
@@ -2231,11 +2231,11 @@ private static void AdvanceZoneIdCounter(int zoneId)
                 if (thing.thingIDNumber != giverId || thing is not IBillGiver giver) continue;
                 if (giver.BillStack is null) return;
                 if (!ScribeBridge.Load(giver.BillStack, xml) && billLoadFailures++ < 8)
-                    Log.Warning($"[TurboTick] 账单状态无法应用（giver={giverId}）");
+                    Log.Warning($"[RimWorldCoop] 账单状态无法应用（giver={giverId}）");
                 else BillApply++;
                 return;
             }
-        if (billMisses++ < 8) Log.Warning($"[TurboTick] 账单目标找不到：{giverId}");
+        if (billMisses++ < 8) Log.Warning($"[RimWorldCoop] 账单目标找不到：{giverId}");
     }
 
     /// <summary>Samples and flushes the bill settings dialog. `Window.PreClose` is virtual (`:196929`) and neither
@@ -2271,7 +2271,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
         if (now is null || string.Equals(before, now, StringComparison.Ordinal)) return;
         if (now.Length > MaxThingStatePayload)
         {
-            Log.Warning($"[TurboTick] 叙事者状态过大（{now.Length} 字符），未同步");
+            Log.Warning($"[RimWorldCoop] 叙事者状态过大（{now.Length} 字符），未同步");
             return;
         }
         Publish(CommandCodec.StorytellerCommand(now, SharedColony.NextSequence()));
@@ -2295,7 +2295,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
         if (Find.Storyteller is null) return;
         if (!ScribeBridge.Load(Find.Storyteller, xml))
         {
-            if (storytellerLoadFailures++ < 8) Log.Warning("[TurboTick] 叙事者状态无法应用");
+            if (storytellerLoadFailures++ < 8) Log.Warning("[RimWorldCoop] 叙事者状态无法应用");
             return;
         }
         try
@@ -2306,7 +2306,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 叙事者改动后重算缓存失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 叙事者改动后重算缓存失败：" + error.GetType().Name + ": " + error.Message);
         }
         StorytellerApply++;
     }
@@ -2443,7 +2443,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
     /// `leftToLoad` means here is how the two sides would drift apart on the next game version.</para></summary>
     private static void ApplyPortal(byte[] payload)
     {
-        if (TurboTickMod.Settings is { experimentalInteractions: false }) return;
+        if (RimWorldCoopMod.Settings is { experimentalInteractions: false }) return;
         if (!CommandCodec.TryDecodePortal(payload, out var portalId, out var thingId, out var count)) return;
         // `thingId <= 0` is the cancel form - see `CommandCodec.PortalCancelCommand`. A real load always carries a
         // positive thing and a positive count, so the two cannot be confused by a malformed payload either.
@@ -2536,7 +2536,7 @@ private static void AdvanceZoneIdCounter(int zoneId)
 
     private static void ApplyTransport(byte[] payload)
     {
-        if (TurboTickMod.Settings is { experimentalInteractions: false }) return;
+        if (RimWorldCoopMod.Settings is { experimentalInteractions: false }) return;
         if (!CommandCodec.TryDecodeTransport(payload, out var transporterId, out var thingId, out var count)) return;
         var pod = Find.Maps.SelectMany(map => map.listerThings.AllThings)
             .FirstOrDefault(thing => thing.thingIDNumber == transporterId);

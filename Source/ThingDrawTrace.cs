@@ -2,7 +2,7 @@ using System.Globalization;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Attributes shared-random draws to the individual thing that made them, so "the Normal tick list drew five more
@@ -13,13 +13,13 @@ namespace TurboTick;
 /// and all 59 pawns were identical. So the difference is inside <c>TickList.Tick</c> and belongs to a non-pawn
 /// thing - about 44 000 candidates.
 ///
-/// Off unless <c>TURBOTICK_TRACE_THING_DRAWS=1</c>. It costs two reads of the shared counter per thing per tick,
+/// Off unless <c>RWCOOP_TRACE_THING_DRAWS=1</c>. It costs two reads of the shared counter per thing per tick,
 /// which is acceptable for a diagnostic run and not acceptable for play.
 /// </summary>
 internal static class ThingDrawTrace
 {
     internal static readonly bool Enabled =
-        Environment.GetEnvironmentVariable("TURBOTICK_TRACE_THING_DRAWS") == "1";
+        Environment.GetEnvironmentVariable("RWCOOP_TRACE_THING_DRAWS") == "1";
 
     private const int Capacity = 64;
 

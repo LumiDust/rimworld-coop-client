@@ -4,9 +4,9 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
-var root = Path.Combine(Path.GetTempPath(), "TurboTick-network-tests-" + Guid.NewGuid().ToString("N"));
+var root = Path.Combine(Path.GetTempPath(), "RimWorldCoop-network-tests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 var passed = 0;
 try

@@ -3,11 +3,11 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Puts a colonist on a bill job on the authority so the frame path that carries `Job.bill`, `Job.count` and
-/// `Job.targetQueueB` is exercised, off unless <c>TURBOTICK_PROBE_BILL</c> names a start tick.
+/// `Job.targetQueueB` is exercised, off unless <c>RWCOOP_PROBE_BILL</c> names a start tick.
 ///
 /// <para>Why this exists: the counters that prove the sync worked (`配方接线 N 次`, `队列目标 N 个`) only move when
 /// a host pawn is actually doing a bill. The lab quicktest colony has three colonists and no workbench, so
@@ -29,7 +29,7 @@ namespace TurboTick;
 internal static class BillProbe
 {
     private static readonly int StartTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_BILL"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_BILL"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var start) ? start : -1;
 
     private static bool built;
@@ -54,7 +54,7 @@ internal static class BillProbe
             try { Build(); }
             catch (Exception error)
             {
-                Log.Warning("[TurboTick probe] 配方探针搭建失败：" + error.GetType().Name + " " + error.Message);
+                Log.Warning("[RimWorldCoop probe] 配方探针搭建失败：" + error.GetType().Name + " " + error.Message);
                 return;
             }
         }
@@ -70,21 +70,21 @@ internal static class BillProbe
     private static void Build()
     {
         var map = Find.CurrentMap;
-        if (map is null) { Log.Warning("[TurboTick probe] 配方探针：没有当前地图"); return; }
+        if (map is null) { Log.Warning("[RimWorldCoop probe] 配方探针：没有当前地图"); return; }
         var benchDef = DefDatabase<ThingDef>.GetNamedSilentFail("TableStonecutter");
         var chunkDef = DefDatabase<ThingDef>.GetNamedSilentFail("ChunkGranite");
         if (benchDef is null || chunkDef is null)
         {
-            Log.Warning("[TurboTick probe] 配方探针：缺 TableStonecutter / ChunkGranite");
+            Log.Warning("[RimWorldCoop probe] 配方探针：缺 TableStonecutter / ChunkGranite");
             return;
         }
         var anchor = map.mapPawns.FreeColonistsSpawned.FirstOrDefault();
-        if (anchor is null) { Log.Warning("[TurboTick probe] 配方探针：没有殖民者"); return; }
+        if (anchor is null) { Log.Warning("[RimWorldCoop probe] 配方探针：没有殖民者"); return; }
 
         var stuff = benchDef.MadeFromStuff ? GenStuff.DefaultStuffFor(benchDef) : null;
         if (benchDef.MadeFromStuff && stuff is null)
         {
-            Log.Warning("[TurboTick probe] 配方探针：工作台需要材料但没有默认材料");
+            Log.Warning("[RimWorldCoop probe] 配方探针：工作台需要材料但没有默认材料");
             return;
         }
         var traversable = TraverseParms.For(anchor);
@@ -106,7 +106,7 @@ internal static class BillProbe
             cell = candidate;
             break;
         }
-        if (!cell.IsValid) { Log.Warning("[TurboTick probe] 配方探针：殖民者附近放不下一张够得着的工作台"); return; }
+        if (!cell.IsValid) { Log.Warning("[RimWorldCoop probe] 配方探针：殖民者附近放不下一张够得着的工作台"); return; }
 
         var thing = ThingMaker.MakeThing(benchDef, stuff);
         GenSpawn.Spawn(thing, cell, map, Rot4.North);
@@ -115,7 +115,7 @@ internal static class BillProbe
         thing.SetFaction(Faction.OfPlayer);
         if (thing is not Building_WorkTable table)
         {
-            Log.Warning("[TurboTick probe] 配方探针：工作台不是 Building_WorkTable（" + thing.GetType().Name + "）");
+            Log.Warning("[RimWorldCoop probe] 配方探针：工作台不是 Building_WorkTable（" + thing.GetType().Name + "）");
             return;
         }
         bench = table;
@@ -148,7 +148,7 @@ internal static class BillProbe
                 enabled++;
             }
         }
-        Log.Message($"[TurboTick probe] 配方探针已搭建：{benchDef.defName} 在 {cell}（锚点 {anchor.LabelShort} 在 {anchor.Position}），"
+        Log.Message($"[RimWorldCoop probe] 配方探针已搭建：{benchDef.defName} 在 {cell}（锚点 {anchor.LabelShort} 在 {anchor.Position}），"
             + $"石料 {chunks.Count} 堆，开 Crafting 的殖民者 {enabled} 人。");
     }
 
@@ -210,7 +210,7 @@ internal static class BillProbe
         if (available.Count == 0)
         {
             if (failures++ < 5)
-                Log.Warning($"[TurboTick probe] 配方探针：没有可用材料（登记 {chunks.Count} 堆，"
+                Log.Warning($"[RimWorldCoop probe] 配方探针：没有可用材料（登记 {chunks.Count} 堆，"
                     + $"销毁 {chunks.Count(c => c.Destroyed)} 堆，离图 {chunks.Count(c => !c.Spawned)} 堆）");
             return;
         }
@@ -230,7 +230,7 @@ internal static class BillProbe
             var chosen = job;
             if (chosen is null)
             {
-                if (failures++ < 5) Log.Warning("[TurboTick probe] 配方探针：TryStartNewDoBillJob 没有给出 job");
+                if (failures++ < 5) Log.Warning("[RimWorldCoop probe] 配方探针：TryStartNewDoBillJob 没有给出 job");
                 lastIssued = now;
                 return;
             }
@@ -242,7 +242,7 @@ internal static class BillProbe
             }
             if (!pawn2.jobs.TryTakeOrderedJob(chosen, JobTag.Misc, requestQueueing: false))
             {
-                if (failures++ < 5) Log.Warning("[TurboTick probe] 配方探针：TryTakeOrderedJob 拒绝 " + chosen.def.defName);
+                if (failures++ < 5) Log.Warning("[RimWorldCoop probe] 配方探针：TryTakeOrderedJob 拒绝 " + chosen.def.defName);
                 lastIssued = now;
                 return;
             }
@@ -250,7 +250,7 @@ internal static class BillProbe
             lastIssued = now;
             issued++;
             if (issued <= 3)
-                Log.Message($"[TurboTick probe] 配方探针 tick={now} 下发 {chosen.def.defName} 给 {pawn2.LabelShort}："
+                Log.Message($"[RimWorldCoop probe] 配方探针 tick={now} 下发 {chosen.def.defName} 给 {pawn2.LabelShort}："
                     + $"targetA={chosen.targetA.Thing?.def.defName ?? "-"}，队列 B {chosen.GetTargetQueue(TargetIndex.B)?.Count ?? 0} 个，"
                     + $"countQueue {chosen.countQueue?.Count ?? 0} 个，bill={(chosen.bill is null ? "无" : chosen.bill.GetUniqueLoadID())}");
         }
@@ -258,7 +258,7 @@ internal static class BillProbe
         {
             lastIssued = now;
             if (failures++ < 5)
-                Log.Warning("[TurboTick probe] 配方探针下发失败：" + error.GetType().Name + " " + error.Message);
+                Log.Warning("[RimWorldCoop probe] 配方探针下发失败：" + error.GetType().Name + " " + error.Message);
         }
     }
 
@@ -267,7 +267,7 @@ internal static class BillProbe
     private static void Why(string reason)
     {
         if (whyCount++ >= 6) return;
-        Log.Warning("[TurboTick probe] 配方探针未下发：" + reason);
+        Log.Warning("[RimWorldCoop probe] 配方探针未下发：" + reason);
     }
 
     private static int whyCount;
@@ -296,7 +296,7 @@ internal static class BillProbe
             placed++;
         }
         if (placed > 0 && replenishes++ < 5)
-            Log.Message($"[TurboTick probe] 配方探针：补料 {placed} 堆（现有 {chunks.Count} 堆）。");
+            Log.Message($"[RimWorldCoop probe] 配方探针：补料 {placed} 堆（现有 {chunks.Count} 堆）。");
     }
 
     private static int replenishes;
@@ -349,7 +349,7 @@ internal static class BillProbe
         var billState = bench?.BillStack is { } stack
             ? $"{stack.Count} 条/可做 {(stack.AnyShouldDoNow ? "是" : "否")}"
             : "-";
-        Log.Message($"[TurboTick probe] 配方探针 tick={now}：DoBill {doing} 人（带队列 {withQueue}，最长队列 {maxQueue}，"
+        Log.Message($"[RimWorldCoop probe] 配方探针 tick={now}：DoBill {doing} 人（带队列 {withQueue}，最长队列 {maxQueue}，"
             + $"有 bill 对象 {withBill}）；工作台 {benchState}，配方 {billState}；已下发 {issued} 次/失败 {failures} 次；"
             + $"报告样本 {string.Join(" / ", shapes)}。");
     }

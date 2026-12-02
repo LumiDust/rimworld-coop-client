@@ -1,9 +1,9 @@
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Turns a coordinator refusal into something a player can see and a log can be searched for.
 ///
@@ -28,37 +28,37 @@ internal static class RoomNotices
     internal static void OnNotice(ServerNotice notice)
     {
         var key = KeyFor(notice.Code);
-        var text = key is null ? T("TurboTick_NoticeOther", notice.Message) : T(key);
+        var text = key is null ? T("RimWorldCoop_NoticeOther", notice.Message) : T(key);
         last = key is null ? notice.Message : text;
         lastAt = Environment.TickCount64;
         if (Current.ProgramState == ProgramState.Playing)
         {
-            var suffix = notice.Folded > 0 ? " " + T("TurboTick_NoticeFolded", notice.Folded) : "";
+            var suffix = notice.Folded > 0 ? " " + T("RimWorldCoop_NoticeFolded", notice.Folded) : "";
             Messages.Message(text + suffix,
                 notice.Severity == NoticeSeverity.Caution ? MessageTypeDefOf.CautionInput : MessageTypeDefOf.NeutralEvent,
                 false);
         }
         // Warning rather than Message on purpose: a refusal is an anomaly, and this project reviews runs by grepping
         // Player.log. The server's own wording is kept verbatim next to the code so both ends can be matched.
-        Log.Warning($"[TurboTick] 服务端拒绝 code={notice.Code} folded={notice.Folded} server=\"{notice.Message}\"");
+        Log.Warning($"[RimWorldCoop] 服务端拒绝 code={notice.Code} folded={notice.Folded} server=\"{notice.Message}\"");
     }
 
     /// <summary>Short text for the HUD status slot, empty once the window has passed.</summary>
     internal static string HudText =>
-        Recent ? T("TurboTick_HudRefused", last) : "";
+        Recent ? T("RimWorldCoop_HudRefused", last) : "";
 
     /// <summary>Whether a refusal is recent enough to override the HUD's phase line.</summary>
     internal static bool Recent => last.Length > 0 && Environment.TickCount64 - lastAt < VisibleMilliseconds;
 
-    // Literal keys on purpose: the packaging test asserts that every "TurboTick_…" literal in Source/ has a
+    // Literal keys on purpose: the packaging test asserts that every "RimWorldCoop_…" literal in Source/ has a
     // translation in both languages, so a typo here fails the build instead of shipping an untranslated string.
     private static string? KeyFor(string code) => code switch
     {
-        "RateLimited" => "TurboTick_NoticeRateLimited",
-        "UnknownCommand" => "TurboTick_NoticeUnknownCommand",
-        "NotPlaying" => "TurboTick_NoticeNotPlaying",
-        "InvalidCommand" => "TurboTick_NoticeInvalidCommand",
-        "SimulationReadOnly" => "TurboTick_NoticeSimulationReadOnly",
+        "RateLimited" => "RimWorldCoop_NoticeRateLimited",
+        "UnknownCommand" => "RimWorldCoop_NoticeUnknownCommand",
+        "NotPlaying" => "RimWorldCoop_NoticeNotPlaying",
+        "InvalidCommand" => "RimWorldCoop_NoticeInvalidCommand",
+        "SimulationReadOnly" => "RimWorldCoop_NoticeSimulationReadOnly",
         _ => null
     };
 }

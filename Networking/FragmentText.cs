@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>Text surgery on Scribe fragments.
 ///

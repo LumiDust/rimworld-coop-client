@@ -5,7 +5,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Checks that a designator replay can actually be aimed at a map other than the current one.
 ///
@@ -67,7 +67,7 @@ internal static class DesignatorMapProbe
             // designator asked for its chunks while a different map is current answers about that other map. In real use
             // the player is on the map they are designating on, so the scope is only needed on the replay side - encoding
             // outside it would test a situation that cannot occur and would report the encoder as broken.
-            List<TurboTick.Networking.GameCommand> chunks;
+            List<RimWorldCoop.Networking.GameCommand> chunks;
             using (DesignatorSync.CurrentMapScope.Enter(map))
                 chunks = DesignatorSync.EncodeChunks(designator, [map.Center]);
             if (chunks.Count == 0)
@@ -95,7 +95,7 @@ internal static class DesignatorMapProbe
             // Inside the scope for the same reason as the build payload: `EncodeZone` reads `designator.Map`, which is
             // `Find.CurrentMap`, so encoding on a different map would write that map's id and the field assertion below
             // would compare the payload against a map the encoder never saw.
-            List<TurboTick.Networking.GameCommand> chunks;
+            List<RimWorldCoop.Networking.GameCommand> chunks;
             using (DesignatorSync.CurrentMapScope.Enter(map))
                 chunks = DesignatorSync.EncodeChunks(zoneDesignator, [map.Center]);
             if (chunks.Count == 0) report.Append("区域载荷 **没有产出命令**；");

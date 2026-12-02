@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Which thing kinds and codex entries the game treats as discovered.
 ///
@@ -75,7 +75,7 @@ internal static class DiscoverySync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 发现状态采样失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 发现状态采样失败：" + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -115,7 +115,7 @@ internal static class DiscoverySync
         catch (Exception error)
         {
             ApplyFailures++;
-            Log.Warning("[TurboTick] 发现状态应用失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 发现状态应用失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

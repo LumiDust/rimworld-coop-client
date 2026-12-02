@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Terrain the host changed, applied on a replica by calling the same <c>TerrainGrid</c> method the host did.
 ///
@@ -121,7 +121,7 @@ internal static class TerrainSync
         catch (Exception error)
         {
             TerrainFailures++;
-            Log.Warning("[TurboTick] terrain apply failed (" + state.Def + " at " + state.Index + "): "
+            Log.Warning("[RimWorldCoop] terrain apply failed (" + state.Def + " at " + state.Index + "): "
                 + error.GetType().Name + ": " + error.Message);
         }
     }

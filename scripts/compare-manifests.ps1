@@ -1,7 +1,7 @@
 ﻿#Requires -Version 7.0
 <#
 .SYNOPSIS
-Compares two TurboTick compatibility manifests and names what actually differs.
+Compares two RimWorldCoop compatibility manifests and names what actually differs.
 
 .DESCRIPTION
 The dedicated server only says that a client's fingerprint does not match. The client already writes the
@@ -10,7 +10,7 @@ different" into "this file in this mod differs".
 
 .PARAMETER HostManifest
 The host's manifest, usually
-  <user>\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config\TurboTick\compatibility-manifest.json
+  <user>\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config\RimWorldCoop\compatibility-manifest.json
 
 .PARAMETER ClientManifest
 The joining player's manifest, same path on their machine.
@@ -29,7 +29,7 @@ $ErrorActionPreference = 'Stop'
 function Read-Manifest([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { throw "Manifest not found: $Path" }
     $data = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
-    if (-not $data.files) { throw "Not a TurboTick manifest (no files array): $Path" }
+    if (-not $data.files) { throw "Not a RimWorldCoop manifest (no files array): $Path" }
     $byMod = @{}
     foreach ($row in $data.files) {
         if (-not $byMod.ContainsKey($row.mod)) { $byMod[$row.mod] = @{} }

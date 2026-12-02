@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Reports the order in which things will tick, and stabilises the one part of that order the game leaves to

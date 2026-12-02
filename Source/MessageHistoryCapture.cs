@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Remembers the `historical` flag of every live message (round 163).
 ///
@@ -38,7 +38,7 @@ internal static class MessageHistoryCapturePatch
         }
         catch (System.Exception error)
         {
-            Log.Warning("[TurboTick] 消息历史标记失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 消息历史标记失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

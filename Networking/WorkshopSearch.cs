@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>One workshop item as it appears in a browse page.</summary>
 /// <param name="Id">The published file id (the folder name steamcmd writes).</param>
@@ -96,10 +96,10 @@ public static class WorkshopSearch
     public const int MaximumAttempts = 6;
 
     public const string UserAgent =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 TurboTick/0.7";
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 RimWorldCoop/0.7";
 
     /// <summary>The proxy variable that wins over the generic ones; steamcommunity is unreachable from the lab host.</summary>
-    public const string ProxyVariable = "TURBOTICK_STEAM_PROXY";
+    public const string ProxyVariable = "RWCOOP_STEAM_PROXY";
 
     /// <summary>
     /// The proxy in force for <b>our own</b> HTTP traffic, not for steamcmd.
@@ -108,7 +108,7 @@ public static class WorkshopSearch
     /// <c>HttpClient</c>, then hands that id to steamcmd. If only one of the two is proxied, the machine either
     /// cannot search or cannot download, and the two symptoms read identically on the page ("工坊 flaky"). The
     /// variable is the same one, resolved the same way, so a deployment that sets only
-    /// <c>TURBOTICK_STEAM_PROXY</c> is proxied end to end.</para>
+    /// <c>RWCOOP_STEAM_PROXY</c> is proxied end to end.</para>
     ///
     /// <para>An explicit override wins over the environment, because the admin page writes its choice into the
     /// process environment anyway - but a test seam needs to hand one in without touching global state.</para>

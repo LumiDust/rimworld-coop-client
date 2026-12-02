@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>How old a pawn is, for a replica whose age never advances.
 ///

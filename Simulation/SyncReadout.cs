@@ -1,6 +1,6 @@
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>How far this peer is behind the published timeline, in the unit that actually means something.
 ///

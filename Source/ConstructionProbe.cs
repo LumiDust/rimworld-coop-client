@@ -4,11 +4,11 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Asks the game why a <c>Frame</c> is not being built, on the authority, every few hundred ticks. Off unless
-/// <c>TURBOTICK_PROBE_CONSTRUCT</c> names a start tick.
+/// <c>RWCOOP_PROBE_CONSTRUCT</c> names a start tick.
 ///
 /// <para>Why this exists: 52 <c>Frame_Wall</c> stood on the map with loose wood beside them, three colonists existed,
 /// and every colonist's job was <c>GotoWander</c>/<c>Wait_Wander</c>. The frame log said `工作类 0/空闲类 3`, which
@@ -31,11 +31,11 @@ namespace TurboTick;
 internal static class ConstructionProbe
 {
     private static readonly int StartTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_CONSTRUCT"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_CONSTRUCT"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var start) ? start : -1;
 
     private static readonly int Gap = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_CONSTRUCT_GAP"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_CONSTRUCT_GAP"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var gap) && gap > 0 ? gap : 300;
 
     private static int nextTick = -1;
@@ -114,7 +114,7 @@ internal static class ConstructionProbe
             // "would this frame be accepted"; this answers "did any work type even get considered", which is where
             // `EverWork` and priorities live.
             text.Append(Environment.NewLine).Append(DescribeWorkTypes(map));
-            Log.Message("[TurboTick 建造] " + text);
+            Log.Message("[RimWorldCoop 建造] " + text);
             return (true, "ok", text.ToString());
         }
         catch (Exception error)
@@ -160,13 +160,13 @@ internal static class ConstructionProbe
         nextTick = now + Gap;
 
         var map = Find.CurrentMap;
-        if (map is null) { Log.Warning("[TurboTick probe] 建造探针：没有当前地图"); return; }
+        if (map is null) { Log.Warning("[RimWorldCoop probe] 建造探针：没有当前地图"); return; }
 
         var frames = new List<Frame>();
         foreach (var thing in map.listerThings.AllThings)
             if (thing is Frame frame && !frame.Destroyed && frame.Spawned) frames.Add(frame);
 
-        Log.Message($"[TurboTick probe] 建造探针 #{++rounds} tick={now}：地图 {frames.Count} 个建造架。"
+        Log.Message($"[RimWorldCoop probe] 建造探针 #{++rounds} tick={now}：地图 {frames.Count} 个建造架。"
             + Environment.NewLine + $"  地图形势：殖民者 {map.mapPawns.FreeColonistsSpawned.Count()} 人（"
             + string.Join(",", map.mapPawns.FreeColonistsSpawned.Select(p => p.LabelShort + ":" + (p.CurJobDef?.defName ?? "无job")))
             + $")，原木 {map.resourceCounter.GetCount(ThingDefOf.WoodLog)} 个。");
@@ -187,10 +187,10 @@ internal static class ConstructionProbe
     private static string Explain(Thing thing, Map map)
     {
         if (thing is not IConstructible constructible)
-            return $"[TurboTick probe]   {thing.def.defName} 不是 IConstructible，跳过";
+            return $"[RimWorldCoop probe]   {thing.def.defName} 不是 IConstructible，跳过";
         var text = new StringBuilder();
         var stuff = constructible.EntityToBuildStuff();
-        text.Append($"[TurboTick probe]   {thing.def.defName} id={thing.thingIDNumber} @{thing.Position.x},{thing.Position.z}"
+        text.Append($"[RimWorldCoop probe]   {thing.def.defName} id={thing.thingIDNumber} @{thing.Position.x},{thing.Position.z}"
             + $" stuff={stuff?.defName ?? "无"} faction={thing.Faction?.Name ?? "无"}"
             + $" 已完成={constructible.IsCompleted()}");
         if (thing is Frame workFrame)

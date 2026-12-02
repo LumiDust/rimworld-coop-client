@@ -1,7 +1,7 @@
 using System.Xml;
 using System.Xml.Linq;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>One entry from a save's <c>&lt;meta&gt;</c> block, with the three parallel lists already joined.</summary>
 public sealed record SaveMod(string Id, long SteamId, string Name)
@@ -15,9 +15,9 @@ public sealed record SaveMod(string Id, long SteamId, string Name)
 ///
 /// RimWorld writes three lists into <c>&lt;meta&gt;</c> and they are **parallel by index**:
 /// <code>
-/// &lt;modIds&gt;      brrainz.harmony, ludeon.rimworld, lumidust.turbotick
+/// &lt;modIds&gt;      brrainz.harmony, ludeon.rimworld, lumidust.rimworld-coop
 /// &lt;modSteamIds&gt; 0, 0, 0
-/// &lt;modNames&gt;    Harmony, Core, TurboTick
+/// &lt;modNames&gt;    Harmony, Core, RimWorldCoop
 /// </code>
 /// That correspondence is the whole reason this type exists: <c>modSteamIds</c> is what decides whether a
 /// missing mod can be fetched automatically (non-zero = workshop id) or must be put there by hand.
@@ -57,7 +57,7 @@ public static class SaveManifest
     /// <summary>
     /// This mod's own packageId.
     ///
-    /// <para>Every save a player makes on a TurboTick client names it, so the save-driven mod sync sees a
+    /// <para>Every save a player makes on a RimWorldCoop client names it, so the save-driven mod sync sees a
     /// third-party requirement and tries to satisfy it like any other. Measured on the deployment host: that
     /// path finds workshop item <c>3834465013</c> - a 0.6.1 snapshot of this very mod - and copies it next to
     /// the 0.7.1 the server actually runs. The game then discovers two directories declaring the same
@@ -76,10 +76,10 @@ public static class SaveManifest
     ///
     /// <para>The server ships this mod; it must never be fetched, linked or substituted.</para>
     /// </summary>
-    public const string TurboTickId = "lumidust.turbotick";
+    public const string RimWorldCoopId = "lumidust.rimworld-coop";
 
     /// <summary>packageIds that belong to the server itself, checked in canonical form.</summary>
-    public static IReadOnlyList<string> SelfIds { get; } = [TurboTickId];
+    public static IReadOnlyList<string> SelfIds { get; } = [RimWorldCoopId];
 
     /// <summary>True when the save is naming the mod that is running this server.</summary>
     public static bool IsSelf(string id)
@@ -215,7 +215,7 @@ public static class SaveManifest
         if (Dlcs.Contains(lowered)) return SaveModSource.Dlc;
         // The save names this mod because the client had it loaded; the server *is* it. Classifying it as
         // third-party would send it through the download path, which is how a 0.6.1 copy ended up beside the
-        // 0.7.1 the server runs. See TurboTickId for the collision this prevents.
+        // 0.7.1 the server runs. See RimWorldCoopId for the collision this prevents.
         if (IsSelf(lowered)) return SaveModSource.Self;
         return SaveModSource.ThirdParty;
     }

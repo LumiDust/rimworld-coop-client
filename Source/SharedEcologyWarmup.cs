@@ -3,7 +3,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// The wild-plant scan's cycle is <em>already</em> part of the save, so a load restores the same phase on every
@@ -44,11 +44,11 @@ internal static class SharedEcologyWarmup
                 touched++;
             }
             if (touched > 0)
-                Log.Message($"[TurboTick] 野生植物密度缓存在 {touched} 张地图上将于下一个生态 tick 重算（扫描相位保持存档值）");
+                Log.Message($"[RimWorldCoop] 野生植物密度缓存在 {touched} 张地图上将于下一个生态 tick 重算（扫描相位保持存档值）");
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 野生植物密度缓存复位失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 野生植物密度缓存复位失败：" + error.Message);
         }
     }
 }

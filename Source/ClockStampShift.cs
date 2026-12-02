@@ -3,7 +3,7 @@ using System.Collections;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Moves every "when did this happen" stamp by a delta, so a world whose clock was corrected still behaves.
 ///

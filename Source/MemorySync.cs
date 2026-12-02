@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>How long each memory has been held, applied on a replica's own <c>Thought_Memory</c> objects.
 ///
@@ -86,7 +86,7 @@ internal static class MemorySync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] memory publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] memory publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -126,13 +126,13 @@ internal static class MemorySync
             // cannot produce (an age is written, never removed), so it is counted and left alone for the next full state.
             Expired++;
             if (Expired <= 6)
-                Log.Warning($"[TurboTick] memory apply missed ({state.Pawn}, {state.Key}): replica has no such memory");
+                Log.Warning($"[RimWorldCoop] memory apply missed ({state.Pawn}, {state.Key}): replica has no such memory");
         }
         catch (Exception error)
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] memory apply failed ({state.Pawn}, {state.Key}): "
+                Log.Warning($"[RimWorldCoop] memory apply failed ({state.Pawn}, {state.Key}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

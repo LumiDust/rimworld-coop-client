@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Stops any dialog from pausing a headless world.
@@ -61,7 +61,7 @@ internal static class HeadlessWindowGuard
         // Worth a line: it is the difference between "the world is paused for a reason" and "a dialog nobody can
         // see is holding the colony hostage", and in a headless log the window type is the only clue.
         var name = window.GetType().FullName ?? window.GetType().Name;
-        Log.Warning("[TurboTick headless] 窗口 " + name + " 请求暂停世界（" + when + "），已忽略："
+        Log.Warning("[RimWorldCoop headless] 窗口 " + name + " 请求暂停世界（" + when + "），已忽略："
             + "无头进程里没有人能关掉它，加了这个标志等于永久暂停。");
     }
 
@@ -82,7 +82,7 @@ internal static class HeadlessWindowGuard
             if (HeadlessDialogQueue.HoldsPause(window)) continue;
             var name = window.GetType().FullName ?? window.GetType().Name;
             if (Reported.Add(name))
-                Log.Warning("[TurboTick headless] 窗口 " + name + " 仍在暂停世界，已在帧循环里清除标志："
+                Log.Warning("[RimWorldCoop headless] 窗口 " + name + " 仍在暂停世界，已在帧循环里清除标志："
                     + "无头进程里没有人能关掉它。");
             window.forcePause = false;
         }

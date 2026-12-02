@@ -1,6 +1,6 @@
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Reads the shared random stream's position so a "this should almost never happen" event can be told from a
 /// "the stream is not advancing" one.

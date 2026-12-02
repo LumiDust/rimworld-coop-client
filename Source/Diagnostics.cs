@@ -1,11 +1,11 @@
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Simulation;
+using RimWorldCoop.Simulation;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Human-readable snapshot of what the mod believes is true. Every line comes from state this mod owns,
@@ -60,6 +60,6 @@ public static class Diagnostics
         var target = AccessTools.Method(type, method);
         if (target == null) return label + "缺失";
         var info = Harmony.GetPatchInfo(target);
-        return info != null && info.Owners.Contains("lumidust.turbotick") ? label + "✓" : label + "✗";
+        return info != null && info.Owners.Contains("lumidust.rimworld-coop") ? label + "✓" : label + "✗";
     }
 }

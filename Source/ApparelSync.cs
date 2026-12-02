@@ -4,11 +4,11 @@ using System.Globalization;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>What a pawn is wearing and holding, rebuilt on a replica that will never equip anything itself.
 ///
@@ -69,7 +69,7 @@ internal static class ApparelSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] gear publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] gear publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -143,7 +143,7 @@ internal static class ApparelSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] gear apply failed (pawn " + state.Pawn + "): "
+                Log.Warning("[RimWorldCoop] gear apply failed (pawn " + state.Pawn + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -316,7 +316,7 @@ internal static class ApparelSync
         catch (Exception error)
         {
             if (ApplyFailures++ <= 4)
-                Log.Warning("[TurboTick] gear make failed (" + entry.Def.defName + "): "
+                Log.Warning("[RimWorldCoop] gear make failed (" + entry.Def.defName + "): "
                     + error.GetType().Name + ": " + error.Message);
             return null;
         }

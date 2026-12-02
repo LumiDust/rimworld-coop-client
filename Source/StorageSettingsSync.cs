@@ -5,11 +5,11 @@ using System.Xml;
 using System.Xml.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The storage tab edits ThingFilter directly; its controls are not Command gizmos.
 /// Capture the owner's actual change notification, coalesce bulk edits, and replay settings without
@@ -160,7 +160,7 @@ internal static class StorageSettingsSync
 
     private static void Reject(string detail)
     {
-        if (Rejected++ < 8) Log.Warning("[TurboTick] 储藏区设置同步失败：" + detail);
+        if (Rejected++ < 8) Log.Warning("[RimWorldCoop] 储藏区设置同步失败：" + detail);
     }
 
     internal static string Summary() => $"储存设置 发送={Sent} 应用={Applied} 失败={Rejected}";

@@ -2,7 +2,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Creates a real surgery bill through the game's own factory and reports what the channel did with it.
 ///

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The colony's death countdown, for a replica that never counts it down.
 ///
@@ -71,7 +71,7 @@ internal static class GameEnderSync
             // no log and no warning anywhere that it had happened.
             ApplyFailures++;
             if (ApplyFailures <= 4)
-                Log.Warning("[TurboTick] 殖民地终局状态应用失败：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 殖民地终局状态应用失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

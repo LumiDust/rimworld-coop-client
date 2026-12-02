@@ -1,4 +1,4 @@
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>
 /// The fixed order of the state-hash categories, and their user-facing names.

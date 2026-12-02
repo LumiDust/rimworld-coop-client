@@ -1,4 +1,4 @@
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
 /// <summary>The mod list that travels with the handshake, and the verdicts the client renders from it.
 ///
@@ -127,7 +127,7 @@ internal static class ModManifestVerification
                 new("biotech", "Biotech", 4, "0", ""),
                 new("anomaly", "Anomaly", 5, "0", ""),
                 new("odyssey", "Odyssey", 6, "0", ""),
-                new("turbotick", "TurboTick", 7, "0", "")
+                new("rimworld-coop", "RimWorldCoop", 7, "0", "")
             };
             var local = new List<ModEntry>
             {
@@ -138,7 +138,7 @@ internal static class ModManifestVerification
                 new("anomaly", "Anomaly", 4, "0", ""),
                 new("odyssey", "Odyssey", 5, "0", ""),
                 new("harmony", "Harmony", 6, "0", ""),
-                new("turbotick", "TurboTick", 7, "0", "")
+                new("rimworld-coop", "RimWorldCoop", 7, "0", "")
             };
             var diff = ModManifest.Compare(server, local);
             Assert(diff.OutOfOrder.Count == 1, "One dragged mod means one move, got " + diff.OutOfOrder.Count + ".");
@@ -222,8 +222,8 @@ internal static class ModManifestVerification
                 new(ModVerdict.VersionMismatch, "d", "D", null, 3, 3, "2.0", "1.0")
             };
             var text = ModManifest.Summary(rows, (key, args) => key + "(" + string.Join(",", args) + ")");
-            Assert(text.Contains("4") && text.Contains("TurboTick_ModCheck_CountMissing(2)")
-                && text.Contains("TurboTick_ModCheck_CountVersion(1)"), "Summary did not count the verdicts: " + text);
+            Assert(text.Contains("4") && text.Contains("RimWorldCoop_ModCheck_CountMissing(2)")
+                && text.Contains("RimWorldCoop_ModCheck_CountVersion(1)"), "Summary did not count the verdicts: " + text);
             Assert(ModManifest.Summary([rows[0]], null).Length > 0, "A clean list still needs a summary line.");
         });
 
@@ -240,12 +240,12 @@ internal static class ModManifestVerification
             var server = new List<ModEntry>
             {
                 new("brrainz.harmony", "Harmony", 0, "2009463077", "3.0.1.0"),
-                new("turbo.tick", "TurboTick", 1, "0", "0.7.4")
+                new("turbo.tick", "RimWorldCoop", 1, "0", "0.7.4")
             };
             var local = new List<ModEntry>
             {
                 new("brrainz.harmony", "Harmony", 0, "2009463077", "3.0.4.0"),
-                new("turbo.tick", "TurboTick", 1, "0", "0.7.4")
+                new("turbo.tick", "RimWorldCoop", 1, "0", "0.7.4")
             };
             var rows = ModManifest.Check(server, local);
             Assert(rows[0].VersionOlderSide == "room", "The room's older copy was not named.");

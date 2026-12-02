@@ -1,4 +1,4 @@
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>
 /// Decides how many extra simulation ticks to run in one frame while a peer is behind the server.

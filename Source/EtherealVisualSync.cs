@@ -3,10 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Visual-only <c>Ethereal</c> carriers: the orbital strikes, debris and tornadoes the map diff deliberately skips.
 ///
@@ -73,7 +73,7 @@ internal static class EtherealVisualSync
         }
         catch (Exception e)
         {
-            Log.Warning("[TurboTick] 视觉载体发布失败：" + e.Message);
+            Log.Warning("[RimWorldCoop] 视觉载体发布失败：" + e.Message);
             return (null, null);
         }
         List<int>? removed = null;
@@ -120,7 +120,7 @@ internal static class EtherealVisualSync
         catch (Exception e)
         {
             Unresolved++;
-            Log.Warning("[TurboTick] 视觉载体应用失败：" + e.Message);
+            Log.Warning("[RimWorldCoop] 视觉载体应用失败：" + e.Message);
         }
     }
 

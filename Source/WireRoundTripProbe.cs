@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Publishes one real frame, sends it through the wire codec, and diffs what came back out.
 ///
@@ -44,9 +44,9 @@ internal static class WireRoundTripProbe
             // `FrameCodec` and `WireMessage` are `internal` to the `Networking` assembly, so the round trip goes through
             // reflection. That is deliberate rather than lazy: widening them to `public` to reach one probe would let any
             // future code bypass the codec's single entry point.
-            var codec = typeof(AuthoritativeFrame).Assembly.GetType("TurboTick.Networking.FrameCodec")
+            var codec = typeof(AuthoritativeFrame).Assembly.GetType("RimWorldCoop.Networking.FrameCodec")
                 ?? throw new InvalidOperationException("FrameCodec 类型不存在");
-            var messageType = codec.Assembly.GetType("TurboTick.Networking.WireMessage")
+            var messageType = codec.Assembly.GetType("RimWorldCoop.Networking.WireMessage")
                 ?? throw new InvalidOperationException("WireMessage 类型不存在");
             var message = Activator.CreateInstance(messageType)
                 ?? throw new InvalidOperationException("WireMessage 构造失败");
@@ -62,7 +62,7 @@ internal static class WireRoundTripProbe
             compressed = zip is not null;
             sizeWire = zip?.Length ?? 0;
             var options = (System.Text.Json.JsonSerializerOptions?)typeof(AuthoritativeFrame).Assembly
-                .GetType("TurboTick.Networking.JsonWire")?.GetProperty("Options",
+                .GetType("RimWorldCoop.Networking.JsonWire")?.GetProperty("Options",
                     System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic
                     | System.Reflection.BindingFlags.Public)?.GetValue(null)
                 ?? new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);

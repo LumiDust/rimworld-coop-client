@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Threading.Channels;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>Reusable TCP client. Policy changes are published only after the server accepts them.</summary>
 public sealed class DedicatedClient : IAsyncDisposable
@@ -120,7 +120,7 @@ public sealed class DedicatedClient : IAsyncDisposable
     public string Status => Volatile.Read(ref _status);
     public long PlayerId => Interlocked.Read(ref _playerId);
     /// <summary>服务端在 `Welcome` 里下发的稳定身份 token；null 表示服务端没发（老服务端）。
-    /// 客户端应当把它写进 `<profile>\Config\TurboTick\player-token.txt`，下次握手带回来。</summary>
+    /// 客户端应当把它写进 `<profile>\Config\RimWorldCoop\player-token.txt`，下次握手带回来。</summary>
     public string? PlayerToken => Volatile.Read(ref _playerToken);
     /// <summary>Immutable snapshots, safe to inspect on the game thread without subscribing to events.</summary>
     public IReadOnlyList<PlayerInfo> Players => Volatile.Read(ref _players);
@@ -152,7 +152,7 @@ public sealed class DedicatedClient : IAsyncDisposable
     /// <summary>Returns only after the complete compatibility handshake and authoritative initial policy.
     ///
     /// <paramref name="playerToken"/> 是上次服务端发放的身份 token（读自
-    /// `<profile>\Config\TurboTick\player-token.txt`）。它放在最后一个可选参数上：已有的调用点全部不用改，
+    /// `<profile>\Config\RimWorldCoop\player-token.txt`）。它放在最后一个可选参数上：已有的调用点全部不用改，
     /// 不传就等于「新玩家」，服务端会发一个新的回来。</summary>
     public async Task ConnectAsync(string host, int port, ClientHello hello, CancellationToken ct = default,
         string? playerToken = null)
@@ -899,7 +899,7 @@ public sealed class DedicatedClient : IAsyncDisposable
         {
             _baselinePercent = percent / 25 * 25;
             // 进度要能被「载入花了多久」这个判据引用：没有它的日志里，18 MB 的静默和「卡死」无法区分。
-            Console.WriteLine($"[TurboTick] 基线下发 {percent}%：{receiver.ReceivedBytes / 1024} KiB / "
+            Console.WriteLine($"[RimWorldCoop] 基线下发 {percent}%：{receiver.ReceivedBytes / 1024} KiB / "
                 + $"{receiver.ReceivedChunks}/{receiver.ExpectedCount} 块");
         }
         if (receiver.ReceivedChunks != receiver.ExpectedCount) return;
@@ -911,7 +911,7 @@ public sealed class DedicatedClient : IAsyncDisposable
         if (failure is not null) { FailBaseline(failure); return; }
         if (manifest is null || session is null || path is null) { FailBaseline("基线状态丢失。"); return; }
         // 这一行是验收判据：分块数、字节数、sha256 三者同时出现，才能和「收到一半就载入」区分开。
-        Console.WriteLine($"[TurboTick] 基线下发 100%：{receiver.ExpectedLength} 字节 / {receiver.ExpectedCount} 块，"
+        Console.WriteLine($"[RimWorldCoop] 基线下发 100%：{receiver.ExpectedLength} 字节 / {receiver.ExpectedCount} 块，"
             + $"sha256 校验通过 {manifest.Id[..16]}");
         try
         {

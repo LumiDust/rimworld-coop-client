@@ -1,11 +1,11 @@
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using UnityEngine;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 // Scope the option insertion to the vanilla main menu, so unrelated option lists stay intact.
 [HarmonyPatch(typeof(MainMenuDrawer), nameof(MainMenuDrawer.DoMainMenuControls))]
@@ -31,7 +31,7 @@ internal static class MultiplayerMenuOption
     private static void Prefix(List<ListableOption> __1)
     {
         if (!MultiplayerMenuScope.Drawing) return;
-        var label = T("TurboTick_Multiplayer");
+        var label = T("RimWorldCoop_Multiplayer");
         if (__1.Any(option => option.label == label)) return;
         int index;
         if (Current.ProgramState == ProgramState.Entry)
@@ -64,17 +64,17 @@ internal static class MultiplayerEntryUpdate
         MultiplayerHosting.Update();
         // Developer aid: a configured server is joined straight from the title screen, so a display
         // replica needs no menu interaction to attach.
-        var settings = TurboTickMod.Settings;
+        var settings = RimWorldCoopMod.Settings;
         if (settings is { autoConnect: true } && !TurboState.Authority.SessionRequested && !RoomConnection.Busy
             && RoomConnection.Client?.IsConnected != true)
             RoomConnection.Connect(settings);
-        // `-turbotick-connect=HOST:PORT` was only honoured from `TurboGameComponent`, i.e. after a colony was already
+        // `-rimworld-coop-connect=HOST:PORT` was only honoured from `TurboGameComponent`, i.e. after a colony was already
         // loaded - so the one case the flag exists for, an unattended machine that must join the room without anyone
         // clicking the menu, could not use it. On a remote session the input desktop can be taken over entirely
         // (measured: `input desktop = Screen-saver`, which makes every `SendInput`/`mouse_event`/`PostMessage` a
         // no-op while `PrintWindow` still renders), so "click 多人游戏 → 连接专服并进入" is not available there.
         // `AutoConnectOnce` already parses the flag and is idempotent; it simply had no caller on the entry screen.
-        if (ConnectArgPresent) RoomConnection.AutoConnectOnce();        // UI 截图用：`-turbotick-open-multiplayer` 让标题界面直接把窗口挂上去。没有这个开关，要看到
+        if (ConnectArgPresent) RoomConnection.AutoConnectOnce();        // UI 截图用：`-rimworld-coop-open-multiplayer` 让标题界面直接把窗口挂上去。没有这个开关，要看到
         // 多人游戏窗口就必须点菜单，而点菜单位置随分辨率/语言变化，自动化截图很难稳定命中。
         // 只在 Entry 阶段生效，且只在开关存在时——正式玩法不会走到这里。
         if (OpenOnEntry && Find.WindowStack is { } stack && stack.WindowOfType<MultiplayerWindow>() is null)
@@ -85,15 +85,15 @@ internal static class MultiplayerEntryUpdate
             OpenModCheckDemo(demoStack);
     }
 
-    private static readonly bool OpenOnEntry = GenCommandLine.CommandLineArgPassed("turbotick-open-multiplayer");
-    private static readonly bool ModCheckDemo = GenCommandLine.CommandLineArgPassed("turbotick-mod-check-demo");
+    private static readonly bool OpenOnEntry = GenCommandLine.CommandLineArgPassed("rimworld-coop-open-multiplayer");
+    private static readonly bool ModCheckDemo = GenCommandLine.CommandLineArgPassed("rimworld-coop-mod-check-demo");
     // NOT `CommandLineArgPassed`: that helper compares the whole argument for equality
     // (`Verse/GenCommandLine.cs:14` - `Compare(args[i], key) == 0`, or against `"-" + key`), so a key that carries a
-    // value never matches. Measured: the client launched with `-turbotick-connect=192.168.0.29:30572` logged the
+    // value never matches. Measured: the client launched with `-rimworld-coop-connect=192.168.0.29:30572` logged the
     // argument verbatim under "Command line arguments", and this flag stayed false, so nothing connected. The
     // value-carrying helper is `TryGetCommandLineArg`, which splits on '=' the same way `AutoConnectOnce` does.
     private static readonly bool ConnectArgPresent =
-        GenCommandLine.TryGetCommandLineArg("turbotick-connect", out _);
+        GenCommandLine.TryGetCommandLineArg("rimworld-coop-connect", out _);
     private static bool demoShown;
 
     /// <summary>Renders the verification table against a fabricated room list: every verdict class appears once, so a
@@ -105,7 +105,7 @@ internal static class MultiplayerEntryUpdate
         try
         {
             var local = ModManifestGame.Local();
-            Log.Message("[TurboTick] 模组校验演示：本机 " + local.Count + " 个模组");
+            Log.Message("[RimWorldCoop] 模组校验演示：本机 " + local.Count + " 个模组");
             // The room gets every local mod (so nothing is spuriously "extra"), two of them on a different build, and
             // one that exists only on the room side. That yields exactly one row per verdict class.
             var rows = new List<ModEntry>(local.Count + 1);
@@ -125,9 +125,9 @@ internal static class MultiplayerEntryUpdate
             // The room's build has to be the real one, otherwise the demo reports "版本不一致" against itself and the
             // screenshot reads like a bug in the comparison rather than in the fixture.
             stack.Add(new ModSyncDialog(ModManifest.Serialize(rows), VersionControl.CurrentVersion.ToString()));
-            Log.Message("[TurboTick] 模组校验演示窗口已加入窗口栈（" + rows.Count + " 行）");
+            Log.Message("[RimWorldCoop] 模组校验演示窗口已加入窗口栈（" + rows.Count + " 行）");
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 模组校验演示窗口打开失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 模组校验演示窗口打开失败：" + error.Message); }
     }
 }
 

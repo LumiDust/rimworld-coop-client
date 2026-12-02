@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 [HarmonyLib.HarmonyPatch(typeof(RimWorld.AutoHomeAreaMaker), nameof(RimWorld.AutoHomeAreaMaker.MarkHomeAroundThing))]
 internal static class ReplicaHomeAreaSuppressPatch
@@ -107,7 +107,7 @@ internal static class AreaSync
         }
         catch (System.Exception error)
         {
-            Log.Warning("[TurboTick] area publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] area publish: " + error.GetType().Name + ": " + error.Message);
         }
         return rows;
     }
@@ -130,7 +130,7 @@ internal static class AreaSync
                 // A kind this build does not have (an older game without Biotech, or a future area type). Counted rather
                 // than guessed at: writing a home grid into whatever area happened to be first would be silent damage.
                 if (UnknownKinds++ < 4)
-                    Log.Warning("[TurboTick] area apply: unknown kind " + state.Kind);
+                    Log.Warning("[RimWorldCoop] area apply: unknown kind " + state.Kind);
                 return;
             }
             var wanted = Decode(state.Cells, map);
@@ -151,7 +151,7 @@ internal static class AreaSync
         catch (System.Exception error)
         {
             ApplyFailures++;
-            Log.Warning("[TurboTick] area apply (" + state.Kind + "): " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] area apply (" + state.Kind + "): " + error.GetType().Name + ": " + error.Message);
         }
     }
 

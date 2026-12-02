@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>
 /// "Start this save, with the mods it was made with."
@@ -96,7 +96,7 @@ public static class SaveModsSync
         {
             if (mod.PackageId.Length == 0) continue;
             // A workshop snapshot of the server's own mod is not an acceptable substitute for the server's own
-            // mod. Counting it as "available" is worse than useless: the plan would report the save's TurboTick
+            // mod. Counting it as "available" is worse than useless: the plan would report the save's RimWorldCoop
             // requirement as satisfied while the copy the game can actually see is the one it refuses to load.
             // Left out, a missing self surfaces as SelfMissing and the start is refused with a sentence that
             // points at the deployment instead of at the workshop.
@@ -387,7 +387,7 @@ public static class SaveModsSync
         // The server's own mod is not a download. Copying a workshop snapshot of it beside the running build makes
         // the game find two directories declaring the same packageId, and in a container (no Steam, so both copies
         // report ContentSource.ModsFolder) Verse.ModLister does not resolve that with the "_steam" suffix - it logs
-        // an error and drops whichever directory it scanned second. See SaveManifest.TurboTickId.
+        // an error and drops whichever directory it scanned second. See SaveManifest.RimWorldCoopId.
         if (SaveManifest.IsSelf(packageId))
         {
             warn?.Invoke("拒绝用工坊副本替换服务端自身的 mod：" + packageId
@@ -432,7 +432,7 @@ public static class SaveModsSync
         return created;
     }
 
-    private const string OriginFile = ".turbotick-origin";
+    private const string OriginFile = ".rimworld-coop-origin";
 
     /// <summary>Records which cache directory this copy came from, so a later cache update can be noticed.</summary>
     private static void WriteOrigin(string target, string source)

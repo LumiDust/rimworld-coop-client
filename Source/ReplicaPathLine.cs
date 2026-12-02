@@ -2,7 +2,7 @@ using HarmonyLib;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>A display replica never runs the pather, so its curPath and Destination are whatever the save
 /// carried and the destination stays at the default cell. Vanilla then draws a path line from every moving

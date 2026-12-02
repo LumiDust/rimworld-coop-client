@@ -5,7 +5,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 [HarmonyPatch(typeof(Thing), nameof(Thing.Destroy))]
 internal static class SharedFilthRemovalTracePatch
@@ -16,7 +16,7 @@ internal static class SharedFilthRemovalTracePatch
     }
 }
 
-/// <summary>These patches are only installed for -turbotick-trace-ticks. They observe, never reorder,
+/// <summary>These patches are only installed for -rimworld-coop-trace-ticks. They observe, never reorder,
 /// a small number of stages in the first eight ticks after a snapshot boundary.</summary>
 [HarmonyPatch]
 internal static class MapStageTracePatch

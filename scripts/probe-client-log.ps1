@@ -1,6 +1,6 @@
 ﻿# 用真实客户端配置连 .29 专服，只为了在副本日志里采集红字计数。
 #
-# 为什么不用 lab-headless.ps1：它自建私有游戏树，只挂 Harmony + TurboTick 两个 mod，
+# 为什么不用 lab-headless.ps1：它自建私有游戏树，只挂 Harmony + RimWorldCoop 两个 mod，
 # 拿不到真实存档里的尸体/世界 pawn，也就复现不了 Corpse 红字。
 # 这里用真实游戏根 + 真实 LocalLow profile（ModsConfig 与专服指纹一致），只把界面关掉。
 param(
@@ -40,13 +40,13 @@ Say "连接 $Server`:$Port（无界面副本）"
 # -quicktest is required, not cosmetic: a headless participant only auto-connects once the game is
 # Playing, and without a world it sits on the entry screen forever while the log looks healthy.
 # Keep the argument list on one physical line: a comment inside a backtick continuation breaks it.
-$arguments = @('-headless', '-quicktest', "-turbotick-connect=$Server`:$Port")
+$arguments = @('-headless', '-quicktest', "-rimworld-coop-connect=$Server`:$Port")
 if ($UnforbidStart -ge 0) {
     # Read by ForbidProbe from the environment, so it has to be set before the child process starts.
-    $env:TURBOTICK_PROBE_UNFORBID = "$UnforbidStart"
-    Say "解除探针已开启：TURBOTICK_PROBE_UNFORBID=$UnforbidStart（真实调用 SetForbidden(false)，与 U 键同一条路径）"
+    $env:RWCOOP_PROBE_UNFORBID = "$UnforbidStart"
+    Say "解除探针已开启：RWCOOP_PROBE_UNFORBID=$UnforbidStart（真实调用 SetForbidden(false)，与 U 键同一条路径）"
 } else {
-    Remove-Item Env:\TURBOTICK_PROBE_UNFORBID -ErrorAction SilentlyContinue
+    Remove-Item Env:\RWCOOP_PROBE_UNFORBID -ErrorAction SilentlyContinue
 }
 $proc = Start-Process $exe -WorkingDirectory $gameRoot -WindowStyle Hidden -PassThru `
     -ArgumentList $arguments `
@@ -76,5 +76,5 @@ Write-Host '---- 禁止链路（探针与拒绝原因）----'
 Select-String -Path $Log -Pattern '解除探针|禁止探针|未捕获' -Encoding UTF8 |
     Select-Object -Last 6 | ForEach-Object { $_.Line.Trim() }
 if (-not (Select-String -Path $Log -Pattern '解除探针' -Encoding UTF8 -Quiet)) {
-    Write-Host '  （没有解除探针行：TURBOTICK_PROBE_UNFORBID 未开启，或副本没进 Playing）'
+    Write-Host '  （没有解除探针行：RWCOOP_PROBE_UNFORBID 未开启，或副本没进 Playing）'
 }

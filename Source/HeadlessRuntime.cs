@@ -4,12 +4,12 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Owns the network authority and one permanent simulation peer. Verse work stays on the game
 /// thread; the protocol, snapshots and lockstep adapter are shared with the regular client.</summary>
@@ -17,20 +17,20 @@ internal static class HeadlessRuntime
 {
     /// <summary>Hosts a listener and a room. This is the dedicated server.</summary>
     internal static bool ServerMode { get; } = Environment.GetCommandLineArgs()
-        .Any(a => a.Equals("-turbotick-server", StringComparison.OrdinalIgnoreCase));
+        .Any(a => a.Equals("-rimworld-coop-server", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>A headless player: no listener, no room of its own, it joins someone else's room exactly
     /// like a normal client. It exists so a two-peer determinism check can run without a display, which is
     /// otherwise the only way to tell whether the simulation is actually deterministic.</summary>
     internal static bool ParticipantMode { get; } = Environment.GetCommandLineArgs()
-        .Any(a => a.Equals("-turbotick-participant", StringComparison.OrdinalIgnoreCase));
+        .Any(a => a.Equals("-rimworld-coop-participant", StringComparison.OrdinalIgnoreCase));
 
     internal static bool Active { get; } = ServerMode || ParticipantMode;
 
     /// <summary>Whether this process runs the engine's headless loop at all — `-headless` is what decides
     /// that, not our own mode flags.
     ///
-    /// A display replica is started as `-headless -quicktest -turbotick-connect=HOST:PORT` and sets neither
+    /// A display replica is started as `-headless -quicktest -rimworld-coop-connect=HOST:PORT` and sets neither
     /// <see cref="ServerMode"/> nor <see cref="ParticipantMode"/>. Reading only the two mode flags therefore
     /// said "this is an ordinary windowed client" about a process that never renders anything and never
     /// sleeps: `Waylith.EngineApplication.RunHeadlessLoop` is a bare `while` with no sleep, no vsync and no
@@ -92,7 +92,7 @@ internal static class HeadlessRuntime
     internal static bool RequestStop(string reason)
     {
         if (Volatile.Read(ref stopRequested) != 0) return false;
-        Log.Message("[TurboTick headless] 收到退出请求（" + reason + "）：先检查点，再持久化，最后退出。");
+        Log.Message("[RimWorldCoop headless] 收到退出请求（" + reason + "）：先检查点，再持久化，最后退出。");
         Interlocked.Exchange(ref stopRequested, 1);
         return true;
     }
@@ -113,7 +113,7 @@ internal static class HeadlessRuntime
     /// <summary>
     /// The web page's "start with this save". Deliberately not a second loader: it points
     /// <see cref="initialSave"/> at the requested name and clears <see cref="initialLoadRequested"/>, so the same
-    /// <c>GameDataSaveLoader.LoadGame</c> call that <c>-turbotick-save=</c> uses performs the load.
+    /// <c>GameDataSaveLoader.LoadGame</c> call that <c>-rimworld-coop-save=</c> uses performs the load.
     ///
     /// <paramref name="autoSwitch"/> is what "switch, don't stop" means: when it is set and a different world is
     /// running, this returns <see cref="SaveLoadRequest.RestartRequired"/> <em>only as information</em> - the caller
@@ -135,7 +135,7 @@ internal static class HeadlessRuntime
             initialLoadRequested = false;
             bootstrapStarted = false;
             saveModsBlocked = false;
-            Log.Message("[TurboTick headless] 重新载入存档 " + name + "（此前未载入过任何世界）");
+            Log.Message("[RimWorldCoop headless] 重新载入存档 " + name + "（此前未载入过任何世界）");
             return SaveLoadRequest.Accepted;
         }
         if (running)
@@ -146,7 +146,7 @@ internal static class HeadlessRuntime
         }
         initialSave = name;
         initialLoadRequested = false;
-        Log.Message("[TurboTick headless] 管理台请求载入存档：" + name + "（游戏线程按启动路径载入）");
+        Log.Message("[RimWorldCoop headless] 管理台请求载入存档：" + name + "（游戏线程按启动路径载入）");
         return SaveLoadRequest.Accepted;
     }
 
@@ -163,11 +163,11 @@ internal static class HeadlessRuntime
         saveModsBlocked = false;
         // A switch *is* the release of the stop: the fluent order is stop (freeze) → aim at the target → load.
         worldStopped = false;
-        Log.Message("[TurboTick headless] 换档：下一次游戏线程推进将载入 " + name);
+        Log.Message("[RimWorldCoop headless] 换档：下一次游戏线程推进将载入 " + name);
     }
 
     /// <summary>Abandons a switch whose unload was refused: the old world is still loaded, so nothing changes.</summary>
-    internal static void CancelSwitch() => Log.Warning("[TurboTick headless] 换档已取消，继续使用当前世界");
+    internal static void CancelSwitch() => Log.Warning("[RimWorldCoop headless] 换档已取消，继续使用当前世界");
 
     /// <summary>
     /// Marks the loaded world as "stopped": ticks stop, the room is emptied, and the status says <c>lobby</c>.
@@ -190,7 +190,7 @@ internal static class HeadlessRuntime
         try { RoomConnection.Leave(); }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick headless] 停止世界时断开房间失败（继续）：" + error.GetType().Name);
+            Log.Warning("[RimWorldCoop headless] 停止世界时断开房间失败（继续）：" + error.GetType().Name);
         }
         attached = false;
         // A stop is a deliberate state, not a failure: this deadline is a start-up promise, and it must not be
@@ -201,12 +201,12 @@ internal static class HeadlessRuntime
             try { owner.ResetForNewWorld(reason); }
             catch (Exception error)
             {
-                Log.Warning("[TurboTick headless] 清空房间失败（世界仍已停止）：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop headless] 清空房间失败（世界仍已停止）：" + error.GetType().Name + ": " + error.Message);
             }
         }
         state = "lobby";
         WriteStatus();
-        Log.Message("[TurboTick headless] 房间已清空（" + reason + "）：端口 " + (owner?.Port.ToString() ?? "?")
+        Log.Message("[RimWorldCoop headless] 房间已清空（" + reason + "）：端口 " + (owner?.Port.ToString() ?? "?")
             + " 保持监听，兼容性锁保留，服务端回到 lobby");
     }
 
@@ -220,7 +220,7 @@ internal static class HeadlessRuntime
     /// Asks for a fresh game process that loads <paramref name="name"/>.
     ///
     /// A marker file next to the game state is the whole mechanism: the entrypoint supervises the game process, sees
-    /// the marker after a clean exit, and starts the game again with <c>TURBOTICK_SAVE</c> pointing at the new save.
+    /// the marker after a clean exit, and starts the game again with <c>RWCOOP_SAVE</c> pointing at the new save.
     /// The container - and therefore the published admin port - never goes away, which is the only reason this is
     /// acceptable: reloading a world in place segfaults the engine (measured, exit 139).
     ///
@@ -234,11 +234,11 @@ internal static class HeadlessRuntime
             File.WriteAllText(Path.Combine(dataDirectory, "restart-target"), name);
             File.WriteAllText(Path.Combine(dataDirectory, "restart-requested"),
                 DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-            Log.Message("[TurboTick headless] 已请求重启游戏进程以载入 " + name + "（容器与管理页端口保持）");
+            Log.Message("[RimWorldCoop headless] 已请求重启游戏进程以载入 " + name + "（容器与管理页端口保持）");
         }
         catch (Exception error)
         {
-            Log.Error("[TurboTick headless] 写重启请求失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Error("[RimWorldCoop headless] 写重启请求失败：" + error.GetType().Name + ": " + error.Message);
         }
         // Clean exit: the entrypoint only restarts on 0, so an error path can never be mistaken for a requested swap.
         restartRequested = true;
@@ -253,7 +253,7 @@ internal static class HeadlessRuntime
 
     /// <summary>Whether this process also simulates the colony.
     ///
-    /// False in a coordinator room (TURBOTICK_LOCKSTEP=1): the players simulate and the server only
+    /// False in a coordinator room (RWCOOP_LOCKSTEP=1): the players simulate and the server only
     /// orders commands and paces the timeline. A resident simulator there would be one more copy of the
     /// colony to keep in sync - N players become N+1 - without adding any capability, because rendering
     /// works fine on a peer that ticks.
@@ -282,33 +282,33 @@ internal static class HeadlessRuntime
         try
         {
             if (!GenCommandLine.CommandLineArgPassed("headless"))
-                throw new ArgumentException("-turbotick-server requires -headless.");
+                throw new ArgumentException("-rimworld-coop-server requires -headless.");
             // A participant owns no room, no state directory and no listener: it joins through the normal
             // client path, so none of the server bootstrap below applies to it.
             if (!ServerMode)
             {
                 state = "participant";
-                Log.Message("[TurboTick headless] participant mode: no listener; joining through -turbotick-connect.");
+                Log.Message("[RimWorldCoop headless] participant mode: no listener; joining through -rimworld-coop-connect.");
                 return;
             }
             // A coordinator never runs a colony, so the gameplay patches are irrelevant to it; requiring
             // them would fail a host that is only relaying and pacing.
             if (ResidentSimulation && (!PatchInstaller.AllCritical || PatchInstaller.Status.Any(p => !p.Value)))
                 throw new InvalidOperationException("Dedicated simulation requires every gameplay patch to be installed.");
-            dataDirectory = Path.GetFullPath(Option("data") ?? Path.Combine(GenFilePaths.SaveDataFolderPath, "TurboTickServer"));
+            dataDirectory = Path.GetFullPath(Option("data") ?? Path.Combine(GenFilePaths.SaveDataFolderPath, "RimWorldCoopServer"));
             Directory.CreateDirectory(dataDirectory);
             directoryLock = new FileStream(Path.Combine(dataDirectory, "headless.lock"), FileMode.OpenOrCreate,
                 FileAccess.ReadWrite, FileShare.None);
             initialSave = Option("save");
             if (initialSave is not null && (initialSave.Length == 0 || initialSave != Path.GetFileNameWithoutExtension(initialSave)
                 || initialSave.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || initialSave.Contains('/') || initialSave.Contains('\\')))
-                throw new ArgumentException("TURBOTICK_SAVE must be a save name under the selected profile's Saves directory, without extension.");
-            // 续跑只在「没人指定存档」时接管；显式 `-turbotick-save` 永远优先。
+                throw new ArgumentException("RWCOOP_SAVE must be a save name under the selected profile's Saves directory, without extension.");
+            // 续跑只在「没人指定存档」时接管；显式 `-rimworld-coop-save` 永远优先。
             //
             // 这里原来是反的：`if (WorldFiles.ResumeSave is { } resume) initialSave = resume;` 无条件覆盖，
-            // 于是操作者在管理页换档、入口脚本也确实传了 `-turbotick-save=import-xxx`，进程却照样载入
-            // `TurboTickCurrent`。实测取证：日志先打 `启动：载入存档 import-20261115T194217Z-a1558f`，
-            // 下一行却是 `载入存档 TurboTickCurrent`，玩家看到的殖民地与刚上传的那份完全不是一个存档
+            // 于是操作者在管理页换档、入口脚本也确实传了 `-rimworld-coop-save=import-xxx`，进程却照样载入
+            // `RimWorldCoopCurrent`。实测取证：日志先打 `启动：载入存档 import-20261115T194217Z-a1558f`，
+            // 下一行却是 `载入存档 RimWorldCoopCurrent`，玩家看到的殖民地与刚上传的那份完全不是一个存档
             // （导入档里的角色是 Jan-Hendrik/Jackalope，跑起来的是 Price/Austin/Kelvin）。
             //
             // 续跑本身仍然必要——上一次干净退出前写下的「当前世界」才是应该接着玩的那一局，缺了它每次
@@ -318,7 +318,7 @@ internal static class HeadlessRuntime
             var port = int.Parse(Option("port") ?? "30572", NumberStyles.None, CultureInfo.InvariantCulture);
             if (port is < 1 or > 65535) throw new ArgumentOutOfRangeException("port");
             // The administration page lives in Portal/ and owns its own listener, bind decision and port
-            // validation; -turbotick-admin-* is accepted and ignored here so an unchanged compose file keeps
+            // validation; -rimworld-coop-admin-* is accepted and ignored here so an unchanged compose file keeps
             // working.
             var inputs = CompatibilityManifest.Capture();
             var export = Path.Combine(dataDirectory, "compatibility-manifest.json");
@@ -326,7 +326,7 @@ internal static class HeadlessRuntime
             var controllerOnly = Option("controller-only") is "true" or "1";
             // Management uses the configured shared password independently of the player hosting role.
             string? adminPassword = null;
-            var passwordFile = Environment.GetEnvironmentVariable("TURBOTICK_ADMIN_PASSWORD_FILE");
+            var passwordFile = Environment.GetEnvironmentVariable("RWCOOP_ADMIN_PASSWORD_FILE");
             if (passwordFile is not null)
             {
                 if (string.IsNullOrWhiteSpace(passwordFile) || new FileInfo(passwordFile).Length > 16 * 1024)
@@ -335,7 +335,7 @@ internal static class HeadlessRuntime
                 if (string.IsNullOrEmpty(adminPassword) || adminPassword.Length > 4096)
                     throw new IOException("Invalid management password file.");
             }
-            else adminPassword = Environment.GetEnvironmentVariable("TURBOTICK_ADMIN_PASSWORD");
+            else adminPassword = Environment.GetEnvironmentVariable("RWCOOP_ADMIN_PASSWORD");
             // Started before the room so the page is already up (showing "starting") while the world loads.
             // The same password protects the web writes and the TCP management protocol; when it is unset the
             // page stays read-only and every write is refused.
@@ -363,7 +363,7 @@ internal static class HeadlessRuntime
             // `<data>/portal-commands/<id>.json` in, `<id>.done.json` back. Wiring it above is what makes the
             // standalone management page able to command a running world at all - the queue that used to live in
             // this assembly belonged to the HTTP listener, and that listener is now in another process.
-            // A configured `-turbotick-save=` must also be started with *its own* mod list, not with whatever the
+            // A configured `-rimworld-coop-save=` must also be started with *its own* mod list, not with whatever the
             // container wrote. This runs before the room boots because mods are loaded once, at process start:
             // nothing written here can affect the current session, so the honest outcome when the config is wrong
             // is "write it and ask for one restart", never "start the world anyway and lose the missing mods'
@@ -374,12 +374,12 @@ internal static class HeadlessRuntime
             // forever instead of the sentence that explains what is missing. The gate inside Update() publishes
             // `state = failed` and keeps the process up so the page can show the reason.
             if (PortalCommands.SaveModsRefusal is { } saveProblem && initialSave is not null)
-                Log.Error("[TurboTick headless] 拒绝载入 " + initialSave + "：" + saveProblem
+                Log.Error("[RimWorldCoop headless] 拒绝载入 " + initialSave + "：" + saveProblem
                     + "（进程保持运行以便管理页显示原因；补齐 mod 后重启即可）");
             // Lockstep: one diverged peer must reload the checkpoint and rejoin like anyone else, otherwise a
             // single differing plant stops the whole room. Authoritative rooms keep holding for diagnosis,
             // because there the resident is the only copy of the truth.
-            TurboTickMod.Settings.autoRecover = Lockstep;
+            RimWorldCoopMod.Settings.autoRecover = Lockstep;
             Waylith.EngineApplication.Instance.OnShutdown += Shutdown;
             Console.CancelKeyPress += OnCancel;
             if (!OperatingSystem.IsWindows())
@@ -420,7 +420,7 @@ internal static class HeadlessRuntime
                     {
                         server = ready;
                         state = ready.GameRunning ? "restoring" : "lobby";
-                        Log.Message($"[TurboTick headless] listening on {host}:{ready.Port}; protocol={NetworkProtocol.Version}; game={hello.GameVersion}");
+                        Log.Message($"[RimWorldCoop headless] listening on {host}:{ready.Port}; protocol={NetworkProtocol.Version}; game={hello.GameVersion}");
                         ConnectSimulation();
                     });
                 }
@@ -457,7 +457,7 @@ internal static class HeadlessRuntime
         try
         {
             var session = SharedColony.Session;
-            Log.Message($"[TurboTick headless] participant phase={session.Phase} status=\"{RoomConnection.LiveStatus}\" "
+            Log.Message($"[RimWorldCoop headless] participant phase={session.Phase} status=\"{RoomConnection.LiveStatus}\" "
                 + $"connected={RoomConnection.Client?.IsConnected} busy={RoomConnection.Busy} "
                 + $"tick={session.Barrier.AppliedTick} server={session.Barrier.ServerTick} backlog={session.Barrier.Backlog} "
                 // The fingerprint is what a rejected handshake is about, so printing it turns "differ from the
@@ -466,7 +466,7 @@ internal static class HeadlessRuntime
                 + $"fp={Short(RoomConnection.Fingerprint)} "
                 + $"gating={SharedColony.Gating} game={Current.ProgramState}");
         }
-        catch (Exception error) { Log.Warning("[TurboTick headless] participant status: " + error.GetType().Name); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop headless] participant status: " + error.GetType().Name); }
     }
 
     /// <summary>First twelve characters, or "-" when the value is absent or shorter than that.</summary>
@@ -486,8 +486,8 @@ internal static class HeadlessRuntime
         // `peers=0` with the status stuck on `restoring` - measured after every stop/restart. The session is what
         // makes the loaded world live, so it has to be (re)established whenever it is missing.
         if (RoomConnection.Client?.IsConnected == true) return;
-        Log.Message("[TurboTick headless] 尝试接入仿真会话（" + RoomConnection.Status + "）");
-        RoomConnection.Connect(new TurboTickSettings
+        Log.Message("[RimWorldCoop headless] 尝试接入仿真会话（" + RoomConnection.Status + "）");
+        RoomConnection.Connect(new RimWorldCoopSettings
         {
             ServerHost = "127.0.0.1", ServerPort = server.Port.ToString(CultureInfo.InvariantCulture),
             PlayerName = "DedicatedSimulation", showHud = false, showPlayerCursors = false, autoConnect = false
@@ -684,13 +684,13 @@ internal static class HeadlessRuntime
         if (!baselineReady) return;
         // 入口自证：没有这行就无法判断「补扫没发」是因为没建筑、还是根本没被调用。
         if (sweepEntered++ == 0)
-            Log.Message($"[TurboTick headless] 补扫入口 probe={Environment.GetEnvironmentVariable("TURBOTICK_PROBE_BUILDING") ?? "null"} baseline={baselineReady}");
+            Log.Message($"[RimWorldCoop headless] 补扫入口 probe={Environment.GetEnvironmentVariable("RWCOOP_PROBE_BUILDING") ?? "null"} baseline={baselineReady}");
         const int budget = 24;
         if (sweepCursor >= buildSweep.Count) { buildSweep.Clear(); sweepCursor = 0; }
         // 测试钩子：权威端自己造一栋「状态会变」的建筑，用来验证轮转补扫。
         // 必须放在权威端：ScriptedOperations 只在副本上跑，而 GenSpawn 不是被捕获的命令，
         // 所以从副本 spawn 的东西权威端根本不存在——上一轮就是这么把「补扫没发」误读成「补扫在工作」的。
-        if (!probeBuildingSpawned && Environment.GetEnvironmentVariable("TURBOTICK_PROBE_BUILDING") == "1")
+        if (!probeBuildingSpawned && Environment.GetEnvironmentVariable("RWCOOP_PROBE_BUILDING") == "1")
         {
             probeBuildingSpawned = true;
             try
@@ -721,7 +721,7 @@ internal static class HeadlessRuntime
                             GenSpawn.Spawn(generator, map0.Center + IntVec3.East * 4, map0);
                             generator.SetFaction(RimWorld.Faction.OfPlayer);
                             probeGenerator = generator;
-                            Log.Message("[TurboTick headless] 测试发电机已生成");
+                            Log.Message("[RimWorldCoop headless] 测试发电机已生成");
                         // 门：`Building_Door.Open` 只有 getter，状态在私有字段里。
                         // 用反射翻转它——这是第四种 Comp 类（门开关）唯一不依赖小人经过的制造方式。
                         var doorDef = DefDatabase<ThingDef>.GetNamedSilentFail("Door");
@@ -731,15 +731,15 @@ internal static class HeadlessRuntime
                             GenSpawn.Spawn(door, map0.Center + IntVec3.East * 6, map0);
                             door.SetFaction(RimWorld.Faction.OfPlayer);
                             probeDoor = door;
-                            Log.Message("[TurboTick headless] 测试门已生成");
+                            Log.Message("[RimWorldCoop headless] 测试门已生成");
                         }
                         }
-                        Log.Message("[TurboTick headless] 测试电池已生成");
+                        Log.Message("[RimWorldCoop headless] 测试电池已生成");
                     }
-                    Log.Message($"[TurboTick headless] 测试建筑已生成：{def0.defName} at 中心");
+                    Log.Message($"[RimWorldCoop headless] 测试建筑已生成：{def0.defName} at 中心");
                 }
             }
-            catch (Exception error) { Log.Warning("[TurboTick] 测试建筑生成失败：" + error.Message); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop] 测试建筑生成失败：" + error.Message); }
         }
         // 每 20 次调用烧掉 1 点燃料：这是唯一只改 Comp 内部状态、不动六元组的变化，
         // 用来确定判定「补扫是否真的能把它发出去」。不靠小人、不靠 AI。
@@ -769,7 +769,7 @@ internal static class HeadlessRuntime
         }
         // 测试钩子：让权威端定期弄伤一个殖民者，制造「健康值会变」的场景。
         // 不先造这个场景，健康投影的读数和之前的 `忙碌 0` 一样是空测量。
-        if (Environment.GetEnvironmentVariable("TURBOTICK_PROBE_INJURY") == "1" && ++injuryTicks % 120 == 0)
+        if (Environment.GetEnvironmentVariable("RWCOOP_PROBE_INJURY") == "1" && ++injuryTicks % 120 == 0)
         {
             try
             {
@@ -778,13 +778,13 @@ internal static class HeadlessRuntime
                     foreach (var colonist in map1.mapPawns.FreeColonistsSpawned)
                     {
                         colonist.TakeDamage(new DamageInfo(RimWorld.DamageDefOf.Blunt, 3f));
-                        Log.Message($"[TurboTick headless] 测试致伤 {colonist.LabelShort} 健康 {colonist.health?.summaryHealth?.SummaryHealthPercent:0.000}");
+                        Log.Message($"[RimWorldCoop headless] 测试致伤 {colonist.LabelShort} 健康 {colonist.health?.summaryHealth?.SummaryHealthPercent:0.000}");
                         goto doneInjury;
                     }
                 }
                 doneInjury: ;
             }
-            catch (Exception error) { Log.Warning("[TurboTick] 测试致伤失败：" + error.Message); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop] 测试致伤失败：" + error.Message); }
         }
         // 测试钩子：让一个殖民者真的离图再回来，用来验证副本的名单对账两端都成立。
         //
@@ -792,8 +792,8 @@ internal static class HeadlessRuntime
         // 权威端从 31 掉到 26，副本却一直报 `有job的副本 30/31`，多出来的 5 个小人站在原地永远不动，而没有任何
         // 一行读数说明它们已经不存在了。所以这里主动制造两端：`DeSpawn` 让权威端名单少一个（副本该清掉），
         // 再把同一个 pawn `GenSpawn` 回原位（副本该把它从 parkedPawns 里放回来）。
-        // 只对权威端开（`-turbotick-server`），副本上由 `HeadlessRuntime.Active` 之外的路径统一关掉。
-        if (Environment.GetEnvironmentVariable("TURBOTICK_PROBE_DEPART") == "1" && ++departTicks % 600 == 0)
+        // 只对权威端开（`-rimworld-coop-server`），副本上由 `HeadlessRuntime.Active` 之外的路径统一关掉。
+        if (Environment.GetEnvironmentVariable("RWCOOP_PROBE_DEPART") == "1" && ++departTicks % 600 == 0)
         {
             try
             {
@@ -807,7 +807,7 @@ internal static class HeadlessRuntime
                         departedCell = subject.PositionHeld;
                         departedMap = map1;
                         subject.DeSpawn(DestroyMode.Vanish);
-                        Log.Message($"[TurboTick headless] 离图探针：{subject.LabelShort} 已离图"
+                        Log.Message($"[RimWorldCoop headless] 离图探针：{subject.LabelShort} 已离图"
                             + $"（权威名单将少一个，副本应在两帧后清掉它）");
                         break;
                     }
@@ -815,12 +815,12 @@ internal static class HeadlessRuntime
                 else if (departedMap is not null && !departed.Spawned)
                 {
                     var landed = GenSpawn.Spawn(departed, departedCell, departedMap);
-                    Log.Message($"[TurboTick headless] 离图探针：{departed.LabelShort} 回到原位"
+                    Log.Message($"[RimWorldCoop headless] 离图探针：{departed.LabelShort} 回到原位"
                         + $"（落地={landed is not null}；副本应把它从 parkedPawns 放回来）");
                     departed = null;
                 }
             }
-            catch (Exception error) { Log.Warning("[TurboTick] 离图探针失败：" + error.Message); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop] 离图探针失败：" + error.Message); }
         }
         // 列表每轮重建，不是只在为空时建一次。
         //
@@ -866,7 +866,7 @@ internal static class HeadlessRuntime
                 // 实测：石匠台（probe 建的）一次都没进过 `补扫类型`，而它的 billStack 明明在变——
                 // 正是这行把「保存抛异常」从一个隐形状态变成一个可数的读数。
                 if (sweepSaveFailures++ < 3)
-                    Log.Warning($"[TurboTick headless] 补扫保存失败 {thing.def?.defName ?? "?"} id={thing.thingIDNumber}："
+                    Log.Warning($"[RimWorldCoop headless] 补扫保存失败 {thing.def?.defName ?? "?"} id={thing.thingIDNumber}："
                         + error.GetType().Name + " " + error.Message);
                 continue;
             }
@@ -1702,7 +1702,7 @@ internal static class HeadlessRuntime
             }
             catch (Exception error)
             {
-                Log.Warning($"[TurboTick] {type.Name}.Reset 失败：{error.GetType().Name}: {error.Message}");
+                Log.Warning($"[RimWorldCoop] {type.Name}.Reset 失败：{error.GetType().Name}: {error.Message}");
             }
         }
         baselineReady = false;
@@ -1713,16 +1713,16 @@ internal static class HeadlessRuntime
         // else. Both halves are asserted here rather than in `Tests`, which cannot see this assembly.
         var suspicious = names.Where(name => !name.EndsWith("Sync", StringComparison.Ordinal)).ToArray();
         if (suspicious.Length > 0)
-            Log.Error("[TurboTick headless] 通道清空扫到了非通道类型，请检查过滤器：" + string.Join(", ", suspicious));
+            Log.Error("[RimWorldCoop headless] 通道清空扫到了非通道类型，请检查过滤器：" + string.Join(", ", suspicious));
         if (names.Count == 0)
-            Log.Error("[TurboTick headless] 通道清空扫到 0 个 —— 过滤器没匹配到任何通道，下一帧不会重发首帧。");
-        Log.Message($"[TurboTick headless] 通道基线已清空：{names.Count} 个，下一帧重新发首帧：{string.Join(", ", names)}");
+            Log.Error("[RimWorldCoop headless] 通道清空扫到 0 个 —— 过滤器没匹配到任何通道，下一帧不会重发首帧。");
+        Log.Message($"[RimWorldCoop headless] 通道基线已清空：{names.Count} 个，下一帧重新发首帧：{string.Join(", ", names)}");
     }
 
     /// <summary>Every peer simulates; the server paces ticks and orders commands. Off unless asked for,
     /// because the authoritative display path is the one that has been through acceptance.</summary>
     internal static readonly bool Lockstep =
-        string.Equals(Environment.GetEnvironmentVariable("TURBOTICK_LOCKSTEP"), "1", StringComparison.Ordinal);
+        string.Equals(Environment.GetEnvironmentVariable("RWCOOP_LOCKSTEP"), "1", StringComparison.Ordinal);
 
     internal static void PublishFrame()
     {
@@ -1803,7 +1803,7 @@ internal static class HeadlessRuntime
                 foreach (var request in pending)
                     catchUps[request.PeerId] = new DedicatedServer.FrameCatchUp(catchUpCreations,
                         RemovalsAfter(request.FromTick), worldObjectCatchUp);
-                Log.Message($"[TurboTick headless] 基线补发：{pending.Length} 个副本从 id 水位 "
+                Log.Message($"[RimWorldCoop headless] 基线补发：{pending.Length} 个副本从 id 水位 "
                     + $"{pending.Min(r => r.FromThingId)} / tick {pending.Min(r => r.FromTick)} 起补齐间隙"
                     + $"（世界物件 {worldObjectCatchUp?.Count ?? 0} 个）。");
             }
@@ -2080,12 +2080,12 @@ internal static class HeadlessRuntime
                 frameKbBrotli = buffer.Length / 1024.0;
             }
             catch (Exception) { }
-            Log.Message($"[TurboTick headless] 权威帧 tick={tick}：{pawns.Count} 个角色 -> {sent} 个显示副本。"
+            Log.Message($"[RimWorldCoop headless] 权威帧 tick={tick}：{pawns.Count} 个角色 -> {sent} 个显示副本。"
                 + $"一帧约 {frameKb:0.0} KB / Brotli 后 {frameKbBrotli:0.0} KB（{sent} 个副本**实际**合计 {frameKbBrotli * sent:0.0} KB/帧，按 60 帧/秒约 {frameKbBrotli * sent * 60 / 1024.0:0.0} MB/s；未压缩则为 {frameKb * sent * 60 / 1024.0:0.0} MB/s）。线缆实测 {WireStats.Reset()}。{SweepSummary()}；{DesignatorSync.Summary()}。"
                 + $"本端蓝图 {blueprintsInWorld} 个 / 累计作为新建发出 {blueprintsSent} 个");
             }
         }
-        catch (Exception error) { Log.Warning("[TurboTick headless] frame publish: " + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop headless] frame publish: " + error.Message); }
     }
 
     internal static void Update()
@@ -2103,7 +2103,7 @@ internal static class HeadlessRuntime
         // every frame and grew game-stdout.log to 1.78 GB in about two minutes.
         Guard("对话框队列", HeadlessDialogQueue.Pump);
         // The measurement for the line above: a real Dialog_MessageBox with real callbacks, so "the world stops and
-        // the page can answer it" is observed rather than assumed. Off unless TURBOTICK_PROBE_DIALOG is set.
+        // the page can answer it" is observed rather than assumed. Off unless RWCOOP_PROBE_DIALOG is set.
         Guard("对话框探针", DialogProbe.Tick);
         // The forbid flag is the one field whose repair path was never observed, only argued: it rides in the frame
         // tuple, but nothing measured that the receiver applies it. Guarded like every other hook because it runs
@@ -2144,11 +2144,11 @@ internal static class HeadlessRuntime
             && !worldStopped && Scribe.mode == LoadSaveMode.Inactive && !LongEventHandler.AnyEventNowOrWaiting)
         {
             try { RoomConnection.Pump(); }
-            catch (Exception error) { Log.Warning("[TurboTick headless] RoomConnection: " + error.Message); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop headless] RoomConnection: " + error.Message); }
         }
         // The portal's inbox: commands arriving as files, because the listener lives in another process.
         // Guarded because a broken inbox must never be able to stop the authority.
-        try { PortalCommands.Tick(); } catch (Exception error) { Log.Warning("[TurboTick portal] " + error.Message); }
+        try { PortalCommands.Tick(); } catch (Exception error) { Log.Warning("[RimWorldCoop portal] " + error.Message); }
         // Commands this authority relayed have no other executor. The origin cancelled its own assignment (that
         // is what the capture prefix does) and the relay deliberately skips the origin, so in a room with one
         // display replica a forbid/unforbid would be accepted, logged, counted and then applied by nobody.
@@ -2164,16 +2164,16 @@ internal static class HeadlessRuntime
                     // Printed unconditionally and kept short: this path runs a few times a minute, and without it
                     // "the authority took the command" and "the authority never saw it" look identical from the
                     // outside - both leave the world unchanged and the counter `commands=k/n` already satisfied.
-                    Log.Message($"[TurboTick headless] 权威端取到 {relayed.Length} 条待执行命令："
+                    Log.Message($"[RimWorldCoop headless] 权威端取到 {relayed.Length} 条待执行命令："
                         + string.Join(",", relayed.Select(c => c.Kind + "#" + c.Sequence + "@" + c.Tick))
                         + $"，本端已应用 {SharedColony.Session.Barrier.AppliedTick}");
                 }
-                catch (Exception error) { Log.Warning("[TurboTick headless] 权威端应用命令失败：" + error.Message); }
+                catch (Exception error) { Log.Warning("[RimWorldCoop headless] 权威端应用命令失败：" + error.Message); }
             }
         }
         if (shutdown?.IsCompleted == true)
         {
-            if (shutdown.IsFaulted) { failure = "Shutdown persistence failed"; exitCode = 1; Log.Error("[TurboTick headless] " + shutdown.Exception); }
+            if (shutdown.IsFaulted) { failure = "Shutdown persistence failed"; exitCode = 1; Log.Error("[RimWorldCoop headless] " + shutdown.Exception); }
             FinishExit();
             return;
         }
@@ -2196,7 +2196,7 @@ internal static class HeadlessRuntime
             && !worldStopped)
         {
             initialLoadRequested = true;
-            Log.Message("[TurboTick headless] 漏斗取件 " + initialSave);
+            Log.Message("[RimWorldCoop headless] 漏斗取件 " + initialSave);
             // The load gate. A save whose mods this server does not have must not be loaded at all: doing so
             // drops every def those mods contributed and the world is silently incomplete. Measured: without
             // this gate the process reached state=playing on exactly such a save, so the check has to be
@@ -2206,7 +2206,7 @@ internal static class HeadlessRuntime
                 saveModsBlocked = true;
                 state = "failed";
                 failure = "Save mods: " + refusal;
-                Log.Error("[TurboTick headless] 拒绝载入 " + initialSave + "：" + refusal
+                Log.Error("[RimWorldCoop headless] 拒绝载入 " + initialSave + "：" + refusal
                     + "（进程保持运行以便管理页显示原因；补齐 mod 后重启即可）");
                 WriteStatus();
                 // Not Fail(): that sets the stop flag and exits, and the restart policy turns that into an
@@ -2219,7 +2219,7 @@ internal static class HeadlessRuntime
             {
                 // A load is a new world: the "stopped" marker belongs to the one being replaced.
                 ClearWorldStopped();
-                Log.Message("[TurboTick headless] 载入存档 " + initialSave + "（检查点已提交，开始读盘）");
+                Log.Message("[RimWorldCoop headless] 载入存档 " + initialSave + "（检查点已提交，开始读盘）");
                 GameDataSaveLoader.LoadGame(initialSave);
             }
         }
@@ -2279,7 +2279,7 @@ internal static class HeadlessRuntime
     {
         if (Clock.Now - lastAttachWarn < 60) return;
         lastAttachWarn = Clock.Now;
-        Log.Warning("[TurboTick headless] 还没连上房间（" + RoomConnection.Status
+        Log.Warning("[RimWorldCoop headless] 还没连上房间（" + RoomConnection.Status
             + "）。这不再是致命错误：管理页会一直在线，state 会如实显示未连接。");
     }
 
@@ -2321,7 +2321,7 @@ internal static class HeadlessRuntime
                         using var stream = new MemoryStream(bytes, writable: false);
                         await publisher.UploadWorldAsync(manifest, stream, timeout.Token).ConfigureAwait(false);
                         await publisher.StartGameAsync(timeout.Token).ConfigureAwait(false);
-                        pending.Enqueue(() => Log.Message("[TurboTick headless] initial world accepted; loading the canonical snapshot."));
+                        pending.Enqueue(() => Log.Message("[RimWorldCoop headless] initial world accepted; loading the canonical snapshot."));
                     }
                     catch (Exception error) { pending.Enqueue(() => Fail("Initial publication", error)); }
                 });
@@ -2373,13 +2373,13 @@ internal static class HeadlessRuntime
             Interlocked.Exchange(ref stopRequested, 1);
             ReportProgress();
             try { RoomConnection.PendingCheckpoint.WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult(); }
-            catch (Exception error) { exitCode = 1; Log.Error("[TurboTick headless] pending checkpoint: " + error); }
+            catch (Exception error) { exitCode = 1; Log.Error("[RimWorldCoop headless] pending checkpoint: " + error); }
             BeginStop();
         }
         // The engine also handles SIGTERM. Its shutdown callback must join a flush that Update may
         // already have started, otherwise socket cancellation races the final checkpoint commit.
         try { shutdown?.WaitAsync(TimeSpan.FromSeconds(40)).GetAwaiter().GetResult(); }
-        catch (Exception error) { exitCode = 1; Log.Error("[TurboTick headless] " + error); }
+        catch (Exception error) { exitCode = 1; Log.Error("[RimWorldCoop headless] " + error); }
         state = exitCode == 0 ? "stopped" : "failed";
         WriteStatus();
         Waylith.EngineApplication.Instance.ExitCode = exitCode;
@@ -2392,7 +2392,7 @@ internal static class HeadlessRuntime
     {
         state = exitCode == 0 ? "stopped" : "failed";
         WriteStatus();
-        Log.Message("[TurboTick headless] " + state);
+        Log.Message("[RimWorldCoop headless] " + state);
         terminate?.Dispose();
         interrupt?.Dispose();
         Console.CancelKeyPress -= OnCancel;
@@ -2415,13 +2415,13 @@ internal static class HeadlessRuntime
         failure = stage + ": " + error.GetType().Name + ": " + error.Message;
         exitCode = 1;
         state = "failed";
-        Log.Error("[TurboTick headless] " + failure);
+        Log.Error("[RimWorldCoop headless] " + failure);
         Interlocked.Exchange(ref stopRequested, 1);
     }
     private static string? Option(string name)
     {
-        if (GenCommandLine.TryGetCommandLineArg("turbotick-" + name, out var value)) return value;
-        var environment = Environment.GetEnvironmentVariable("TURBOTICK_" + name.Replace('-', '_').ToUpperInvariant());
+        if (GenCommandLine.TryGetCommandLineArg("rimworld-coop-" + name, out var value)) return value;
+        var environment = Environment.GetEnvironmentVariable("RWCOOP_" + name.Replace('-', '_').ToUpperInvariant());
         // Compose represents an unset optional setting as an empty environment value.
         return string.IsNullOrEmpty(environment) ? null : environment;
     }
@@ -2530,7 +2530,7 @@ internal static class HeadlessRuntime
         catch (Exception error)
         {
             failedHooks.Add(name);
-            Log.Error("[TurboTick headless] " + name + " 抛出异常，本进程不再运行它：" + error.GetType().Name + ": "
+            Log.Error("[RimWorldCoop headless] " + name + " 抛出异常，本进程不再运行它：" + error.GetType().Name + ": "
                 + error.Message);
         }
     }
@@ -2633,7 +2633,7 @@ internal static class HeadlessRuntime
             }, new JsonSerializerOptions { WriteIndented = true }));
             File.Move(path + ".tmp", path, overwrite: true);
         }
-        catch (Exception error) { Log.Warning("[TurboTick headless] status: " + error.GetType().Name); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop headless] status: " + error.GetType().Name); }
     }
 }
 
@@ -2649,7 +2649,7 @@ internal static class HeadlessUpdatePatch
             HeadlessRuntime.Update();
         }
         // Last, after every per-frame job, and unconditionally: this patch class is installed for every
-        // `-headless` process (see TurboTickMod.Init), and that is exactly the set of processes whose
+        // `-headless` process (see RimWorldCoopMod.Init), and that is exactly the set of processes whose
         // engine loop has no frame limit of its own - the rendering path never reaches here. Measured
         // before the fix, on a display replica: `停顿期本端循环 1-1190 次`, about 1900 fps on a pinned core.
         HeadlessFrameThrottle.Wait();

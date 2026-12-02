@@ -4,10 +4,10 @@ using System.Globalization;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The map's active weather conditions, and the derived values inside them.
 ///

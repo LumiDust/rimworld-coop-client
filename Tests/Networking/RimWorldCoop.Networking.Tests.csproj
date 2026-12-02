@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Networking/TurboTick.Networking.csproj" />
+    <ProjectReference Include="../../Networking/RimWorldCoop.Networking.csproj" />
   </ItemGroup>
   <!-- Trimmed slices of live steamcommunity browse pages: the parser is tested against the markup Steam actually
        served, because the class names are content-hashed and a hand-written sample would prove nothing. -->

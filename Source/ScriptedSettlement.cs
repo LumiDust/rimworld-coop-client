@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Scripted settlement creation, so the ownership layer can be exercised without a human clicking anything.
 ///
@@ -26,10 +26,10 @@ internal static class ScriptedSettlement
     /// <summary>Tick to create the settlement at, or -1. Off unless the variable is set, so nothing happens in a normal
     /// game.</summary>
     private static readonly int AtTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_SCRIPT_SETTLEMENT_AT"), out var tick) ? tick : -1;
+        Environment.GetEnvironmentVariable("RWCOOP_SCRIPT_SETTLEMENT_AT"), out var tick) ? tick : -1;
 
-    private static readonly int Width = ReadInt("TURBOTICK_SCRIPT_SETTLEMENT_W", 24);
-    private static readonly int Height = ReadInt("TURBOTICK_SCRIPT_SETTLEMENT_H", 24);
+    private static readonly int Width = ReadInt("RWCOOP_SCRIPT_SETTLEMENT_W", 24);
+    private static readonly int Height = ReadInt("RWCOOP_SCRIPT_SETTLEMENT_H", 24);
     /// <summary>The largest rectangle a scripted fixture may ask for.</summary>
     /// <remarks>
     /// Four times the default edge: big enough for a real base (a 40x40 site is larger than any measured colony), small
@@ -42,7 +42,7 @@ internal static class ScriptedSettlement
 
     /// <summary>The player id the scripted settlement belongs to. 0 leaves it unowned, which is the state that exercises
     /// the visitor path (`GrantsFor` with no match falls back to `Default`).</summary>
-    private static readonly int Owner = ReadInt("TURBOTICK_SCRIPT_SETTLEMENT_OWNER", 0);
+    private static readonly int Owner = ReadInt("RWCOOP_SCRIPT_SETTLEMENT_OWNER", 0);
 
     private static bool fired;
 
@@ -63,7 +63,7 @@ internal static class ScriptedSettlement
         if (Find.TickManager is null || Find.TickManager.TicksGame < AtTick) return;
         fired = true;
         var created = Place(null, Owner);
-        Log.Message("[TurboTick] 脚本据点：" + (created.Ok ? created.Detail : "失败 " + created.Code + " " + created.Detail));
+        Log.Message("[RimWorldCoop] 脚本据点：" + (created.Ok ? created.Detail : "失败 " + created.Code + " " + created.Detail));
     }
 
     /// <summary>Creates a settlement around the map centre.
@@ -191,7 +191,7 @@ internal static class ScriptedSettlement
             // exists on the authority alone: the replica's `SettlementGates.Data` stays empty, every gate there
             // short-circuits to "allowed" while the authority refuses, and the overlay has nothing to draw.
             SettlementSync.Touch();
-            Log.Message($"[TurboTick] 据点 #{site.Id}「{name}」建立：地图 {site.MapId} "
+            Log.Message($"[RimWorldCoop] 据点 #{site.Id}「{name}」建立：地图 {site.MapId} "
                 + $"({site.MinX},{site.MinZ})–({site.MaxX},{site.MaxZ})，主人 {owner}，认领 {claimed} 人，"
                 + SettlementRule.Describe(data));
             return (true, "ok", $"据点 #{site.Id}「{name}」({site.MinX},{site.MinZ})–({site.MaxX},{site.MaxZ})"
@@ -1964,7 +1964,7 @@ internal static class ScriptedSettlement
             "expire" => SettlementWar.Expire(data, a, b),
             _ => "未知操作：" + parts[0],
         };
-        Log.Message("[TurboTick] 据点战争：" + result);
+        Log.Message("[RimWorldCoop] 据点战争：" + result);
         return result + "\n  " + SettlementWar.Summary(data);
     }
 

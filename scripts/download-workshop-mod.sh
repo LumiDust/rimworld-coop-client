@@ -18,7 +18,7 @@
 set -uo pipefail
 
 PROXY="${PROXY:-http://192.168.0.30:7897}"
-IMAGE="${IMAGE:-turbotick-headless:0.7.2}"
+IMAGE="${IMAGE:-rimworld-coop-server:0.7.2}"
 APPID="${APPID:-294100}"
 HOST_GAME="${HOST_GAME:-/data/rimworld/srv/game}"
 HOST_STATE="${HOST_STATE:-/data/rimworld/srv/state}"

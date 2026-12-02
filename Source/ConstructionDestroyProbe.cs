@@ -3,7 +3,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Records who destroys a construction blueprint or frame, and under which <see cref="DestroyMode"/>.
 ///
@@ -40,7 +40,7 @@ internal static class ConstructionDestroyProbe
                     .Select(f => (f.GetMethod()?.DeclaringType?.Name ?? "?") + "." + (f.GetMethod()?.Name ?? "?")));
         }
         catch (Exception) { }
-        Log.Warning($"[TurboTick 建造] 建造物被销毁 #{count}：{thing.def?.defName ?? "?"}#{thing.thingIDNumber}"
+        Log.Warning($"[RimWorldCoop 建造] 建造物被销毁 #{count}：{thing.def?.defName ?? "?"}#{thing.thingIDNumber}"
             + $" @{thing.PositionHeld.x},{thing.PositionHeld.z} 模式={mode}"
             + (thing is Frame frame ? $" 已做工作={frame.workDone:0}/{frame.WorkToBuild:0}" : "")
             + $" 栈={stack}");
@@ -52,7 +52,7 @@ internal static class ConstructionDestroyProbe
         var total2 = Interlocked.Read(ref total);
         if (total2 == echoed) return;
         echoed = total2;
-        Log.Warning("[TurboTick 建造] " + Summary());
+        Log.Warning("[RimWorldCoop 建造] " + Summary());
     }
 }
 

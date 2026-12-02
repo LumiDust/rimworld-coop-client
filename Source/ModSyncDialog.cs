@@ -1,9 +1,9 @@
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using UnityEngine;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Shown when the handshake was refused because this player's mods differ from the room's.
 ///
@@ -115,8 +115,8 @@ internal sealed class ModSyncDialog : Window
             {
                 var y = 0f;
                 var header = new Rect(0f, y, content.width, 22f);
-                DrawColumns(header, T("TurboTick_ModCheck_ColumnName"), T("TurboTick_ModCheck_ColumnRoom"),
-                    T("TurboTick_ModCheck_ColumnLocal"), T("TurboTick_ModCheck_ColumnVerdict"), true);
+                DrawColumns(header, T("RimWorldCoop_ModCheck_ColumnName"), T("RimWorldCoop_ModCheck_ColumnRoom"),
+                    T("RimWorldCoop_ModCheck_ColumnLocal"), T("RimWorldCoop_ModCheck_ColumnVerdict"), true);
                 y += 24f;
                 foreach (var row in rows)
                 {
@@ -132,11 +132,11 @@ internal sealed class ModSyncDialog : Window
             var buttonsY = inRect.height - FooterHeight;
             var gap = 8f;
             var third = (inRect.width - gap * 2f) / 3f;
-            if (Widgets.ButtonText(new Rect(0f, buttonsY, third, FooterHeight - 6f), T("TurboTick_ModSync_Subscribe")))
+            if (Widgets.ButtonText(new Rect(0f, buttonsY, third, FooterHeight - 6f), T("RimWorldCoop_ModSync_Subscribe")))
                 Subscribe();
-            if (Widgets.ButtonText(new Rect(third + gap, buttonsY, third, FooterHeight - 6f), T("TurboTick_ModSync_Reorder")))
+            if (Widgets.ButtonText(new Rect(third + gap, buttonsY, third, FooterHeight - 6f), T("RimWorldCoop_ModSync_Reorder")))
                 Reorder();
-            if (Widgets.ButtonText(new Rect((third + gap) * 2f, buttonsY, third, FooterHeight - 6f), T("TurboTick_ModCheck_Close")))
+            if (Widgets.ButtonText(new Rect((third + gap) * 2f, buttonsY, third, FooterHeight - 6f), T("RimWorldCoop_ModCheck_Close")))
                 Close();
         }
         finally
@@ -153,16 +153,16 @@ internal sealed class ModSyncDialog : Window
     private string GameLine()
     {
         if (string.IsNullOrEmpty(serverGameVersion) && localGameVersion.Length == 0) return "";
-        var mine = localGameVersion.Length == 0 ? T("TurboTick_ModCheck_Unknown") : localGameVersion.Trim();
-        var theirs = string.IsNullOrEmpty(serverGameVersion) ? T("TurboTick_ModCheck_Unknown") : serverGameVersion.Trim();
+        var mine = localGameVersion.Length == 0 ? T("RimWorldCoop_ModCheck_Unknown") : localGameVersion.Trim();
+        var theirs = string.IsNullOrEmpty(serverGameVersion) ? T("RimWorldCoop_ModCheck_Unknown") : serverGameVersion.Trim();
         // Compared on the strings that are actually shown, not on the raw fields: a marker next to two identical
         // versions is unreadable, and the player's question is "do these two lines match".
         var same = string.Equals(theirs, mine, StringComparison.Ordinal);
-        return T("TurboTick_ModCheck_GameVersions", theirs, mine)
-            + (same ? "" : "   " + T("TurboTick_ModCheck_GameVersionDiffers"));
+        return T("RimWorldCoop_ModCheck_GameVersions", theirs, mine)
+            + (same ? "" : "   " + T("RimWorldCoop_ModCheck_GameVersionDiffers"));
     }
 
-    private static string T(string key, params object[] args) => TurboTickSettings.T(key, args);
+    private static string T(string key, params object[] args) => RimWorldCoopSettings.T(key, args);
 
     private static readonly Color Muted = new(0.66f, 0.63f, 0.56f);
     private static readonly Color Good = new(0.53f, 0.78f, 0.45f);
@@ -180,13 +180,13 @@ internal sealed class ModSyncDialog : Window
     /// to do lives in the tooltip.</summary>
     private static string VerdictLabel(ModVerdict verdict) => T(verdict switch
     {
-        ModVerdict.Ok => "TurboTick_ModCheck_Ok",
-        ModVerdict.Missing => "TurboTick_ModCheck_Missing",
-        ModVerdict.Extra => "TurboTick_ModCheck_Extra",
-        ModVerdict.VersionMismatch => "TurboTick_ModCheck_Version",
-        ModVerdict.OutOfOrder => "TurboTick_ModCheck_Order",
-        ModVerdict.ContentMismatch => "TurboTick_ModCheck_Content",
-        _ => "TurboTick_ModCheck_Ok"
+        ModVerdict.Ok => "RimWorldCoop_ModCheck_Ok",
+        ModVerdict.Missing => "RimWorldCoop_ModCheck_Missing",
+        ModVerdict.Extra => "RimWorldCoop_ModCheck_Extra",
+        ModVerdict.VersionMismatch => "RimWorldCoop_ModCheck_Version",
+        ModVerdict.OutOfOrder => "RimWorldCoop_ModCheck_Order",
+        ModVerdict.ContentMismatch => "RimWorldCoop_ModCheck_Content",
+        _ => "RimWorldCoop_ModCheck_Ok"
     });
 
     /// <summary>Column x offsets. Fixed rather than proportional so the verdict column never moves: it is the one
@@ -235,7 +235,7 @@ internal sealed class ModSyncDialog : Window
         {
             GUI.color = Muted;
             Label(new Rect(rect.x + rect.width * StateX, rect.y + 8f + 13f, rect.width * (1f - StateX), 14f),
-                T(older == "room" ? "TurboTick_ModCheck_RoomOlderMark" : "TurboTick_ModCheck_LocalOlderMark",
+                T(older == "room" ? "RimWorldCoop_ModCheck_RoomOlderMark" : "RimWorldCoop_ModCheck_LocalOlderMark",
                     Stamped(older == "room" ? row.ServerStamped : row.LocalStamped)));
         }
 
@@ -243,7 +243,7 @@ internal sealed class ModSyncDialog : Window
         if (row.Verdict == ModVerdict.Missing && row.WorkshopUrl is not null)
         {
             GUI.color = Color.white;
-            if (Widgets.ButtonText(new Rect(rect.xMax - 84f, rect.y + 6f, 78f, 22f), T("TurboTick_ModSync_Open")))
+            if (Widgets.ButtonText(new Rect(rect.xMax - 84f, rect.y + 6f, 78f, 22f), T("RimWorldCoop_ModSync_Open")))
                 Open(row.WorkshopUrl);
         }
         GUI.color = Color.white;
@@ -256,24 +256,24 @@ internal sealed class ModSyncDialog : Window
     {
         var text = row.PackageId + "\n" + VerdictLabel(row.Verdict);
         if (row.Verdict is ModVerdict.VersionMismatch or ModVerdict.Ok)
-            text += "\n" + T("TurboTick_ModCheck_Versions", Show(row.ServerVersion), Show(row.LocalVersion));
+            text += "\n" + T("RimWorldCoop_ModCheck_Versions", Show(row.ServerVersion), Show(row.LocalVersion));
         // Which side is the stale copy. A content mismatch names the mod but not the direction, and the player's next
         // question is always "update, or roll back" - answered from the file timestamps the handshake carries.
         if (row.OlderSide is { } older)
-            text += "\n" + T(older == "room" ? "TurboTick_ModCheck_RoomIsOlder" : "TurboTick_ModCheck_LocalIsOlder",
+            text += "\n" + T(older == "room" ? "RimWorldCoop_ModCheck_RoomIsOlder" : "RimWorldCoop_ModCheck_LocalIsOlder",
                 Stamped(row.ServerStamped), Stamped(row.LocalStamped));
         // Same question for a version mismatch, answered from the version strings instead of the timestamps - and this
         // is the row the player actually hit: a stale duplicate copy of a dependency (Harmony lived in both Mods/ and
         // the workshop cache) makes the game load the old one, so the table said "版本不同" without saying who moves.
         if (row.VersionOlderSide is { } behind)
-            text += "\n" + T(behind == "room" ? "TurboTick_ModCheck_RoomVersionOlder" : "TurboTick_ModCheck_LocalVersionOlder");
+            text += "\n" + T(behind == "room" ? "RimWorldCoop_ModCheck_RoomVersionOlder" : "RimWorldCoop_ModCheck_LocalVersionOlder");
         var hint = row.Verdict switch
         {
-            ModVerdict.Missing => "TurboTick_ModCheck_MissingHint",
-            ModVerdict.Extra => "TurboTick_ModCheck_ExtraHint",
-            ModVerdict.VersionMismatch => "TurboTick_ModCheck_VersionHint",
-            ModVerdict.OutOfOrder => "TurboTick_ModCheck_OrderHint",
-            ModVerdict.ContentMismatch => "TurboTick_ModCheck_ContentHint",
+            ModVerdict.Missing => "RimWorldCoop_ModCheck_MissingHint",
+            ModVerdict.Extra => "RimWorldCoop_ModCheck_ExtraHint",
+            ModVerdict.VersionMismatch => "RimWorldCoop_ModCheck_VersionHint",
+            ModVerdict.OutOfOrder => "RimWorldCoop_ModCheck_OrderHint",
+            ModVerdict.ContentMismatch => "RimWorldCoop_ModCheck_ContentHint",
             _ => null
         };
         return hint is null ? text : text + "\n" + T(hint);
@@ -292,7 +292,7 @@ internal sealed class ModSyncDialog : Window
     }
 
     private static string Show(string value) => string.IsNullOrWhiteSpace(value)
-        ? T("TurboTick_ModCheck_Undeclared") : value;
+        ? T("RimWorldCoop_ModCheck_Undeclared") : value;
 
     private void Subscribe()
     {
@@ -304,8 +304,8 @@ internal sealed class ModSyncDialog : Window
             opened++;
         }
         Messages.Message(opened == 0
-                ? T("TurboTick_ModSync_NoWorkshopPages")
-                : T("TurboTick_ModSync_OpenedPages", opened),
+                ? T("RimWorldCoop_ModSync_NoWorkshopPages")
+                : T("RimWorldCoop_ModSync_OpenedPages", opened),
             MessageTypeDefOf.NeutralEvent, historical: false);
     }
 
@@ -316,8 +316,8 @@ internal sealed class ModSyncDialog : Window
             Messages.Message(reason, MessageTypeDefOf.RejectInput, historical: false);
             return;
         }
-        Messages.Message(T("TurboTick_ModSync_ReorderDone"), MessageTypeDefOf.PositiveEvent, historical: false);
-        Log.Message("[TurboTick] " + reason);
+        Messages.Message(T("RimWorldCoop_ModSync_ReorderDone"), MessageTypeDefOf.PositiveEvent, historical: false);
+        Log.Message("[RimWorldCoop] " + reason);
     }
 
     /// <summary>Draws text, restoring <c>GUI.color</c> afterwards. <paramref name="color"/> is optional so a caller
@@ -333,7 +333,7 @@ internal sealed class ModSyncDialog : Window
     private static void Open(string url)
     {
         try { Application.OpenURL(url); }
-        catch (Exception error) { Log.Warning("[TurboTick] 打开链接失败：" + error.Message + " " + url); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 打开链接失败：" + error.Message + " " + url); }
     }
 
     /// <summary>Shows the dialog for the last refused handshake, if there is one to show.</summary>
@@ -343,7 +343,7 @@ internal sealed class ModSyncDialog : Window
         var manifest = client?.ServerMods;
         if (string.IsNullOrEmpty(manifest)) return;
         try { Find.WindowStack?.Add(new ModSyncDialog(manifest, client?.ServerGameVersion)); }
-        catch (Exception error) { Log.Warning("[TurboTick] 无法打开模组同步窗口：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 无法打开模组同步窗口：" + error.Message); }
     }
 
     /// <summary>One-line summary for the HUD when the window is not open.</summary>
@@ -352,7 +352,7 @@ internal sealed class ModSyncDialog : Window
         var manifest = RoomConnection.Client?.ServerMods;
         if (string.IsNullOrEmpty(manifest)) return "";
         try { return ModManifest.Summary(ModManifest.Check(ModManifest.Parse(manifest), ModManifestGame.Local()),
-            (key, args) => TurboTickSettings.T(key, args)); }
+            (key, args) => RimWorldCoopSettings.T(key, args)); }
         catch (Exception error) { return "模组列表解析失败：" + error.Message; }
     }
 }

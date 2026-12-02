@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Sends the settlement table to replicas, so the overlay and the gates agree on every peer.
 ///
@@ -221,7 +221,7 @@ internal static class SettlementSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] settlement apply: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] settlement apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 

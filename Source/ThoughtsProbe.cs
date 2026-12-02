@@ -7,7 +7,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Reports the two halves of `ThoughtHandler`, which are produced by completely different code and fail
 /// independently.

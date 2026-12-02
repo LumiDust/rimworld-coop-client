@@ -1,8 +1,8 @@
 using UnityEngine;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The title-screen and in-game entry point share the same room UI and connection state.</summary>
 public sealed class MultiplayerWindow : Window
@@ -94,7 +94,7 @@ public sealed class MultiplayerWindow : Window
     public override void PostClose()
     {
         base.PostClose();
-        TurboTickMod.Settings?.Write();
+        RimWorldCoopMod.Settings?.Write();
     }
 
     public override void WindowUpdate()
@@ -115,9 +115,9 @@ public sealed class MultiplayerWindow : Window
             Text.WordWrap = true;
             Widgets.DrawBoxSolid(inRect, Background);
             Widgets.DrawBoxSolid(new Rect(inRect.x, inRect.y, inRect.width, 3f), Accent);
-            Label(new Rect(22, 18, inRect.width - 240, 32), T("TurboTick_Multiplayer"), GameFont.Medium, Color.white);
-            if (Button(new Rect(inRect.width - 204, 17, 160, 34), T("TurboTick_ManageServer"))) ServerAdminWindow.Open();
-            Label(new Rect(22, 55, inRect.width - 44, 30), T(chooseFreshWorld ? "TurboTick_AdminResetComplete" : "TurboTick_LobbySubtitle"), GameFont.Small, Muted);
+            Label(new Rect(22, 18, inRect.width - 240, 32), T("RimWorldCoop_Multiplayer"), GameFont.Medium, Color.white);
+            if (Button(new Rect(inRect.width - 204, 17, 160, 34), T("RimWorldCoop_ManageServer"))) ServerAdminWindow.Open();
+            Label(new Rect(22, 55, inRect.width - 44, 30), T(chooseFreshWorld ? "RimWorldCoop_AdminResetComplete" : "RimWorldCoop_LobbySubtitle"), GameFont.Small, Muted);
             var viewport = new Rect(18, 98, inRect.width - 36, inRect.height - 185);
             var bodyWidth = Math.Max(560f, viewport.width);
             // The body is drawn at exactly the size the page measured for, so nothing scrolls in the normal case.
@@ -158,7 +158,7 @@ public sealed class MultiplayerWindow : Window
             Label(new Rect(22, inRect.height - 40 - statusHeight, inRect.width - 44, statusHeight), status, GameFont.Tiny,
                 error.Length > 0 ? new Color(1f, 0.65f, 0.5f) : Muted);
             Widgets.DrawBoxSolid(new Rect(22, inRect.height - 32, inRect.width - 44, 1), new Color(1f, 1f, 1f, 0.06f));
-            Label(new Rect(22, inRect.height - 26, inRect.width - 44, 22), T("TurboTick_LobbyFooter"), GameFont.Tiny, new Color(Muted.r, Muted.g, Muted.b, 0.7f));
+            Label(new Rect(22, inRect.height - 26, inRect.width - 44, 22), T("RimWorldCoop_LobbyFooter"), GameFont.Tiny, new Color(Muted.r, Muted.g, Muted.b, 0.7f));
         }
         finally { Text.Font = font; Text.Anchor = anchor; Text.WordWrap = wrap; GUI.color = color; }
     }
@@ -171,30 +171,30 @@ public sealed class MultiplayerWindow : Window
         Panel(left);
         Panel(right);
         DrawHostConfig(right);
-        SectionTitle(new Rect(left.x + 20, left.y + 16, left.width - 40, 24), T("TurboTick_WorldSource"));
+        SectionTitle(new Rect(left.x + 20, left.y + 16, left.width - 40, 24), T("RimWorldCoop_WorldSource"));
         var y = left.y + 56;
         // Both branches draw the same 66px card; they differ only in which source it selects, so the layout
         // after it is identical and must not be duplicated per branch.
         if (Current.ProgramState == ProgramState.Playing && !chooseFreshWorld)
         {
-            if (Choice(new Rect(left.x + 20, y, left.width - 40, 66), T("TurboTick_CurrentColony"),
-                T("TurboTick_CurrentColonyDesc"), source == WorldSource.Current)) source = WorldSource.Current;
+            if (Choice(new Rect(left.x + 20, y, left.width - 40, 66), T("RimWorldCoop_CurrentColony"),
+                T("RimWorldCoop_CurrentColonyDesc"), source == WorldSource.Current)) source = WorldSource.Current;
         }
-        else if (Choice(new Rect(left.x + 20, y, left.width - 40, 66), T("TurboTick_NewColony"),
-            T("TurboTick_NewColonyDesc"), source == WorldSource.New)) source = WorldSource.New;
+        else if (Choice(new Rect(left.x + 20, y, left.width - 40, 66), T("RimWorldCoop_NewColony"),
+            T("RimWorldCoop_NewColonyDesc"), source == WorldSource.New)) source = WorldSource.New;
         y += 78;
-        Label(new Rect(left.x + 20, y, left.width - 140, 18), T("TurboTick_ExistingSaves"), GameFont.Tiny, Muted);
-        if (Button(new Rect(left.xMax - 106, y - 4, 86, 26), T("TurboTick_Refresh"))) RefreshSaves();
+        Label(new Rect(left.x + 20, y, left.width - 140, 18), T("RimWorldCoop_ExistingSaves"), GameFont.Tiny, Muted);
+        if (Button(new Rect(left.xMax - 106, y - 4, 86, 26), T("RimWorldCoop_Refresh"))) RefreshSaves();
         y += 28;
         Text.Font = GameFont.Small;
         search = Widgets.TextField(new Rect(left.x + 20, y, left.width - 40, 28), search);
-        TooltipHandler.TipRegion(new Rect(left.x + 20, y, left.width - 40, 28), T("TurboTick_SearchSaves"));
+        TooltipHandler.TipRegion(new Rect(left.x + 20, y, left.width - 40, 28), T("RimWorldCoop_SearchSaves"));
         y += 38;
         var view = new Rect(left.x + 20, y, left.width - 40, Math.Max(20, left.yMax - y - 20));
         var filtered = saves.Where(file => file.Name.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (filtered.Length == 0)
         {
-            Label(view.ContractedBy(8), T("TurboTick_NoSaves"), GameFont.Small, Muted);
+            Label(view.ContractedBy(8), T("RimWorldCoop_NoSaves"), GameFont.Small, Muted);
             return;
         }
         var rowHeight = 56f;
@@ -221,13 +221,13 @@ public sealed class MultiplayerWindow : Window
         var width = right.width - 40;
         const float Pad = 20f;
         const float ButtonHeight = 42f;
-        SectionTitle(new Rect(x, right.y + 16, width, 24), T("TurboTick_DedicatedConnected"));
+        SectionTitle(new Rect(x, right.y + 16, width, 24), T("RimWorldCoop_DedicatedConnected"));
         Label(new Rect(x, right.y + 56, width, 54), RoomConnection.Endpoint, GameFont.Small, Color.white);
-        if (Button(new Rect(x, right.y + 114, width, 30), T("TurboTick_CopyPort")))
+        if (Button(new Rect(x, right.y + 114, width, 30), T("RimWorldCoop_CopyPort")))
             GUIUtility.systemCopyBuffer = RoomConnection.Endpoint;
         Label(new Rect(x, right.y + 158, width, Math.Max(48, right.height - 158 - Pad - ButtonHeight * 2 - 12)),
-            T("TurboTick_HostSaveGuide"), GameFont.Small, Muted);
-        var title = source == WorldSource.New ? T("TurboTick_CreateAndHost") : T("TurboTick_StartHosting");
+            T("RimWorldCoop_HostSaveGuide"), GameFont.Small, Muted);
+        var title = source == WorldSource.New ? T("RimWorldCoop_CreateAndHost") : T("RimWorldCoop_StartHosting");
         var enabled = MultiplayerHosting.ReadyToChoose && (source != WorldSource.Save || selectedSave != null);
         if (Button(new Rect(x, right.yMax - Pad - ButtonHeight * 2 - 8, width, ButtonHeight), title, true, enabled))
         {
@@ -235,7 +235,7 @@ public sealed class MultiplayerWindow : Window
             Close();
             if (!MultiplayerHosting.Begin(selectedSave, source == WorldSource.New, source == WorldSource.Current)) Open();
         }
-        if (Button(new Rect(x, right.yMax - Pad - 30, width, 30), T("TurboTick_Disconnect"))) RoomConnection.Leave();
+        if (Button(new Rect(x, right.yMax - Pad - 30, width, 30), T("RimWorldCoop_Disconnect"))) RoomConnection.Leave();
     }
 
     /// <summary>Height of the connection page's two cards, measured at a given body width. Shared by
@@ -252,9 +252,9 @@ public sealed class MultiplayerWindow : Window
         var leftContent = 24 + 14 + FieldHeight + 16 + FieldHeight + 22 + ButtonHeight;
         var rw = rightWidth - Pad * 2;
         var rightContent = 24 + 14
-            + StepHeight(rw, T("TurboTick_ConnectGuideStep1"))
-            + StepHeight(rw, T("TurboTick_ConnectGuideStep2"))
-            + StepHeight(rw, T("TurboTick_ConnectGuideStep3"))
+            + StepHeight(rw, T("RimWorldCoop_ConnectGuideStep1"))
+            + StepHeight(rw, T("RimWorldCoop_ConnectGuideStep2"))
+            + StepHeight(rw, T("RimWorldCoop_ConnectGuideStep3"))
             + 22 + ButtonHeight;
         return Math.Max(leftContent, rightContent) + Pad * 2;
     }
@@ -269,7 +269,7 @@ public sealed class MultiplayerWindow : Window
         var gap = 14f;
         var leftWidth = Math.Max(280f, area.width * 0.475f - gap / 2f);
         var rightWidth = area.width - leftWidth - gap;
-        var settings = TurboTickMod.Settings;
+        var settings = RimWorldCoopMod.Settings;
         const float Pad = 22f;
         const float ButtonHeight = 42f;
         const float FieldHeight = 50f;   // 18 (label) + 4 (gap) + 28 (input)
@@ -281,16 +281,16 @@ public sealed class MultiplayerWindow : Window
         Panel(left);
         var x = left.x + Pad;
         var width = left.width - Pad * 2;
-        SectionTitle(new Rect(x, left.y + Pad - 6, width, 24), T("TurboTick_ConnectStep"));
+        SectionTitle(new Rect(x, left.y + Pad - 6, width, 24), T("RimWorldCoop_ConnectStep"));
         var fieldTop = left.y + Pad + 28;
-        settings.PlayerName = Field(new Rect(x, fieldTop, width, FieldHeight), T("TurboTick_Player"), settings.PlayerName);
+        settings.PlayerName = Field(new Rect(x, fieldTop, width, FieldHeight), T("RimWorldCoop_Player"), settings.PlayerName);
         fieldTop += FieldHeight + 16;
         // Address and port share a row: a 5-digit port does not deserve a full line, and stacking it was what
         // made the form look like it had run out of content halfway down.
         var portWidth = Math.Min(96f, width * 0.3f);
-        settings.ServerHost = Field(new Rect(x, fieldTop, width - portWidth - 10, FieldHeight), T("TurboTick_Host"), settings.ServerHost);
-        settings.ServerPort = Field(new Rect(x + width - portWidth, fieldTop, portWidth, FieldHeight), T("TurboTick_Port"), settings.ServerPort);
-        if (Button(new Rect(x, left.yMax - Pad - ButtonHeight, width, ButtonHeight), T("TurboTick_ConnectToServer"), true))
+        settings.ServerHost = Field(new Rect(x, fieldTop, width - portWidth - 10, FieldHeight), T("RimWorldCoop_Host"), settings.ServerHost);
+        settings.ServerPort = Field(new Rect(x + width - portWidth, fieldTop, portWidth, FieldHeight), T("RimWorldCoop_Port"), settings.ServerPort);
+        if (Button(new Rect(x, left.yMax - Pad - ButtonHeight, width, ButtonHeight), T("RimWorldCoop_ConnectToServer"), true))
         {
             if (!MultiplayerHosting.Validate(settings, out error)) return;
             settings.Write();
@@ -302,14 +302,14 @@ public sealed class MultiplayerWindow : Window
         Panel(right);
         var rx = right.x + Pad;
         var rw = right.width - Pad * 2;
-        SectionTitle(new Rect(rx, right.y + Pad - 6, rw, 24), T("TurboTick_ConnectGuideTitle"));
+        SectionTitle(new Rect(rx, right.y + Pad - 6, rw, 24), T("RimWorldCoop_ConnectGuideTitle"));
         var stepTop = right.y + Pad + 28;
-        stepTop = Step(rx, stepTop, rw, 1, T("TurboTick_ConnectGuideStep1"));
-        stepTop = Step(rx, stepTop, rw, 2, T("TurboTick_ConnectGuideStep2"));
-        Step(rx, stepTop, rw, 3, T("TurboTick_ConnectGuideStep3"));
+        stepTop = Step(rx, stepTop, rw, 1, T("RimWorldCoop_ConnectGuideStep1"));
+        stepTop = Step(rx, stepTop, rw, 2, T("RimWorldCoop_ConnectGuideStep2"));
+        Step(rx, stepTop, rw, 3, T("RimWorldCoop_ConnectGuideStep3"));
         // Deploying a colony is an administrative action on the same connection, not a second way to
         // play: this client never simulates, it only uploads a save for the server to own.
-        if (Button(new Rect(rx, right.yMax - Pad - ButtonHeight, rw, ButtonHeight), T("TurboTick_DeployColony"), false,
+        if (Button(new Rect(rx, right.yMax - Pad - ButtonHeight, rw, ButtonHeight), T("RimWorldCoop_DeployColony"), false,
             RoomConnection.Busy || RoomConnection.IsHost))
         {
             if (!MultiplayerHosting.Validate(settings, out error)) return;
@@ -363,8 +363,8 @@ public sealed class MultiplayerWindow : Window
         var width = area.width - Pad * 2;
         var disconnected = !RoomConnection.Busy && RoomConnection.Client?.IsConnected != true;
         var buttonsY = area.yMax - Pad - ButtonHeight;
-        Label(new Rect(x, area.y + Pad, width, 34), T(disconnected ? "TurboTick_RoomDisconnected"
-            : MultiplayerHosting.Pending ? "TurboTick_PreparingRoom" : "TurboTick_RoomTitle"), GameFont.Medium, Accent);
+        Label(new Rect(x, area.y + Pad, width, 34), T(disconnected ? "RimWorldCoop_RoomDisconnected"
+            : MultiplayerHosting.Pending ? "RimWorldCoop_PreparingRoom" : "RimWorldCoop_RoomTitle"), GameFont.Medium, Accent);
         var top = area.y + Pad + 42;
 
         // Two layouts, not one layout with a hole in it.
@@ -379,13 +379,13 @@ public sealed class MultiplayerWindow : Window
             DrawRoster(new Rect(x + detailWidth + 22, area.y + Pad, width - detailWidth - 22, buttonsY - area.y - Pad - 14));
         DrawRoomDetail(new Rect(x, top, detailWidth, Math.Max(1f, buttonsY - top - 10f)), disconnected);
 
-        if (Button(new Rect(x, buttonsY, width * 0.48f, ButtonHeight), T(disconnected ? "TurboTick_Connect" : "TurboTick_BackToGame"), true,
+        if (Button(new Rect(x, buttonsY, width * 0.48f, ButtonHeight), T(disconnected ? "RimWorldCoop_Connect" : "RimWorldCoop_BackToGame"), true,
             disconnected || Current.ProgramState == ProgramState.Playing && !MultiplayerHosting.Pending))
         {
             if (disconnected) RoomConnection.ReconnectFromFault();
             else Close();
         }
-        if (Button(new Rect(x + width * 0.52f, buttonsY, width * 0.48f, ButtonHeight), T("TurboTick_Disconnect")))
+        if (Button(new Rect(x + width * 0.52f, buttonsY, width * 0.48f, ButtonHeight), T("RimWorldCoop_Disconnect")))
         {
             RoomConnection.Leave();
             enteredRoom = false;
@@ -405,12 +405,12 @@ public sealed class MultiplayerWindow : Window
         var cardPadding = 16f;
         var statusText = RoomConnection.Status;
         var statusHeight = Math.Max(20f, Text.CalcHeight(statusText, area.width - cardPadding * 2 - 14f));
-        var address = T("TurboTick_DedicatedRoomAddress", RoomConnection.Endpoint);
+        var address = T("RimWorldCoop_DedicatedRoomAddress", RoomConnection.Endpoint);
         var addressHeight = Math.Max(20f, Text.CalcHeight(address, area.width - cardPadding * 2));
         var guide = Guide(disconnected);
         var guideHeight = Math.Max(20f, Text.CalcHeight(guide, area.width - cardPadding * 2));
         var faulted = SharedColony.Session.Phase == Simulation.SharedPhase.Faulted;
-        var fault = faulted ? T("TurboTick_SharedFault", SharedColony.Session.LastError) : "";
+        var fault = faulted ? T("RimWorldCoop_SharedFault", SharedColony.Session.LastError) : "";
         var faultHeight = faulted ? Math.Max(20f, Text.CalcHeight(fault, area.width - cardPadding * 2 - 14f)) : 0f;
 
         // The card's height comes from the same measurements the drawing below uses. A hand-picked constant is what
@@ -431,7 +431,7 @@ public sealed class MultiplayerWindow : Window
         cy += statusHeight + 14f;
         Label(new Rect(cx, cy, cwidth, addressHeight), address, GameFont.Small, Muted);
         cy += addressHeight + 12f;
-        if (Button(new Rect(cx, cy, Math.Min(210f, cwidth), 32f), T("TurboTick_CopyPort"), false,
+        if (Button(new Rect(cx, cy, Math.Min(210f, cwidth), 32f), T("RimWorldCoop_CopyPort"), false,
             RoomConnection.Endpoint.Length > 0))
             GUIUtility.systemCopyBuffer = RoomConnection.Endpoint;
         cy += 32f + 14f;
@@ -445,11 +445,11 @@ public sealed class MultiplayerWindow : Window
     }
 
     /// <summary>The one-line advice under the room details, chosen from the same state the page is drawn in.</summary>
-    private static string Guide(bool disconnected) => T(disconnected ? "TurboTick_RoomDisconnectedGuide"
-        : RoomConnection.Busy ? "TurboTick_RoomConnecting"
-        : MultiplayerHosting.Pending ? "TurboTick_HostPublishing"
-        : RoomConnection.IsHost && RoomConnection.Client?.PresenceEpoch >= 0 ? "TurboTick_ServerWorldContinues"
-        : "TurboTick_WaitForHost");
+    private static string Guide(bool disconnected) => T(disconnected ? "RimWorldCoop_RoomDisconnectedGuide"
+        : RoomConnection.Busy ? "RimWorldCoop_RoomConnecting"
+        : MultiplayerHosting.Pending ? "RimWorldCoop_HostPublishing"
+        : RoomConnection.IsHost && RoomConnection.Client?.PresenceEpoch >= 0 ? "RimWorldCoop_ServerWorldContinues"
+        : "RimWorldCoop_WaitForHost");
 
     /// <summary>Height of the room page's detail card at a given width. Same stack as
     /// <see cref="DrawRoomDetail"/> measures into, so the window can be tall enough that the common case never
@@ -463,11 +463,11 @@ public sealed class MultiplayerWindow : Window
         const float CardPadding = 16f;
         var textWidth = Math.Max(1f, width - CardPadding * 2 - 11f);
         var status = Math.Max(20f, Text.CalcHeight(RoomConnection.Status, textWidth));
-        var address = Math.Max(20f, Text.CalcHeight(T("TurboTick_DedicatedRoomAddress", RoomConnection.Endpoint), textWidth));
+        var address = Math.Max(20f, Text.CalcHeight(T("RimWorldCoop_DedicatedRoomAddress", RoomConnection.Endpoint), textWidth));
         var guide = Math.Max(20f, Text.CalcHeight(Guide(GuideDisconnected), textWidth));
         var faulted = SharedColony.Session.Phase == Simulation.SharedPhase.Faulted;
         var fault = faulted
-            ? Math.Max(20f, Text.CalcHeight(T("TurboTick_SharedFault", SharedColony.Session.LastError), textWidth)) + 12f
+            ? Math.Max(20f, Text.CalcHeight(T("RimWorldCoop_SharedFault", SharedColony.Session.LastError), textWidth)) + 12f
             : 0f;
         Text.Font = saved;
         Text.WordWrap = wrap;
@@ -517,7 +517,7 @@ public sealed class MultiplayerWindow : Window
     {
         var client = RoomConnection.Client;
         var players = client?.Players;
-        SectionTitle(new Rect(area.x, area.y, area.width, 22), T("TurboTick_HudTitle", players?.Count ?? 0));
+        SectionTitle(new Rect(area.x, area.y, area.width, 22), T("RimWorldCoop_HudTitle", players?.Count ?? 0));
         if (players == null || players.Count == 0) return;
         var viewport = new Rect(area.x, area.y + 36, area.width, area.height - 36);
         const float RowHeight = 52f;
@@ -534,14 +534,14 @@ public sealed class MultiplayerWindow : Window
                 // A colour bar rather than a dot: at 3px it reads as the player's identity at a glance, and it is
                 // the same 3px accent used by the status card and the section rules.
                 Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3, row.height), color);
-                var name = PlayerPresence.DisplayName(player.Name) + (player.Id == client!.PlayerId ? " · " + T("TurboTick_HudYou") : "");
+                var name = PlayerPresence.DisplayName(player.Name) + (player.Id == client!.PlayerId ? " · " + T("RimWorldCoop_HudYou") : "");
                 Text.Font = GameFont.Small;
                 GUI.color = color;
                 Widgets.LabelEllipses(new Rect(row.x + 12, row.y + 3, row.width - 24, 24), name);
                 // Everyone is a display replica here; the only difference worth showing is whether
                 // the server accepts commands from this player.
-                var role = T(player.CanEdit ? "TurboTick_HudCanCommand" : "TurboTick_HudViewOnly");
-                var latency = player.LatencyMilliseconds < 0 ? "…" : T("TurboTick_HudLatency", player.LatencyMilliseconds);
+                var role = T(player.CanEdit ? "RimWorldCoop_HudCanCommand" : "RimWorldCoop_HudViewOnly");
+                var latency = player.LatencyMilliseconds < 0 ? "…" : T("RimWorldCoop_HudLatency", player.LatencyMilliseconds);
                 Label(new Rect(row.x + 12, row.y + 27, row.width - 24, 20), role + " · " + latency, GameFont.Tiny, Muted);
             }
         }
@@ -554,7 +554,7 @@ public sealed class MultiplayerWindow : Window
         {
             saves.Clear();
             saves.AddRange(GenFilePaths.AllSavedGameFiles.Where(file =>
-                !file.Name.StartsWith("TurboTickCheckpoint_", StringComparison.OrdinalIgnoreCase)
+                !file.Name.StartsWith("RimWorldCoopCheckpoint_", StringComparison.OrdinalIgnoreCase)
                 && !IsSharedCache(file)).OrderByDescending(file => file.LastWriteTime));
         }
         catch (Exception failure) { error = failure.Message; }

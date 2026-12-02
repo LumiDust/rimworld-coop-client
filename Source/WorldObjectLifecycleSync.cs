@@ -6,10 +6,10 @@ using System.Text;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Creates and destroys world objects, which neither position nor state can do.
 ///
@@ -90,7 +90,7 @@ internal static class WorldObjectLifecycleSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] world object catch-up: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] world object catch-up: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -149,7 +149,7 @@ internal static class WorldObjectLifecycleSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] world object lifecycle publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] world object lifecycle publish: " + error.GetType().Name + ": " + error.Message);
             return (null, null);
         }
     }
@@ -174,7 +174,7 @@ internal static class WorldObjectLifecycleSync
             if (def is null)
             {
                 if (ApplyFailures++ < 6)
-                    Log.Warning("[TurboTick] 世界物件创建失败：找不到 def " + state.Def + "（id " + state.Id + "）");
+                    Log.Warning("[RimWorldCoop] 世界物件创建失败：找不到 def " + state.Def + "（id " + state.Id + "）");
                 return;
             }
             var made = WorldObjectMaker.MakeWorldObject(def);
@@ -204,7 +204,7 @@ internal static class WorldObjectLifecycleSync
             {
                 ApplyFailures++;
                 if (ApplyFailures <= 6)
-                    Log.Warning("[TurboTick] 世界物件创建失败：" + state.Def + "#" + state.Id + " 没有有效地块");
+                    Log.Warning("[RimWorldCoop] 世界物件创建失败：" + state.Def + "#" + state.Id + " 没有有效地块");
                 return;
             }
             Find.WorldObjects.Add(made);
@@ -219,7 +219,7 @@ internal static class WorldObjectLifecycleSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] world object create failed ({state.Id} {state.Def}): "
+                Log.Warning($"[RimWorldCoop] world object create failed ({state.Id} {state.Def}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -244,7 +244,7 @@ internal static class WorldObjectLifecycleSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] world object remove failed (" + id + "): "
+                Log.Warning("[RimWorldCoop] world object remove failed (" + id + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

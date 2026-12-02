@@ -4,7 +4,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Whether the passing-ship channel carries a ship that is not on the map being looked at.
 ///
@@ -40,10 +40,10 @@ internal static class PassingShipProbe
         try
         {
             // An old-format payload: three integer fields, no `m`. The applier must treat it as unparseable.
-            PassingShipSync.Apply(new TurboTick.Networking.ReplicaPassingShips("7:1200:旧格式船"));
+            PassingShipSync.Apply(new RimWorldCoop.Networking.ReplicaPassingShips("7:1200:旧格式船"));
             text.Append("；旧格式条目被跳过（无异常）");
             // And the new shape must not throw when the map does not exist here.
-            PassingShipSync.Apply(new TurboTick.Networking.ReplicaPassingShips("m999999:7:1200:新格式但无此图"));
+            PassingShipSync.Apply(new RimWorldCoop.Networking.ReplicaPassingShips("m999999:7:1200:新格式但无此图"));
             text.Append("；指向不存在地图的条目被跳过（无异常）");
         }
         catch (Exception error)
@@ -115,7 +115,7 @@ internal static class PassingShipProbe
                 .Append("，标记指向不存在的图 ").Append(wrongMap).Append("）");
 
             // Round trip: hand the payload straight back to the real applier and see whether every countdown landed.
-            PassingShipSync.Apply(new TurboTick.Networking.ReplicaPassingShips(payload));
+            PassingShipSync.Apply(new RimWorldCoop.Networking.ReplicaPassingShips(payload));
             var landed = 0;
             var mismatched = 0;
             foreach (var (map, ship, _) in before)

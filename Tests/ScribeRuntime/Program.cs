@@ -6,7 +6,7 @@ using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
-using TurboTick;
+using RimWorldCoop;
 
 internal static class Program
 {
@@ -27,7 +27,7 @@ internal static class Program
     static int Run(string[] args)
     {
         var clock = Stopwatch.StartNew();
-        var harmony = new Harmony("turbotick.scribe.runtime.tests");
+        var harmony = new Harmony("rimworld-coop.scribe.runtime.tests");
         foreach (var name in new[] { "Message", "Warning", "Error" })
             foreach (var m in typeof(Log).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == name && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(string)))
                 harmony.Patch(m, prefix: new HarmonyMethod(typeof(Program), nameof(CaptureLog)));

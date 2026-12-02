@@ -3,7 +3,7 @@ using HarmonyLib;
 using RimWorld.Planet;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The camera's view and the local map selection are presentation state. A shared world must
 /// not choose its simulation interval from either, particularly when the resident has no camera.</summary>

@@ -1,9 +1,9 @@
 ﻿using System;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Classifies a live <c>Thing</c> into the vocabulary the rule table speaks, and answers whether a player may
 /// act on it.

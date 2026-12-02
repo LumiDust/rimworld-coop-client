@@ -4,7 +4,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Records the <c>delta</c> and the failure threshold the construct-finish toil actually used.
 ///
@@ -39,7 +39,7 @@ internal static class ConstructDeltaProbe
             recent.Add(line);
             if (recent.Count > 20) recent.RemoveAt(0);
         }
-        Log.Warning($"[TurboTick 建造] 建造间隔 #{count}：{line}");
+        Log.Warning($"[RimWorldCoop 建造] 建造间隔 #{count}：{line}");
     }
 
     internal static string Summary()

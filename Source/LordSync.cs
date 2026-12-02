@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI.Group;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The counters that live on a <see cref="Lord"/>, for a replica that never ticks one.
 ///
@@ -106,7 +106,7 @@ internal static class LordSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 领主发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 领主发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -157,7 +157,7 @@ internal static class LordSync
         if (fieldCache.TryGetValue((type, name), out var known)) return known;
         var found = HarmonyLib.AccessTools.Field(type, name);
         fieldCache[(type, name)] = found;
-        if (found is null) Log.Warning($"[TurboTick] LordSync 找不到字段 {type.Name}.{name}");
+        if (found is null) Log.Warning($"[RimWorldCoop] LordSync 找不到字段 {type.Name}.{name}");
         return found;
     }
 

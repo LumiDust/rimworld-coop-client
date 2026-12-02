@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
 /// <summary>
 /// Verification for the workshop half of "download the mods this save wants".

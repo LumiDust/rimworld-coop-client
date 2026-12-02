@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Objects coexisting in a shared save must coexist after restoration. Vanilla load spawning
 /// re-applies placement wipe rules, deleting saved filth under pass-through chunks.</summary>

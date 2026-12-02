@@ -1,9 +1,9 @@
 ﻿using System;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Carries the anomaly half of `Difficulty`, which the anomaly settings dialog writes.
 ///
@@ -69,7 +69,7 @@ internal static class DifficultySync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 异象难度发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 异象难度发布失败：" + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -102,7 +102,7 @@ internal static class DifficultySync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] 异象难度应用失败：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 异象难度应用失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

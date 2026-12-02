@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Roofs the host built or removed, applied on a replica through the same <c>RooofGrid.SetRoof</c> the host used.
 ///
@@ -109,7 +109,7 @@ internal static class RoofSync
         {
             RoofFailures++;
             if (RoofFailures <= 6)
-                Log.Warning("[TurboTick] roof apply failed (" + state.Def + " at " + state.Index + "): "
+                Log.Warning("[RimWorldCoop] roof apply failed (" + state.Def + " at " + state.Index + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

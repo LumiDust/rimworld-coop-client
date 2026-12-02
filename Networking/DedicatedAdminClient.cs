@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>Password-authenticated management on the game TCP port, independent of player compatibility and roles.</summary>
 public sealed class DedicatedAdminClient : IAsyncDisposable

@@ -3,7 +3,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Wander destination searches traverse region lists whose ordering can vary across peers.
 /// Seeding wander root selection with the pawn ID and current tick ensures consistent, deterministic

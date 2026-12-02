@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>How long a pawn has been miserable, for a replica whose misery never accumulates.
 ///

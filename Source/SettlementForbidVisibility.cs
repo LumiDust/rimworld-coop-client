@@ -1,10 +1,10 @@
 ﻿using System;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Presents another settlement's things as forbidden to a pawn who may not take them, so vanilla AI avoids them
 /// on its own.
@@ -96,7 +96,7 @@ internal static class SettlementForbidVisibilityPatch
         catch (Exception error)
         {
             // A visibility patch must never change a decision on its own failure: `__result` stays whatever vanilla said.
-            Log.Warning("[TurboTick] 据点禁取失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 据点禁取失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 }

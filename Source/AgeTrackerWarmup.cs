@@ -2,7 +2,7 @@ using System.Reflection;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Warms the life-stage cache after a load, deterministically.
@@ -64,13 +64,13 @@ internal static class AgeTrackerWarmup
                 }
             }
             if (changed > 0 || restored > 0)
-                Log.Message($"[TurboTick] 年龄阶段缓存预热：{warmed} 个 pawn，撤销载入产生的待决议标记 {restored} 个");
+                Log.Message($"[RimWorldCoop] 年龄阶段缓存预热：{warmed} 个 pawn，撤销载入产生的待决议标记 {restored} 个");
             else
-                Log.Message($"[TurboTick] 年龄阶段缓存预热：{warmed} 个 pawn，无载入产生的待决议标记");
+                Log.Message($"[RimWorldCoop] 年龄阶段缓存预热：{warmed} 个 pawn，无载入产生的待决议标记");
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 年龄阶段缓存预热失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 年龄阶段缓存预热失败：" + error.Message);
         }
     }
 

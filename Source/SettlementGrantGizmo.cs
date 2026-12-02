@@ -4,7 +4,7 @@ using JetBrains.Annotations;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Adds the "据点授权" button to any building inside a settlement that the local player owns.
 ///

@@ -3,8 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <AssemblyName>TurboTick</AssemblyName>
-    <RootNamespace>TurboTick</RootNamespace>
+    <AssemblyName>RimWorldCoop</AssemblyName>
+    <RootNamespace>RimWorldCoop</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <OutputPath>..\1.7\Assemblies\</OutputPath>
@@ -23,8 +23,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Networking/TurboTick.Networking.csproj" />
-    <ProjectReference Include="../Simulation/TurboTick.Simulation.csproj" />
+    <ProjectReference Include="../Networking/RimWorldCoop.Networking.csproj" />
+    <ProjectReference Include="../Simulation/RimWorldCoop.Simulation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

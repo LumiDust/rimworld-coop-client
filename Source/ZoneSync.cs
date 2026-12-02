@@ -1,9 +1,9 @@
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Sends the host's zones, and rebuilds them on a display replica.
 ///
@@ -198,7 +198,7 @@ internal static class ZoneSync
             catch (Exception error)
             {
                 if (ZoneApplyFailures++ < 8)
-                    Log.Warning("[TurboTick] 区域注册失败 " + state.Kind + " id=" + state.Id + "：" + error.Message);
+                    Log.Warning("[RimWorldCoop] 区域注册失败 " + state.Kind + " id=" + state.Id + "：" + error.Message);
                 return;
             }
             appliedZones[state.Id] = state.Map;
@@ -230,7 +230,7 @@ internal static class ZoneSync
         catch (Exception error)
         {
             if (ZoneApplyFailures++ < 8)
-                Log.Warning("[TurboTick] 区域创建失败 " + state.Kind + " id=" + state.Id + "：" + error.Message);
+                Log.Warning("[RimWorldCoop] 区域创建失败 " + state.Kind + " id=" + state.Id + "：" + error.Message);
             return null;
         }
     }
@@ -260,7 +260,7 @@ internal static class ZoneSync
         catch (Exception error)
         {
             if (ZoneRebuildMisses++ < 8)
-                Log.Warning("[TurboTick] 区域格子重建失败 id=" + zone.ID + "：" + error.Message);
+                Log.Warning("[RimWorldCoop] 区域格子重建失败 id=" + zone.ID + "：" + error.Message);
         }
     }
 
@@ -343,7 +343,7 @@ internal static class ZoneSync
         catch (Exception error)
         {
             if (ZoneApplyFailures++ < 8)
-                Log.Warning("[TurboTick] 区域设置应用失败 id=" + zone.ID + "：" + error.Message);
+                Log.Warning("[RimWorldCoop] 区域设置应用失败 id=" + zone.ID + "：" + error.Message);
         }
     }
 
@@ -364,7 +364,7 @@ internal static class ZoneSync
         catch (Exception error)
         {
             if (ZoneApplyFailures++ < 8)
-                Log.Warning("[TurboTick] 区域删除失败 id=" + state.Id + "：" + error.Message);
+                Log.Warning("[RimWorldCoop] 区域删除失败 id=" + state.Id + "：" + error.Message);
         }
     }
 

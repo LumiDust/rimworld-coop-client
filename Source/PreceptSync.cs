@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The precept *set* of every ideoligion, and which pawns hold its roles.
 ///
@@ -166,7 +166,7 @@ internal static class PreceptSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] precept publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] precept publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -226,7 +226,7 @@ internal static class PreceptSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] precept apply failed (ideo " + state.Id + "): "
+                Log.Warning("[RimWorldCoop] precept apply failed (ideo " + state.Id + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -331,7 +331,7 @@ internal static class PreceptSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 戒律名字发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 戒律名字发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -369,7 +369,7 @@ internal static class PreceptSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] 戒律名字应用失败 " + state.Def + "：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 戒律名字应用失败 " + state.Def + "：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -451,7 +451,7 @@ internal static class PreceptSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 戒律载荷发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 戒律载荷发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -474,7 +474,7 @@ internal static class PreceptSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 戒律风格读取失败 " + (thing.defName ?? "?") + "：" + error.GetType().Name + ": "
+            Log.Warning("[RimWorldCoop] 戒律风格读取失败 " + (thing.defName ?? "?") + "：" + error.GetType().Name + ": "
                 + error.Message);
             return null;
         }
@@ -548,7 +548,7 @@ internal static class PreceptSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] 戒律载荷应用失败 " + state.Def + "：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop] 戒律载荷应用失败 " + state.Def + "：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

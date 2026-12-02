@@ -4,11 +4,11 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The per-pawn sub-trackers whose counters only their own tick advances, for a replica that never ticks a pawn.
 ///
@@ -152,7 +152,7 @@ internal static class PawnTrackerSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 子追踪器发布失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 子追踪器发布失败：" + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -385,7 +385,7 @@ internal static class PawnTrackerSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] PawnTrackerSync 读 DefMap 失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] PawnTrackerSync 读 DefMap 失败：" + error.GetType().Name + ": " + error.Message);
         }
         return 0;
     }
@@ -603,7 +603,7 @@ internal static class PawnTrackerSync
             // means the field really is gone.
             ;
         fields[(type, name)] = found;
-        if (found is null) Log.Warning($"[TurboTick] PawnTrackerSync 找不到字段 {type.Name}.{name}");
+        if (found is null) Log.Warning($"[RimWorldCoop] PawnTrackerSync 找不到字段 {type.Name}.{name}");
         return found;
     }
 
@@ -632,7 +632,7 @@ internal static class PawnTrackerSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 设置有罪倒计时失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 设置有罪倒计时失败：" + error.GetType().Name + ": " + error.Message);
             return false;
         }
     }
@@ -655,7 +655,7 @@ internal static class PawnTrackerSync
         try { map.GetType().GetProperty("Item", [typeof(TrainableDef)])?.SetValue(map, value, [def]); }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] PawnTrackerSync 写 DefMap 失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] PawnTrackerSync 写 DefMap 失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 
@@ -666,7 +666,7 @@ internal static class PawnTrackerSync
         try { map.GetType().GetProperty("Item", [typeof(TrainableDef)])?.SetValue(map, value, [def]); }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] PawnTrackerSync 写 DefMap 失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] PawnTrackerSync 写 DefMap 失败：" + error.GetType().Name + ": " + error.Message);
         }
     }
 

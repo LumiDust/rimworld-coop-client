@@ -1,6 +1,6 @@
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>
 /// Called only by the game thread. Session policy is never clamped using local preferences.

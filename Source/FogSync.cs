@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Fog of war the host lifted or restored, applied on a replica through the same <c>FogGrid</c> methods.
 ///
@@ -108,7 +108,7 @@ internal static class FogSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] fog apply failed (cell " + state.Index + "): "
+                Log.Warning("[RimWorldCoop] fog apply failed (cell " + state.Index + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

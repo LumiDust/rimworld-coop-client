@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>How much the world moved between a peer's baseline and the moment it could receive frames.
 ///
@@ -68,9 +68,9 @@ internal static class JoinCatchUpAudit
             Recent.Enqueue(sample);
             while (Recent.Count > Keep) Recent.Dequeue();
         }
-        Verse.Log.Message("[TurboTick headless] " + Describe(sample));
+        Verse.Log.Message("[RimWorldCoop headless] " + Describe(sample));
         if (sample.OverThreshold)
-            Verse.Log.Warning("[TurboTick headless] 本次加入的间隙补发超过阈值（合计 " + sample.Total + " > " + TotalThreshold
+            Verse.Log.Warning("[RimWorldCoop headless] 本次加入的间隙补发超过阈值（合计 " + sample.Total + " > " + TotalThreshold
                 + " 或 tick 跨度 " + sample.TickSpan + " > " + TickSpanThreshold + "）：进服后若缺物件/建筑，先查这一段；"
                 + "基线耗时和带宽见同一次 WorldReady 日志");
         return sample;

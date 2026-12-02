@@ -1,4 +1,4 @@
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>One requirement from the save, resolved against what the server actually has.</summary>
 public sealed record SaveModPlanEntry(string Id, string Name, long WorkshopId, SaveModSource Source, SaveModDisposition Disposition,
@@ -92,7 +92,7 @@ public sealed record SaveModPlan(
                 .Select(entry => entry.Id).ToArray();
             if (self.Length > 0)
                 parts.Add("服务端自身缺失：" + string.Join(", ", self)
-                    + "（TurboTick 必须由服务端安装提供，不能在工坊里找一份替代）");
+                    + "（RimWorldCoop 必须由服务端安装提供，不能在工坊里找一份替代）");
             return "存档需要 " + Missing.Count + " 个服务端没有的 mod，拒绝启动。"
                 + string.Join("；", parts);
         }
@@ -183,7 +183,7 @@ public static class SaveModPlanner
                     // Every save a client wrote names this mod; the server is running it. Treating it as
                     // third-party is what fetched a 0.6.1 workshop copy beside the 0.7.1 binary and left the
                     // game to drop one of two directories declaring the same packageId - see
-                    // SaveManifest.TurboTickId. Present means "the thing that is serving you", so it is never
+                    // SaveManifest.RimWorldCoopId. Present means "the thing that is serving you", so it is never
                     // downloaded and never substituted.
                     if (Resolve(id) is { } self)
                     {
@@ -198,7 +198,7 @@ public static class SaveModPlanner
                         missing.Add(id);
                         required.Add(new SaveModPlanEntry(id, mod.Name, mod.SteamId, source,
                             SaveModDisposition.SelfMissing,
-                            "服务端自身缺失（TurboTick 未放进 mods 目录）：这一条工坊下载解决不了，重装服务端 mod"));
+                            "服务端自身缺失（RimWorldCoop 未放进 mods 目录）：这一条工坊下载解决不了，重装服务端 mod"));
                     }
                     break;
                 case SaveModSource.Dlc:

@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace TurboTick.Simulation;
+namespace RimWorldCoop.Simulation;
 
 /// <summary>The policy that decides which discovered <c>Designator</c> types are legal Harmony patch targets.
 ///

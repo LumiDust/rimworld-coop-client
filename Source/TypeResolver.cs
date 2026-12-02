@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using HarmonyLib;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Resolves a type by namespace-qualified name, then by simple name over every loaded assembly.
 ///

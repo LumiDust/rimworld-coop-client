@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimWorldCoop_Prototype>Hosting and joining both connect to a dedicated server first. Once the server grants the host role, select or create a colony and publish it for everyone.</RimWorldCoop_Prototype>
+  <RimWorldCoop_Host>Server address</RimWorldCoop_Host>
+  <RimWorldCoop_Port>TCP port</RimWorldCoop_Port>
+  <RimWorldCoop_Player>Player name</RimWorldCoop_Player>
+  <RimWorldCoop_Connect>Connect / reconnect</RimWorldCoop_Connect>
+  <RimWorldCoop_Disconnect>Leave room</RimWorldCoop_Disconnect>
+  <RimWorldCoop_Fingerprint>Compatibility fingerprint: {0}</RimWorldCoop_Fingerprint>
+  <RimWorldCoop_EnableDesc>In a room, enabled state, multiplier and cap require server confirmation together. Single-player preferences stay local.</RimWorldCoop_EnableDesc>
+  <RimWorldCoop_Multiplier>Extra multiplier: x{0}</RimWorldCoop_Multiplier>
+  <RimWorldCoop_MaxRateCap>Total rate cap: {0}x</RimWorldCoop_MaxRateCap>
+  <RimWorldCoop_ApplyRoom>Submit to server / synchronize room</RimWorldCoop_ApplyRoom>
+  <RimWorldCoop_ApplyLocal>Apply locally</RimWorldCoop_ApplyLocal>
+  <RimWorldCoop_ShowHud>Show multiplayer player panel</RimWorldCoop_ShowHud>
+  <RimWorldCoop_ShowHudDesc>Players, latency, synchronization status and TPS. Click the header to collapse the list.</RimWorldCoop_ShowHudDesc>
+  <RimWorldCoop_CacheSnapshot>Download / resume server snapshot cache</RimWorldCoop_CacheSnapshot>
+  <RimWorldCoop_HudTps>Actual {0} TPS / target {1} TPS</RimWorldCoop_HudTps>
+  <RimWorldCoop_Held>Connection pending / lost: simulation held. Reconnect or leave the room in settings.</RimWorldCoop_Held>
+  <RimWorldCoop_RoomPrototype>Connected to the room. Waiting for the host to share a colony.</RimWorldCoop_RoomPrototype>
+  <RimWorldCoop_Local>Not in a room / local mode</RimWorldCoop_Local>
+  <RimWorldCoop_LowTps>Below target TPS. Adjust the speed through the user or server.</RimWorldCoop_LowTps>
+  <RimWorldCoop_Disable>Disable extra speed</RimWorldCoop_Disable>
+  <RimWorldCoop_EnableShort>Enable extra speed</RimWorldCoop_EnableShort>
+  <RimWorldCoop_StartShared>Publish current colony and start sharing</RimWorldCoop_StartShared>
+  <RimWorldCoop_SharedPlaying>Shared colony - tick {0}</RimWorldCoop_SharedPlaying>
+  <RimWorldCoop_SharedLoading>Shared colony: loading save...</RimWorldCoop_SharedLoading>
+  <RimWorldCoop_SharedFault>Shared colony error: {0}</RimWorldCoop_SharedFault>
+  <RimWorldCoop_Enable>Enable extra multiplier (on by default, synced per room)</RimWorldCoop_Enable>
+  <RimWorldCoop_Diagnostics>Diagnostics (attach when reporting a problem)</RimWorldCoop_Diagnostics>
+  <RimWorldCoop_AutoRecover>Auto-recover after a desync</RimWorldCoop_AutoRecover>
+  <RimWorldCoop_AutoRecoverDesc>Reconnect and catch up from the server checkpoint when divergence is detected. Off shows a notice only.</RimWorldCoop_AutoRecoverDesc>
+  <RimWorldCoop_PauseOnDesync>Pause and ask on a desync</RimWorldCoop_PauseOnDesync>
+  <RimWorldCoop_PauseOnDesyncDesc>Pause the timeline and show a dialog when divergence is detected, so you decide whether to reload the checkpoint. Off applies the setting above immediately.</RimWorldCoop_PauseOnDesyncDesc>
+  <RimWorldCoop_DesyncTitle>Desync detected</RimWorldCoop_DesyncTitle>
+  <RimWorldCoop_DesyncBody>State at tick {0} differs from another player (fields: {1}).\n\nReloading rewinds to the server checkpoint and loses everything since; staying means the two sides drift further apart.</RimWorldCoop_DesyncBody>
+  <RimWorldCoop_DesyncReload>Reload checkpoint</RimWorldCoop_DesyncReload>
+  <RimWorldCoop_DesyncStay>Stay here for now</RimWorldCoop_DesyncStay>
+  <RimWorldCoop_Experimental>Experimental: sync transport loading</RimWorldCoop_Experimental>
+  <RimWorldCoop_ExperimentalDesc>Replicates loading items into transport pods. Not verified in game; off by default.</RimWorldCoop_ExperimentalDesc>
+  <RimWorldCoop_EveryoneTrades>Allow everyone to trade and form caravans (unsynced)</RimWorldCoop_EveryoneTrades>
+  <RimWorldCoop_EveryoneTradesDesc>By default only the host can trade or send out a caravan, keeping silver, goods and colonists consistent. Enabling this lets each player act locally, which can diverge.</RimWorldCoop_EveryoneTradesDesc>
+  <RimWorldCoop_NativeControls>In a room, the game's native pause, normal, fast and superfast buttons and key bindings synchronize by default. One player selects; all peers apply after server confirmation. Single-player keeps vanilla speeds.</RimWorldCoop_NativeControls>
+  <RimWorldCoop_NativeHud>RimWorldCoop · {0} · r{1}</RimWorldCoop_NativeHud>
+  <RimWorldCoop_NativePaused>Paused</RimWorldCoop_NativePaused>
+  <RimWorldCoop_NativeNormal>Normal</RimWorldCoop_NativeNormal>
+  <RimWorldCoop_NativeFast>Fast</RimWorldCoop_NativeFast>
+  <RimWorldCoop_NativeSuperfast>Superfast</RimWorldCoop_NativeSuperfast>
+  <RimWorldCoop_NativeUltrafast>Developer ultrafast</RimWorldCoop_NativeUltrafast>
+  <RimWorldCoop_Multiplayer>Multiplayer</RimWorldCoop_Multiplayer>
+  <RimWorldCoop_OpenLobby>Open multiplayer lobby</RimWorldCoop_OpenLobby>
+  <RimWorldCoop_LobbySubtitle>Build one colony together. Join your friends' world at any time.</RimWorldCoop_LobbySubtitle>
+  <RimWorldCoop_LobbyFooter>RimWorldCoop · RimWorld 1.7 · Native time controls synchronize for everyone</RimWorldCoop_LobbyFooter>
+  <RimWorldCoop_WorldSource>2. Choose your colony</RimWorldCoop_WorldSource>
+  <RimWorldCoop_CurrentColony>Use current colony</RimWorldCoop_CurrentColony>
+  <RimWorldCoop_CurrentColonyDesc>Share the colony you are playing with friends.</RimWorldCoop_CurrentColonyDesc>
+  <RimWorldCoop_NewColony>New colony</RimWorldCoop_NewColony>
+  <RimWorldCoop_NewColonyDesc>Choose a scenario, world and colonists, then publish to the dedicated server.</RimWorldCoop_NewColonyDesc>
+  <RimWorldCoop_ExistingSaves>Saved colonies</RimWorldCoop_ExistingSaves>
+  <RimWorldCoop_Refresh>Refresh</RimWorldCoop_Refresh>
+  <RimWorldCoop_SearchSaves>Type a save name to filter</RimWorldCoop_SearchSaves>
+  <RimWorldCoop_NoSaves>No matching saves. You can create a new colony.</RimWorldCoop_NoSaves>
+  <RimWorldCoop_RoomSettings>Room settings</RimWorldCoop_RoomSettings>
+  <RimWorldCoop_ConnectStep>1. Connect to the dedicated server</RimWorldCoop_ConnectStep>
+  <RimWorldCoop_ConnectToServer>Connect and enter</RimWorldCoop_ConnectToServer>
+  <RimWorldCoop_DeployColony>+ Deploy a colony</RimWorldCoop_DeployColony>
+  <RimWorldCoop_ConnectGuideTitle>The server drives every frame</RimWorldCoop_ConnectGuideTitle>
+  <RimWorldCoop_ConnectGuideStep1>Enter the dedicated server's address, port and your player name.</RimWorldCoop_ConnectGuideStep1>
+  <RimWorldCoop_ConnectGuideStep2>Connecting downloads the server's save and catches up automatically; this game only renders, it never simulates the world.</RimWorldCoop_ConnectGuideStep2>
+  <RimWorldCoop_ConnectGuideStep3>To replace the colony, use Deploy a colony to hand a local save or a new colony to the server.</RimWorldCoop_ConnectGuideStep3>
+  <RimWorldCoop_DedicatedConnected>Server connected · authority</RimWorldCoop_DedicatedConnected>
+  <RimWorldCoop_HostSaveGuide>The server accepted your deployment request.\n\nSelect a save or create a colony, then it uploads to this server for everyone to load.</RimWorldCoop_HostSaveGuide>
+  <RimWorldCoop_HostConnectFirst>Connect to the dedicated server before deploying a colony.</RimWorldCoop_HostConnectFirst>
+  <RimWorldCoop_HostConnectionLost>The connection or deployment permission changed. Save publication has stopped; reconnect to the server.</RimWorldCoop_HostConnectionLost>
+  <RimWorldCoop_HostRoleReady>The server accepted your deployment request. Select a save or create a colony.</RimWorldCoop_HostRoleReady>
+  <RimWorldCoop_HostOccupied>Another player currently holds deployment rights on this server. Try again after they disconnect.</RimWorldCoop_HostOccupied>
+  <RimWorldCoop_ConnectionFailed>Dedicated server connection did not complete: {0}</RimWorldCoop_ConnectionFailed>
+  <RimWorldCoop_ServerWorldContinues>The server already has a shared colony. Continuing its saved world.</RimWorldCoop_ServerWorldContinues>
+  <RimWorldCoop_DedicatedRoomAddress>Dedicated server: {0}</RimWorldCoop_DedicatedRoomAddress>
+  <RimWorldCoop_CreateAndHost>Deploy a new colony</RimWorldCoop_CreateAndHost>
+  <RimWorldCoop_StartHosting>Deploy the selected colony</RimWorldCoop_StartHosting>
+  <RimWorldCoop_PreparingRoom>Preparing your room</RimWorldCoop_PreparingRoom>
+  <RimWorldCoop_RoomTitle>Multiplayer room</RimWorldCoop_RoomTitle>
+  <RimWorldCoop_CopyPort>Copy address and port</RimWorldCoop_CopyPort>
+  <RimWorldCoop_BackToGame>Back to game</RimWorldCoop_BackToGame>
+  <RimWorldCoop_WaitForHost>Connected to the server. Waiting for a shared colony; it loads automatically once ready.</RimWorldCoop_WaitForHost>
+  <RimWorldCoop_InvalidPort>Enter a port between 1 and 65535.</RimWorldCoop_InvalidPort>
+  <RimWorldCoop_InvalidName>Enter a player name with 1 to 32 printable characters.</RimWorldCoop_InvalidName>
+  <RimWorldCoop_InvalidHost>Enter a server address.</RimWorldCoop_InvalidHost>
+  <RimWorldCoop_ChooseSave>Select a saved colony or create a new one.</RimWorldCoop_ChooseSave>
+  <RimWorldCoop_HostCreating>Complete the native new-colony setup to deploy it automatically.</RimWorldCoop_HostCreating>
+  <RimWorldCoop_HostLoading>Loading the selected colony, then deploying it automatically.</RimWorldCoop_HostLoading>
+  <RimWorldCoop_HostConnecting>Connecting to the dedicated server and requesting deployment rights...</RimWorldCoop_HostConnecting>
+  <RimWorldCoop_HostPublishing>Publishing the shared save. The game will open automatically...</RimWorldCoop_HostPublishing>
+  <RimWorldCoop_HostReady>The shared colony is ready. Friends can join now.</RimWorldCoop_HostReady>
+  <RimWorldCoop_HostCancelled>Deployment cancelled.</RimWorldCoop_HostCancelled>
+  <RimWorldCoop_HostFailed>Room setup did not complete: {0}</RimWorldCoop_HostFailed>
+  <RimWorldCoop_HostPatchesMissing>Required synchronization patches are not ready. Check diagnostics.</RimWorldCoop_HostPatchesMissing>
+  <RimWorldCoop_ShowPlayerCursors>Show other players' pointers</RimWorldCoop_ShowPlayerCursors>
+  <RimWorldCoop_ShowPlayerCursorsDesc>Display colored pointers and names on the same map, independently of the multiplayer panel.</RimWorldCoop_ShowPlayerCursorsDesc>
+  <RimWorldCoop_HudTitle>Multiplayer · {0} players</RimWorldCoop_HudTitle>
+  <RimWorldCoop_HudExpand>Show players</RimWorldCoop_HudExpand>
+  <RimWorldCoop_HudCollapse>Hide players</RimWorldCoop_HudCollapse>
+  <RimWorldCoop_HudLatency>{0} ms</RimWorldCoop_HudLatency>
+  <RimWorldCoop_HudLatencyUnknown>Measuring latency</RimWorldCoop_HudLatencyUnknown>
+  <RimWorldCoop_HudYou>You</RimWorldCoop_HudYou>
+  <RimWorldCoop_HudCanCommand>Can command</RimWorldCoop_HudCanCommand>
+  <RimWorldCoop_HudViewOnly>View only</RimWorldCoop_HudViewOnly>
+  <RimWorldCoop_HudLobby>In lobby</RimWorldCoop_HudLobby>
+  <RimWorldCoop_HudSynced>In sync · tick {0}</RimWorldCoop_HudSynced>
+  <RimWorldCoop_HudSyncing>Synchronizing world</RimWorldCoop_HudSyncing>
+  <RimWorldCoop_HudFaulted>Sync suspended</RimWorldCoop_HudFaulted>
+  <RimWorldCoop_HudAway>Away from map</RimWorldCoop_HudAway>
+  <RimWorldCoop_HudCursorHidden>Pointer hidden</RimWorldCoop_HudCursorHidden>
+  <RimWorldCoop_HudOtherMap>Another map</RimWorldCoop_HudOtherMap>
+  <RimWorldCoop_HudStale>Waiting for presence</RimWorldCoop_HudStale>
+  <RimWorldCoop_HudPlayers>Players</RimWorldCoop_HudPlayers>
+  <RimWorldCoop_HudRoom>Room</RimWorldCoop_HudRoom>
+  <RimWorldCoop_HudOnMap>On map</RimWorldCoop_HudOnMap>
+  <!-- Server refusals: these used to exist only in the coordinator's console -->
+  <RimWorldCoop_NoticeRateLimited>That action was too large for the server to accept as one step; it was refused. Split the bulk action into a few smaller ones.</RimWorldCoop_NoticeRateLimited>
+  <RimWorldCoop_NoticeUnknownCommand>This action is not part of the shared action set, so it was not sent to the other players.</RimWorldCoop_NoticeUnknownCommand>
+  <RimWorldCoop_NoticeNotPlaying>The shared colony is not running; this action was not sent.</RimWorldCoop_NoticeNotPlaying>
+  <RimWorldCoop_NoticeInvalidCommand>The action payload was invalid; nothing was sent to the other players.</RimWorldCoop_NoticeInvalidCommand>
+  <RimWorldCoop_NoticeSimulationReadOnly>The simulation process does not issue player actions.</RimWorldCoop_NoticeSimulationReadOnly>
+  <RimWorldCoop_NoticeOther>The server refused this action: {0}</RimWorldCoop_NoticeOther>
+  <RimWorldCoop_NoticeFolded>({0} more of the same were suppressed)</RimWorldCoop_NoticeFolded>
+  <RimWorldCoop_HudRefused>Refused: {0}</RimWorldCoop_HudRefused>
+  <RimWorldCoop_HudBehind>{0} ticks behind · catching up</RimWorldCoop_HudBehind>
+  <RimWorldCoop_HudBehindCheckpoint>{0} ticks behind · reload from checkpoint advised</RimWorldCoop_HudBehindCheckpoint>
+  <RimWorldCoop_HudTooltipSync>Server tick {0} · local tick {1} · behind {2}</RimWorldCoop_HudTooltipSync>
+  <RimWorldCoop_ManageServer>Manage server</RimWorldCoop_ManageServer>
+  <RimWorldCoop_AdminGuide>Use the server administration password to check its status or archive and restart. This remains available when the normal connection fails because game versions or mods differ.</RimWorldCoop_AdminGuide>
+  <RimWorldCoop_AdminPassword>Administration password</RimWorldCoop_AdminPassword>
+  <RimWorldCoop_AdminCredentialsChanged>Authenticate this server. The password stays in this window only and is cleared when you close it.</RimWorldCoop_AdminCredentialsChanged>
+  <RimWorldCoop_AdminAuthenticate>Authenticate password</RimWorldCoop_AdminAuthenticate>
+  <RimWorldCoop_AdminRetry>Authenticate / retry</RimWorldCoop_AdminRetry>
+  <RimWorldCoop_AdminRefresh>Refresh server status</RimWorldCoop_AdminRefresh>
+  <RimWorldCoop_AdminWorldRunning>A colony is currently running</RimWorldCoop_AdminWorldRunning>
+  <RimWorldCoop_AdminWorldEmpty>No colony is currently running</RimWorldCoop_AdminWorldEmpty>
+  <RimWorldCoop_AdminTickPlayers>Progress: tick {0} · Online: {1} players</RimWorldCoop_AdminTickPlayers>
+  <RimWorldCoop_AdminVersion>Game version: {0}</RimWorldCoop_AdminVersion>
+  <RimWorldCoop_AdminFingerprint>Mod fingerprint: {0}</RimWorldCoop_AdminFingerprint>
+  <RimWorldCoop_AdminReset>Archive colony and restart</RimWorldCoop_AdminReset>
+  <RimWorldCoop_AdminUnauthenticated>Enter the address, port and administration password, then authenticate to view the server status and restart its colony.</RimWorldCoop_AdminUnauthenticated>
+  <RimWorldCoop_AdminConnecting>Authenticating password and reading server status...</RimWorldCoop_AdminConnecting>
+  <RimWorldCoop_AdminAuthenticated>Administration password accepted. Let all players know before restarting.</RimWorldCoop_AdminAuthenticated>
+  <RimWorldCoop_AdminRefreshing>Refreshing server status...</RimWorldCoop_AdminRefreshing>
+  <RimWorldCoop_AdminConfirmReset>Archive and restart server {0}?\n\nThe old colony will be archived and every online player will be disconnected. The server will use your currently enabled game version, DLC and mod combination.\n\nThis client will return to the main-menu multiplayer lobby. Save any local single-player progress you want to keep first. You will reconnect and request the host role, then choose a saved colony or create a new one.</RimWorldCoop_AdminConfirmReset>
+  <RimWorldCoop_AdminResetting>Checking current game content, archiving and restarting. Please wait...</RimWorldCoop_AdminResetting>
+  <RimWorldCoop_AdminResetComplete>Server archived and restarted. Once the host role is granted, choose a saved colony or create a new one.</RimWorldCoop_AdminResetComplete>
+  <RimWorldCoop_AdminManifestFailed>Could not read the current game and mod information. Check the active mod configuration and retry.</RimWorldCoop_AdminManifestFailed>
+  <RimWorldCoop_AdminCancelled>The room connection changed and this administration operation was cancelled. Authenticate the intended server again.</RimWorldCoop_AdminCancelled>
+  <RimWorldCoop_AdminRateLimited>Too many administration authentication attempts. Wait a moment, then authenticate again.</RimWorldCoop_AdminRateLimited>
+  <RimWorldCoop_AdminDisabled>Password administration is not enabled on this server. Ask its maintainer to set an administration password, then retry.</RimWorldCoop_AdminDisabled>
+  <RimWorldCoop_AdminAuthenticationFailed>The administration password is incorrect. Check it and authenticate again.</RimWorldCoop_AdminAuthenticationFailed>
+  <RimWorldCoop_AdminUnsupported>This server version does not support this management window yet. Ask its maintainer to update the server, then retry.</RimWorldCoop_AdminUnsupported>
+  <RimWorldCoop_AdminTimeout>The server response timed out. Authenticate and refresh its status to check the archive result before retrying.</RimWorldCoop_AdminTimeout>
+  <RimWorldCoop_AdminConnectionFailed>The administration connection was interrupted or did not complete. Check the address, port and server, then retry. Older servers may need an update.</RimWorldCoop_AdminConnectionFailed>
+  <RimWorldCoop_AdminUnknown>Not set yet</RimWorldCoop_AdminUnknown>
+  <RimWorldCoop_RoomDisconnected>Room disconnected</RimWorldCoop_RoomDisconnected>
+  <RimWorldCoop_NotConnected>Not connected</RimWorldCoop_NotConnected>
+  <RimWorldCoop_RoomDisconnectedGuide>You are not connected to this room. Reconnect, or use Manage server above to check and restart the server.</RimWorldCoop_RoomDisconnectedGuide>
+  <RimWorldCoop_RoomConnecting>Connecting to the dedicated server. Please wait...</RimWorldCoop_RoomConnecting>
+  <RimWorldCoop_FingerprintMismatch>The dedicated server refused this client: the mod contents, load order or mod settings differ.
+Local fingerprint: {0}
+Per-file manifest: {1}
+Diff that file against the host's copy to name the exact mod and file. Common causes: both the workshop and a local copy of the same mod are installed (the packageId gains a _steam suffix), a different Harmony build, or a mod the other side does not have.</RimWorldCoop_FingerprintMismatch>
+  <RimWorldCoop_ModSync_Title>Mods differ: {0} missing, {1} extra, {2} out of order</RimWorldCoop_ModSync_Title>
+  <RimWorldCoop_ModSync_Clean>Your mod list matches the server.</RimWorldCoop_ModSync_Clean>
+  <RimWorldCoop_ModSync_Missing>The server has these and you do not ({0}):</RimWorldCoop_ModSync_Missing>
+  <RimWorldCoop_ModSync_Extra>You have these and the server does not ({0}):</RimWorldCoop_ModSync_Extra>
+  <RimWorldCoop_ModSync_Order>Both sides have these but in a different order ({0}):</RimWorldCoop_ModSync_Order>
+  <RimWorldCoop_ModSync_ServerOrder>The server's full load order ({0}):</RimWorldCoop_ModSync_ServerOrder>
+  <RimWorldCoop_ModSync_Open>open the workshop page</RimWorldCoop_ModSync_Open>
+  <RimWorldCoop_ModSync_NoWorkshop>not a workshop mod, install it manually</RimWorldCoop_ModSync_NoWorkshop>
+  <RimWorldCoop_ModSync_Subscribe>Subscribe to the missing mods</RimWorldCoop_ModSync_Subscribe>
+  <RimWorldCoop_ModSync_Reorder>Copy the server's load order</RimWorldCoop_ModSync_Reorder>
+  <RimWorldCoop_ModSync_ReorderDone>Written to ModsConfig.xml; restart the game to apply.</RimWorldCoop_ModSync_ReorderDone>
+  <RimWorldCoop_ModSync_OpenedPages>Opened {0} workshop pages. Subscribe, then restart the game.</RimWorldCoop_ModSync_OpenedPages>
+  <RimWorldCoop_ModSync_NoWorkshopPages>None of the missing mods has a workshop page; install them manually.</RimWorldCoop_ModSync_NoWorkshopPages>
+  <!-- Mod verification table: one row per mod, each with its own verdict. Short column labels and verdicts; the
+       sentence that explains what to do lives in the tooltip. -->
+  <RimWorldCoop_ModCheck_ColumnName>Mod</RimWorldCoop_ModCheck_ColumnName>
+  <RimWorldCoop_ModCheck_ColumnRoom>Room #</RimWorldCoop_ModCheck_ColumnRoom>
+  <RimWorldCoop_ModCheck_ColumnLocal>Local #</RimWorldCoop_ModCheck_ColumnLocal>
+  <RimWorldCoop_ModCheck_ColumnVerdict>Verdict</RimWorldCoop_ModCheck_ColumnVerdict>
+  <RimWorldCoop_ModCheck_Ok>OK</RimWorldCoop_ModCheck_Ok>
+  <RimWorldCoop_ModCheck_Missing>Missing · install</RimWorldCoop_ModCheck_Missing>
+  <RimWorldCoop_ModCheck_Extra>Extra · disable</RimWorldCoop_ModCheck_Extra>
+  <RimWorldCoop_ModCheck_Version>Wrong build · update</RimWorldCoop_ModCheck_Version>
+  <RimWorldCoop_ModCheck_Order>Wrong order · reorder</RimWorldCoop_ModCheck_Order>
+  <RimWorldCoop_ModCheck_MissingHint>The room runs it, this machine does not have it loaded. Use the button on the right to open its workshop page, then restart.</RimWorldCoop_ModCheck_MissingHint>
+  <RimWorldCoop_ModCheck_ExtraHint>This machine loads it, the room does not. Disable it before joining or the simulation will not match.</RimWorldCoop_ModCheck_ExtraHint>
+  <RimWorldCoop_ModCheck_VersionHint>Both sides have this mod but their About.xml &lt;modVersion&gt; differs. The usual cause is an old build kept locally, or subscribing to both a workshop copy and a local copy. Match the room's version and rejoin.</RimWorldCoop_ModCheck_VersionHint>
+  <RimWorldCoop_ModCheck_OrderHint>Both sides have it, same version, only the load position differs. Use "sync load order" below to fix all of them at once.</RimWorldCoop_ModCheck_OrderHint>
+  <RimWorldCoop_ModCheck_Versions>Version: room {0} · local {1}</RimWorldCoop_ModCheck_Versions>
+  <RimWorldCoop_ModCheck_Undeclared>(not declared)</RimWorldCoop_ModCheck_Undeclared>
+  <RimWorldCoop_ModCheck_Unknown>unknown</RimWorldCoop_ModCheck_Unknown>
+  <RimWorldCoop_ModCheck_GameVersions>Game version: room {0} · local {1}</RimWorldCoop_ModCheck_GameVersions>
+  <RimWorldCoop_ModCheck_GameVersionDiffers>← differs</RimWorldCoop_ModCheck_GameVersionDiffers>
+  <RimWorldCoop_ModCheck_AllOk>{0} mods, all match</RimWorldCoop_ModCheck_AllOk>
+  <RimWorldCoop_ModCheck_Summary>{0} mods: {1}; the other {2} match</RimWorldCoop_ModCheck_Summary>
+  <RimWorldCoop_ModCheck_CountMissing>missing {0}</RimWorldCoop_ModCheck_CountMissing>
+  <RimWorldCoop_ModCheck_CountVersion>wrong build {0}</RimWorldCoop_ModCheck_CountVersion>
+  <RimWorldCoop_ModCheck_Content>files differ</RimWorldCoop_ModCheck_Content>
+  <RimWorldCoop_ModCheck_CountContent>files differ {0}</RimWorldCoop_ModCheck_CountContent>
+  <RimWorldCoop_ModCheck_ContentHint>Both sides have this mod with the same version and the same position, but the files themselves differ: a hand-patched dll, a half-downloaded workshop item, or a beta build. Delete the local copy and resubscribe (or copy the room's copy over).</RimWorldCoop_ModCheck_ContentHint>
+  <RimWorldCoop_ModCheck_RoomIsOlder>The room's copy is older: room {0}, local {1}. The server holds the stale build and needs updating.</RimWorldCoop_ModCheck_RoomIsOlder>
+  <RimWorldCoop_ModCheck_LocalIsOlder>The local copy is older: room {0}, local {1}. This machine needs the update, usually because the workshop item was updated but never re-downloaded.</RimWorldCoop_ModCheck_LocalIsOlder>
+  <RimWorldCoop_ModCheck_RoomVersionOlder>The room's &lt;modVersion&gt; is the older one. The server has to update this mod before a client on the newer build can join.</RimWorldCoop_ModCheck_RoomVersionOlder>
+  <RimWorldCoop_ModCheck_LocalVersionOlder>This machine's &lt;modVersion&gt; is the older one. Update the mod here - if the game also has a workshop copy, the local folder is what it loaded.</RimWorldCoop_ModCheck_LocalVersionOlder>
+  <RimWorldCoop_ModCheck_UpdatedSinceLaunch>{0} mods were updated since the last launch: {1}. If the room worked minutes ago and refuses now, this is usually why.</RimWorldCoop_ModCheck_UpdatedSinceLaunch>
+  <RimWorldCoop_ModCheck_RoomOlderMark>room older {0}</RimWorldCoop_ModCheck_RoomOlderMark>
+  <RimWorldCoop_ModCheck_LocalOlderMark>local older {0}</RimWorldCoop_ModCheck_LocalOlderMark>
+  <RimWorldCoop_ModCheck_CountOrder>wrong order {0}</RimWorldCoop_ModCheck_CountOrder>
+  <RimWorldCoop_ModCheck_CountExtra>extra {0}</RimWorldCoop_ModCheck_CountExtra>
+  <RimWorldCoop_ModCheck_Close>Close</RimWorldCoop_ModCheck_Close>
+  <RimWorldCoop_ModMismatchDetail>Mods differ: {0}. The sync window is open.</RimWorldCoop_ModMismatchDetail>
+</LanguageData>
+

@@ -3,7 +3,7 @@ using HarmonyLib;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Heals absolute tick stamps that a backwards clock jump already pushed into the future.
 ///
@@ -67,13 +67,13 @@ internal static class TickStampRepair
                 }
             }
             if (RepairedJobs > 0 || RepairedPathers > 0)
-                Log.Warning($"[TurboTick] 时间戳修复：作业 {RepairedJobs} 个、路径 {RepairedPathers} 个，"
+                Log.Warning($"[RimWorldCoop] 时间戳修复：作业 {RepairedJobs} 个、路径 {RepairedPathers} 个，"
                     + $"最远的未来戳比当前多 {WorstFutureStamp} tick（当前 {now}）。"
                     + "此前它们让工作永不结束、移动永久停止。");
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 时间戳修复失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 时间戳修复失败：" + error.Message);
         }
     }
 
@@ -124,7 +124,7 @@ internal static class TickStampRepair
 /// <summary>Runs the repair once the world is in the game, on the game thread, before anything reads those stamps.
 ///
 /// <para>Hooked on <c>Root.Update</c>'s existing pump rather than on load, because a load can finish in a frame where
-/// no other TurboTick component is scheduled yet, and the freeze it prevents is invisible until several hundred ticks
+/// no other RimWorldCoop component is scheduled yet, and the freeze it prevents is invisible until several hundred ticks
 /// later.</para></summary>
 [HarmonyPatch(typeof(Root), nameof(Root.Update))]
 internal static class TickStampRepairPatch

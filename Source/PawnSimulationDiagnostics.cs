@@ -5,7 +5,7 @@ using HarmonyLib;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Opt-in snapshots of the first pawn/path/job stages after a checkpoint. All getters are
 /// observational; this never claims/resolves a PathRequest or advances a PawnPath cursor.</summary>

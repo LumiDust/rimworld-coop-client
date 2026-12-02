@@ -2,7 +2,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Records how many values the shared random stream has drawn at fixed points of one tick, so a divergence can
@@ -59,7 +59,7 @@ internal static class TickStageBoundaryPatch
 {
     private static void Prefix()
     {
-        // One-variable experiment: with TURBOTICK_REACH_CLEAR_EVERY=1 the reachability cache is cleared before every
+        // One-variable experiment: with RWCOOP_REACH_CLEAR_EVERY=1 the reachability cache is cleared before every
         // tick. Safe by construction (it only forces recomputation), so a drop in divergence rate is evidence for
         // the stale-cache hypothesis and no change is evidence against it.
         if (ReachProbe.ClearEveryTick) ReachProbe.ClearAll();

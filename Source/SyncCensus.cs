@@ -8,7 +8,7 @@ using RimWorld.Planet;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>A live census of the state a replica cannot derive, cross-referenced against the counters each channel keeps.
 ///
@@ -528,7 +528,7 @@ internal static class SyncCensus
                 $"{withPoints} 个有成长点（可成长 {eligible} 个）/ {demanding} 个有逆转要求（已过期 {overdue}）/ 样本 {sample}",
                 "PawnAgeSync(growthPoints/逆转倒计时)"));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 成长普查失败：" + error.GetType().Name); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 成长普查失败：" + error.GetType().Name); }
         // Misery counters, with how many pawns are past the 2000-tick gate that arms a random break. "0 armed" on a happy
         // colony is correct and says nothing about the channel; the armed count is the number that would move.
         var armed = 0;
@@ -603,7 +603,7 @@ internal static class SyncCensus
                 ? "0 个领主（全图没有集会 / 仪式 / 围攻）"
                 : $"{lordCount} 个领主 / 样本 {lordSample}", "LordManager.lords"));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 领主普查失败：" + error.GetType().Name); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 领主普查失败：" + error.GetType().Name); }
 
         // `Pawn_StanceTracker.curStance` starts as `Stance_Mobile` and only its own tick replaces it, so a replica never
         // aims its weapon and never faces its target. Printed with the remaining ticks and the focus target, because
@@ -660,7 +660,7 @@ internal static class SyncCensus
                         if (fire.fireSize > 0.1001f) grown++;
                     }
             }
-            catch (Exception error) { Log.Warning("[TurboTick] 火情普查失败：" + error.GetType().Name); }
+            catch (Exception error) { Log.Warning("[RimWorldCoop] 火情普查失败：" + error.GetType().Name); }
             rows.Add(new Row("火情", $"{fires} 处燃烧（超出初始大小 {grown} 处，最大 {biggest:0.00}）",
                 "DiffThings.FireSlot"));
             // The count above proves a fire exists; this proves the number that matters is inside the payload that
@@ -714,7 +714,7 @@ internal static class SyncCensus
                 + $" / 副本写入 {SharedActions.BillApply} 次（本端读数为 0 属正常：这是接收端计数）",
                 "ScribeBridge.Save(Building_WorkTable)"));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 配方普查失败：" + error.GetType().Name); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 配方普查失败：" + error.GetType().Name); }
         }
 
         // Skyfallers, with the number that decides how high they are drawn. `Position` is the landing cell and never
@@ -739,7 +739,7 @@ internal static class SyncCensus
                 ? "0 个在坠落（没有空投舱或残骸在下落）"
                 : $"{falling} 个在坠落 / 样本 {fallSample}", "DiffThings.FallSlot"));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 坠落物普查失败：" + error.GetType().Name); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 坠落物普查失败：" + error.GetType().Name); }
 
         // Projectiles, with the numbers that decide where they are drawn. `DrawPos` is `ExactPosition`, computed from
         // origin, destination and ticksToImpact - not from `Position` - so a census that only counted projectiles would
@@ -764,7 +764,7 @@ internal static class SyncCensus
                 ? "0 个在飞（没有投射物在空中）"
                 : $"{inFlight} 个在飞 / 样本 {sample}", "DiffThings.FlightSlot"));
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 飞行物普查失败：" + error.GetType().Name); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 飞行物普查失败：" + error.GetType().Name); }
         // World objects are not map things: they live in `Find.WorldObjects`, have a `Tile` and move through
         // `Caravan_PathFollower.TryEnterNextPathTile` on an interval tick a replica never runs. Counted before deciding the
         // shape, because a caravan's position is what the world map draws and the colony panel lists.

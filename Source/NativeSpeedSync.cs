@@ -1,10 +1,10 @@
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
-using static TurboTick.TurboTickSettings;
+using static RimWorldCoop.RimWorldCoopSettings;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The vanilla controls remain the only speed UI. Requests wait for the server, then all peers
 /// update the same native field. ForcePaused/TimeSlower still belong to the game.</summary>
@@ -24,11 +24,11 @@ public static class NativeSpeedSync
     public static void ExitControls() => --controlsDepth;
     public static string Label => T((Find.TickManager?.CurTimeSpeed ?? TimeSpeed.Normal) switch
     {
-        TimeSpeed.Paused => "TurboTick_NativePaused",
-        TimeSpeed.Fast => "TurboTick_NativeFast",
-        TimeSpeed.Superfast => "TurboTick_NativeSuperfast",
-        TimeSpeed.Ultrafast => "TurboTick_NativeUltrafast",
-        _ => "TurboTick_NativeNormal"
+        TimeSpeed.Paused => "RimWorldCoop_NativePaused",
+        TimeSpeed.Fast => "RimWorldCoop_NativeFast",
+        TimeSpeed.Superfast => "RimWorldCoop_NativeSuperfast",
+        TimeSpeed.Ultrafast => "RimWorldCoop_NativeUltrafast",
+        _ => "RimWorldCoop_NativeNormal"
     });
 
     public static bool BeforeSet(TickManager manager, TimeSpeed speed)
@@ -136,17 +136,17 @@ public static class NativeSpeedSync
 
     private static void Record(string text)
     {
-        Log.Message("[TurboTick] " + text);
+        Log.Message("[RimWorldCoop] " + text);
         // Waylith's Player.log is shared between processes even with different savedatafolder options.
         // Keep this small event journal in the actual profile so dual-client evidence cannot overwrite itself.
         try
         {
-            var directory = Path.Combine(GenFilePaths.SaveDataFolderPath, "TurboTick");
+            var directory = Path.Combine(GenFilePaths.SaveDataFolderPath, "RimWorldCoop");
             Directory.CreateDirectory(directory);
             File.AppendAllText(Path.Combine(directory, "native-speed.log"), $"{DateTime.UtcNow:O} {text}{Environment.NewLine}");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        { Log.Warning("[TurboTick] Native speed journal: " + error.Message); }
+        { Log.Warning("[RimWorldCoop] Native speed journal: " + error.Message); }
     }
 
     public static void Reset()

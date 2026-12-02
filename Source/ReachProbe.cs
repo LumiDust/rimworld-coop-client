@@ -2,7 +2,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// A one-variable experiment: clear the reachability cache every tick and see whether the divergences go away.
@@ -22,12 +22,12 @@ namespace TurboTick;
 /// cache hypothesis is supported and the real fix is to find which side misses an invalidation. If it does not, the
 /// hypothesis is dead and the difference is in the region graph itself, which is a much more serious finding.
 ///
-/// Off unless <c>TURBOTICK_REACH_CLEAR_EVERY=1</c>.
+/// Off unless <c>RWCOOP_REACH_CLEAR_EVERY=1</c>.
 /// </summary>
 internal static class ReachProbe
 {
     internal static readonly bool ClearEveryTick =
-        Environment.GetEnvironmentVariable("TURBOTICK_REACH_CLEAR_EVERY") == "1";
+        Environment.GetEnvironmentVariable("RWCOOP_REACH_CLEAR_EVERY") == "1";
 
     internal static void ClearAll()
     {

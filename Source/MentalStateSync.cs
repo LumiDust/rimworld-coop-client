@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>A pawn's mental break, shown on a replica that never breaks down.
 ///
@@ -84,7 +84,7 @@ internal static class MentalStateSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] mental state publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] mental state publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -151,7 +151,7 @@ internal static class MentalStateSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] mental state apply failed (pawn " + state.Pawn + "): "
+                Log.Warning("[RimWorldCoop] mental state apply failed (pawn " + state.Pawn + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

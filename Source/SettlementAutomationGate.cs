@@ -2,7 +2,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Keeps the colony's automation inside its own territory: auto-rebuild and auto-roofing, which have no actor
 /// pawn to gate.
@@ -51,7 +51,7 @@ internal static class SettlementAutomationGate
         {
             // A gate that throws must not stop a build the player expects; the ownership layer is the extra condition,
             // not the reason a wall gets rebuilt.
-            Log.Warning("[TurboTick] 自动重建闸门失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 自动重建闸门失败：" + error.GetType().Name + ": " + error.Message);
             return true;
         }
     }
@@ -93,7 +93,7 @@ internal static class SettlementAutoRoofGate
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 自动铺顶闸门失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 自动铺顶闸门失败：" + error.GetType().Name + ": " + error.Message);
             return true;
         }
     }

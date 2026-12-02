@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>determinism-scan</AssemblyName>
-    <RootNamespace>TurboTick.DeterminismScan</RootNamespace>
+    <RootNamespace>RimWorldCoop.DeterminismScan</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
 </Project>

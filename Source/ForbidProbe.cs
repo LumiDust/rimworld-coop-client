@@ -4,16 +4,16 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Two probes around the forbidden flag, both off unless an environment variable names a start tick.
 ///
-/// <para><c>TURBOTICK_PROBE_FORBID</c> (authority) writes the backing field on a handful of hauled items so the frame
+/// <para><c>RWCOOP_PROBE_FORBID</c> (authority) writes the backing field on a handful of hauled items so the frame
 /// path that carries the flag can be measured end to end. It runs on the authority on purpose: the flag only proves
 /// anything if it travels through a frame, and a flip done on the replica would test the replica against itself.</para>
 ///
-/// <para><c>TURBOTICK_PROBE_UNFORBID</c> (replica) does the opposite and is the interesting one: it calls the real
+/// <para><c>RWCOOP_PROBE_UNFORBID</c> (replica) does the opposite and is the interesting one: it calls the real
 /// <c>ForbidUtility.SetForbidden(false)</c>, which is the same entry point the U key uses. That path is patched by the
 /// capture prefix, so the call is either turned into a command (and the flag changes only after the authority sends it
 /// back) or refused by the gate. Either outcome is a measurement; what it removes is the need for a human to press a
@@ -32,15 +32,15 @@ namespace TurboTick;
 internal static class ForbidProbe
 {
     private static readonly int StartTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_FORBID"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_FORBID"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var start) ? start : -1;
 
     private static readonly int Gap = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_FORBID_GAP"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_FORBID_GAP"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var gap) && gap > 0 ? gap : 120;
 
     private static readonly int UnforbidStart = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_UNFORBID"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_UNFORBID"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var unforbidStart) ? unforbidStart : -1;
 
     /// <summary>How many stacks one round touches. Small enough to stay off the budget, large enough that "one item
@@ -136,10 +136,10 @@ internal static class ForbidProbe
                 if (value) nowForbidden++;
             }
 
-            Log.Message($"[TurboTick probe] 禁止探针 tick={now} 翻转 {flipped} 件（其中改为禁止 {nowForbidden} 件）。"
+            Log.Message($"[RimWorldCoop probe] 禁止探针 tick={now} 翻转 {flipped} 件（其中改为禁止 {nowForbidden} 件）。"
                 + "下一帧的物体变化里应能看到它们；副本日志的「禁止修复」应同步增长。");
         }
-        catch (Exception error) { Log.Warning("[TurboTick probe] 禁止探针失败：" + error.GetType().Name + ": " + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop probe] 禁止探针失败：" + error.GetType().Name + ": " + error.Message); }
     }
 
     /// <summary>
@@ -237,11 +237,11 @@ internal static class ForbidProbe
             // peer and the flag came back allowed - the whole round trip, marker included. unchanged > 0 means the gate
             // refused the call (the WARN above says which condition). asked-with-nothing-sent means it was captured
             // but never delivered.
-            Log.Message($"[TurboTick probe] 解除探针 tick={now} 本端物品 {itemTotal} 件其中禁止 {forbiddenTotal} 件，"
+            Log.Message($"[RimWorldCoop probe] 解除探针 tick={now} 本端物品 {itemTotal} 件其中禁止 {forbiddenTotal} 件，"
                 + $"跟踪 {tracked.Count} 件（累计已变允许 {cleared} 件，仍禁止 {stillForbidden} 件，变允许后标记仍画 {markerStale} 件），"
                 + $"本轮请求解除 {asked} 件（本地未变 {unchanged} 件），本轮发出命令 {sent} 条（仍排队 {queued}），"
                 + $"累计发出 {SharedActions.ForbidCommandsSent} 条。目标 id:def = {picked}");
         }
-        catch (Exception error) { Log.Warning("[TurboTick probe] 解除探针失败：" + error.GetType().Name + ": " + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop probe] 解除探针失败：" + error.GetType().Name + ": " + error.Message); }
     }
 }

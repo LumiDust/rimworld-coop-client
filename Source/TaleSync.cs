@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using RimWorld;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The colony's story log, applied on a replica's own <c>Tale</c> objects.
 ///
@@ -75,7 +75,7 @@ internal static class TaleSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] tale publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] tale publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -96,7 +96,7 @@ internal static class TaleSync
                 {
                     ApplyFailures++;
                     if (ApplyFailures <= 6)
-                        Log.Warning($"[TurboTick] tale apply id reuse ({state.Id}): replica holds "
+                        Log.Warning($"[RimWorldCoop] tale apply id reuse ({state.Id}): replica holds "
                             + $"{tale.def?.defName ?? "?"}, frame says {expected}");
                     return;
                 }
@@ -128,13 +128,13 @@ internal static class TaleSync
             // Not present on the replica. Rebuilding it would run `CheckCullTales` (which can evict other tales) and the
             // tale's own def workers, so it is left for the next save to carry like any other saved object.
             if (ApplyFailures++ <= 6)
-                Log.Warning($"[TurboTick] tale apply missed ({state.Id}, {state.Def}): replica has no such tale");
+                Log.Warning($"[RimWorldCoop] tale apply missed ({state.Id}, {state.Def}): replica has no such tale");
         }
         catch (Exception error)
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] tale apply failed ({state.Id}): "
+                Log.Warning($"[RimWorldCoop] tale apply failed ({state.Id}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

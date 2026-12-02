@@ -1,15 +1,15 @@
 using System.Globalization;
 using System.Text;
 using RimWorld;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Replays a building-blueprint command on the authority every few hundred ticks, off unless
-/// <c>TURBOTICK_PROBE_BLUEPRINT</c> names a start tick.
+/// <c>RWCOOP_PROBE_BLUEPRINT</c> names a start tick.
 ///
 /// <para>Why this exists: the client's own click produced <c>commands=designator:2/0</c>, the authority logged taking
 /// both commands, <c>重放设计器失败</c> was never printed, and no blueprint existed. "No exception" only proves the
@@ -27,11 +27,11 @@ namespace TurboTick;
 internal static class BlueprintProbe
 {
     private static readonly int StartTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_BLUEPRINT"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_BLUEPRINT"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var start) ? start : -1;
 
     private static readonly int Gap = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_PROBE_BLUEPRINT_GAP"), NumberStyles.None, CultureInfo.InvariantCulture,
+        Environment.GetEnvironmentVariable("RWCOOP_PROBE_BLUEPRINT_GAP"), NumberStyles.None, CultureInfo.InvariantCulture,
         out var gap) && gap > 0 ? gap : 300;
 
     private static int nextTick = -1;
@@ -53,7 +53,7 @@ internal static class BlueprintProbe
         var map = Find.CurrentMap;
         if (map is null)
         {
-            Log.Warning("[TurboTick probe] 蓝图探针：没有当前地图（Find.CurrentMap 为空，重放会静默不落）");
+            Log.Warning("[RimWorldCoop probe] 蓝图探针：没有当前地图（Find.CurrentMap 为空，重放会静默不落）");
             return;
         }
 
@@ -74,7 +74,7 @@ internal static class BlueprintProbe
                 if (!blueprint.Spawned) { despawned++; continue; }
                 if (blueprint.Map?.listerThings.AllThings.Contains(blueprint) == true) listed++;
             }
-            Log.Message($"[TurboTick probe] 上一轮蓝图 {DesignatorSync.LastPlaced.Count} 个："
+            Log.Message($"[RimWorldCoop probe] 上一轮蓝图 {DesignatorSync.LastPlaced.Count} 个："
                 + $"存活 {alive}（其中已离图 {despawned}）/ 已销毁 {destroyed}，仍在 lister 里 {listed} 个。"
                 + $"地图上现有蓝图 {map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint).Count} 个。");
         }
@@ -82,7 +82,7 @@ internal static class BlueprintProbe
         var wall = DefDatabase<ThingDef>.GetNamedSilentFail("Wall");
         if (wall is null)
         {
-            Log.Warning("[TurboTick probe] 蓝图探针：找不到 Wall，无法构造 payload");
+            Log.Warning("[RimWorldCoop probe] 蓝图探针：找不到 Wall，无法构造 payload");
             return;
         }
 
@@ -91,7 +91,7 @@ internal static class BlueprintProbe
         var stuff = wall.MadeFromStuff ? GenStuff.DefaultStuffFor(wall) : null;
         if (wall.MadeFromStuff && stuff is null)
         {
-            Log.Warning("[TurboTick probe] 蓝图探针：Wall 需要材料但没有默认材料");
+            Log.Warning("[RimWorldCoop probe] 蓝图探针：Wall 需要材料但没有默认材料");
             return;
         }
 
@@ -113,14 +113,14 @@ internal static class BlueprintProbe
         }
         if (cells == 0)
         {
-            Log.Warning("[TurboTick probe] 蓝图探针：地图中心附近找不到能放 Wall 的格子");
+            Log.Warning("[RimWorldCoop probe] 蓝图探针：地图中心附近找不到能放 Wall 的格子");
             return;
         }
 
         sent++;
         SharedActions.Apply(new GameCommand(sent, now, CommandCodec.Designator,
             Encoding.UTF8.GetBytes(payload.ToString())));
-        Log.Message($"[TurboTick probe] 蓝图探针 tick={now} 第 {sent} 条 designator（{cells} 格，地图 {map.Index}），"
+        Log.Message($"[RimWorldCoop probe] 蓝图探针 tick={now} 第 {sent} 条 designator（{cells} 格，地图 {map.Index}），"
             + DesignatorSync.Summary() + "；" + HeadlessRuntime.BlueprintSummary());
     }
 }

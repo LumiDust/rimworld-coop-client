@@ -1,11 +1,11 @@
 using HarmonyLib;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using UnityEngine;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
-/// <summary>稳定身份 token 的本地副本：`&lt;profile&gt;\Config\TurboTick\player-token.txt`。
+/// <summary>稳定身份 token 的本地副本：`&lt;profile&gt;\Config\RimWorldCoop\player-token.txt`。
 ///
 /// 服务端第一次见到这个 profile 时下发 32 字节随机 token（见 <see cref="SessionTokens"/>），客户端写在这里；
 /// 之后每次握手带回去，服务端据此认出「还是那个人」。`DedicatedClient.PlayerId` 是服务端**会话内**分配的
@@ -18,7 +18,7 @@ internal static class SessionIdentity
 
     /// <summary>路径必须在游戏线程上算（`GenFilePaths` 是游戏侧的东西）。</summary>
     internal static string FilePath =>
-        cachedPath ??= Path.Combine(GenFilePaths.ConfigFolderPath, "TurboTick", "player-token.txt");
+        cachedPath ??= Path.Combine(GenFilePaths.ConfigFolderPath, "RimWorldCoop", "player-token.txt");
 
     /// <summary>读本地 token；没有、坏了、读不动都返回 null（= 新玩家，服务端会发一个新的）。</summary>
     internal static string? Read()
@@ -30,12 +30,12 @@ internal static class SessionIdentity
             var text = File.ReadAllText(path).Trim();
             if (SessionTokens.IsValid(text)) return text;
             // 手改坏了也不能崩：当作没有，服务端会发新的回来。
-            Log.Warning($"[TurboTick] player-token.txt 不是合法 token（长度 {text.Length}），当作没有：{path}");
+            Log.Warning($"[RimWorldCoop] player-token.txt 不是合法 token（长度 {text.Length}），当作没有：{path}");
             return null;
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 读 player-token.txt 失败，当作没有：" + error.Message);
+            Log.Warning("[RimWorldCoop] 读 player-token.txt 失败，当作没有：" + error.Message);
             return null;
         }
     }
@@ -56,13 +56,13 @@ internal static class SessionIdentity
             File.WriteAllText(temporary, token);
             File.Move(temporary, path, overwrite: true);
             Log.Message(existing is null
-                ? $"[TurboTick] 已在服务端登记身份：token={SessionTokens.Short(token)} -> {path}"
-                : $"[TurboTick] 服务端没认出本地 token（{SessionTokens.Short(existing)}），改用新 token={SessionTokens.Short(token)} -> {path}");
+                ? $"[RimWorldCoop] 已在服务端登记身份：token={SessionTokens.Short(token)} -> {path}"
+                : $"[RimWorldCoop] 服务端没认出本地 token（{SessionTokens.Short(existing)}），改用新 token={SessionTokens.Short(token)} -> {path}");
             return true;
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 写 player-token.txt 失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 写 player-token.txt 失败：" + error.Message);
             return false;
         }
     }
@@ -160,7 +160,7 @@ internal static class SessionViewSync
             {
                 pendingSizeUntil = 0;
                 // 补写窗口结束时把「实际留下多少」写下来：这是唯一能证明尺寸到底还原没有的读数。
-                Log.Message($"[TurboTick] 缩放还原结束：目标 {pendingSize:0.00}，实际 {Find.CameraDriver?.RootSize ?? 0f:0.00}");
+                Log.Message($"[RimWorldCoop] 缩放还原结束：目标 {pendingSize:0.00}，实际 {Find.CameraDriver?.RootSize ?? 0f:0.00}");
             }
         }
         var view = Capture();
@@ -191,7 +191,7 @@ internal static class SessionViewSync
         var task = Report(view, "退出前");
         if (task is null) return;
         try { task.Wait(250); }
-        catch (Exception error) { Log.Warning("[TurboTick] 退出前上报视图失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 退出前上报视图失败：" + error.Message); }
     }
 
     /// <summary>当前视图的不可变快照。读不到地图时返回 null（还没进游戏）。</summary>
@@ -223,7 +223,7 @@ internal static class SessionViewSync
         restores++;
         if (view.MapId < 0)
         {
-            Log.Message("[TurboTick] 视图恢复：记录里没有地图，保持当前视图");
+            Log.Message("[RimWorldCoop] 视图恢复：记录里没有地图，保持当前视图");
             return;
         }
         Map? map = null;
@@ -231,7 +231,7 @@ internal static class SessionViewSync
             if (candidate.uniqueID == view.MapId) { map = candidate; break; }
         if (map is null)
         {
-            Log.Message($"[TurboTick] 视图恢复：地图 uniqueID={view.MapId} 不在这份存档里（可能已被带走/销毁），跳过切图");
+            Log.Message($"[RimWorldCoop] 视图恢复：地图 uniqueID={view.MapId} 不在这份存档里（可能已被带走/销毁），跳过切图");
         }
         else
         {
@@ -255,12 +255,12 @@ internal static class SessionViewSync
             }
             catch (Exception error)
             {
-                Log.Warning("[TurboTick] 视图恢复：相机定位失败（只恢复选中）：" + error.Message);
+                Log.Warning("[RimWorldCoop] 视图恢复：相机定位失败（只恢复选中）：" + error.Message);
             }
         }
         var restored = Select(view.Selected);
         applied = Capture();
-        Log.Message($"[TurboTick] 视图恢复：目标 mapId={view.MapId} 选中=[{string.Join(",", view.Selected)}]"
+        Log.Message($"[RimWorldCoop] 视图恢复：目标 mapId={view.MapId} 选中=[{string.Join(",", view.Selected)}]"
             + $" 相机=({view.X:0.00},{view.Z:0.00}) size={view.Size:0.00} -> 实际 mapId={applied?.MapId}"
             + $" 选中=[{string.Join(",", applied?.Selected ?? Array.Empty<int>())}]"
             + $" 相机=({applied?.X ?? 0:0.00},{applied?.Z ?? 0:0.00}) size={applied?.Size ?? 0:0.00}"
@@ -292,7 +292,7 @@ internal static class SessionViewSync
             catch (Exception error)
             {
                 skippedSelections++;
-                Log.Warning($"[TurboTick] 视图恢复：选中 id={id} 失败，跳过：" + error.Message);
+                Log.Warning($"[RimWorldCoop] 视图恢复：选中 id={id} 失败，跳过：" + error.Message);
             }
         }
         return found;
@@ -311,7 +311,7 @@ internal static class SessionViewSync
         {
             var error = completed.Exception?.GetBaseException();
             reportFailure = error?.Message;
-            if (error is not null) Log.Warning("[TurboTick] 视图上报失败：" + error.Message);
+            if (error is not null) Log.Warning("[RimWorldCoop] 视图上报失败：" + error.Message);
         }, TaskContinuationOptions.OnlyOnFaulted);
         return task;
     }
@@ -336,7 +336,7 @@ internal static class SessionViewSync
         var driver = Find.CameraDriver;
         if (driver is null)
         {
-            if (!cameraWarned) { cameraWarned = true; Log.Message("[TurboTick] 没有 CameraDriver（无界面模式）：相机项按 0 上报"); }
+            if (!cameraWarned) { cameraWarned = true; Log.Message("[RimWorldCoop] 没有 CameraDriver（无界面模式）：相机项按 0 上报"); }
             return;
         }
         try
@@ -357,23 +357,23 @@ internal static class SessionViewSync
         }
         catch (Exception error)
         {
-            if (!cameraWarned) { cameraWarned = true; Log.Warning("[TurboTick] 读 CameraDriver.rootPos 失败，改用 MapPosition：" + error.Message); }
+            if (!cameraWarned) { cameraWarned = true; Log.Warning("[RimWorldCoop] 读 CameraDriver.rootPos 失败，改用 MapPosition：" + error.Message); }
         }
         var cell = driver.MapPosition;
         x = cell.x;
         z = cell.z;
     }
 
-    /// <summary>实验台探针：`TURBOTICK_VIEW_PROBE=select` 在第一次可操作时选中一个小人并把相机挪到
+    /// <summary>实验台探针：`RWCOOP_VIEW_PROBE=select` 在第一次可操作时选中一个小人并把相机挪到
     /// 一个可辨认的位置；`=verify` 在重连后只记录观测量，不改任何东西。不加这个变量时完全不生效。</summary>
     private static void Probe(SessionViewSnapshot view)
     {
-        var mode = Environment.GetEnvironmentVariable("TURBOTICK_VIEW_PROBE")?.Trim().ToLowerInvariant();
+        var mode = Environment.GetEnvironmentVariable("RWCOOP_VIEW_PROBE")?.Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(mode) || probeRan) return;
         if (mode == "verify")
         {
             probeRan = true;
-            Log.Message($"[TurboTick] 视图探针 verify：地图={view.MapId} 选中=[{string.Join(",", view.Selected)}]"
+            Log.Message($"[RimWorldCoop] 视图探针 verify：地图={view.MapId} 选中=[{string.Join(",", view.Selected)}]"
                 + $" 相机=({view.X:0.00},{view.Z:0.00}) size={view.Size:0.00} 恢复次数={restores}");
             return;
         }
@@ -390,7 +390,7 @@ internal static class SessionViewSync
         {
             var selector = Find.Selector;
             var driver = Find.CameraDriver;
-            Log.Message($"[TurboTick] 视图探针 env：selector={(selector is null ? "null" : "ok")}"
+            Log.Message($"[RimWorldCoop] 视图探针 env：selector={(selector is null ? "null" : "ok")}"
                 + $" driver={(driver is null ? "null" : "ok")} state={Current.ProgramState} map={map.uniqueID}"
                 + $" 选前 NumSelected={selector?.NumSelected} RootSize={driver?.RootSize:0.00}");
             // 缩放不能随便挑：CameraMapConfig.sizeRange 之外的值会被钳住，那会让「尺寸也还原了」变成假象。
@@ -407,13 +407,13 @@ internal static class SessionViewSync
             driver?.JumpToCurrentMapLoc(new IntVec3((int)x, 0, (int)z));
             driver?.SetRootSize(size);
             TryReadCamera(out var nx, out var nz, out var nsize);
-            Log.Message($"[TurboTick] 视图探针 select：选中 id={target.thingIDNumber} '{target.LabelShort}'"
+            Log.Message($"[RimWorldCoop] 视图探针 select：选中 id={target.thingIDNumber} '{target.LabelShort}'"
                 + $" 相机=({x:0.00},{z:0.00}) size={size:0.00} 地图={map.uniqueID}"
                 + $" -> 立即读回 选中数={selector?.NumSelected} 相机=({nx:0.00},{nz:0.00}) size={nsize:0.00}");
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 视图探针 select 失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 视图探针 select 失败：" + error.Message);
         }
     }
 }

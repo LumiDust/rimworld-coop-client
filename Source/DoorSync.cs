@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Door open/closed state, which a replica otherwise freezes at whatever the save was loaded with.
 ///
@@ -63,7 +63,7 @@ internal static class DoorSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] door publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] door publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -96,7 +96,7 @@ internal static class DoorSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] door apply failed (" + state.Id + "): "
+                Log.Warning("[RimWorldCoop] door apply failed (" + state.Id + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

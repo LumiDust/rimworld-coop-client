@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RimWorld.Planet;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The full scribed state of a world object, with a separate change key that excludes identity and tick fields.
 ///
@@ -146,7 +146,7 @@ internal static class WorldObjectStateSync
         catch (Exception error)
         {
             LastDiagnostic = error.GetType().Name + ": " + error.Message;
-            Log.Warning("[TurboTick] world object state publish: " + LastDiagnostic);
+            Log.Warning("[RimWorldCoop] world object state publish: " + LastDiagnostic);
             return null;
         }
     }
@@ -197,7 +197,7 @@ internal static class WorldObjectStateSync
                 {
                     DefMismatches++;
                     if (DefMismatches <= 4)
-                        Log.Warning($"[TurboTick] 世界物件 #{state.Id} 的 def 不一致：本端 {each.def.defName}，"
+                        Log.Warning($"[RimWorldCoop] 世界物件 #{state.Id} 的 def 不一致：本端 {each.def.defName}，"
                             + $"帧里 {expected}（id 被复用或本端缺 mod）");
                     return;
                 }
@@ -213,7 +213,7 @@ internal static class WorldObjectStateSync
                     {
                         ApplyFailures++;
                         if (ApplyFailures <= 6)
-                            Log.Warning($"[TurboTick] 世界物件状态无法应用：{state.Id} 的 def 为空且名字「{state.Def}」在本端不存在");
+                            Log.Warning($"[RimWorldCoop] 世界物件状态无法应用：{state.Id} 的 def 为空且名字「{state.Def}」在本端不存在");
                         return;
                     }
                     each.def = repaired;
@@ -238,7 +238,7 @@ internal static class WorldObjectStateSync
                     var faction = each is RimWorld.Planet.Settlement settlement
                         ? $" faction={settlement.Faction?.GetUniqueLoadID() ?? "null"}"
                         : "";
-                    Log.Message($"[TurboTick] 世界物件片段 #{state.Id} {each.def?.defName ?? "?"} 应用成功"
+                    Log.Message($"[RimWorldCoop] 世界物件片段 #{state.Id} {each.def?.defName ?? "?"} 应用成功"
                         + $"（累计 {StatesApplied}，失败 {ApplyFailures}）{faction}");
                 }
                 return;
@@ -248,7 +248,7 @@ internal static class WorldObjectStateSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] world object state apply failed ({state.Id}): "
+                Log.Warning($"[RimWorldCoop] world object state apply failed ({state.Id}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

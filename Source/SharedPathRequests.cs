@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Resolve shared requests at a deterministic game-thread point. The vanilla batched worker
 /// captures pawn/provider costs across frames; a headless replica and a rendered replica can therefore
@@ -43,7 +43,7 @@ internal static class SharedPathRequests
             // If this number is non-zero, every one of those pawns is standing still permanently.
             invalid++;
             if (invalid <= 5)
-                Log.Warning($"[TurboTick] 路径请求校验失败，未被接管也未被排队（该 pawn 将原地不动）："
+                Log.Warning($"[RimWorldCoop] 路径请求校验失败，未被接管也未被排队（该 pawn 将原地不动）："
                     + $"start={request.Start} target={request.Target} endMode={request.EndMode}");
             return false;
         }
@@ -59,7 +59,7 @@ internal static class SharedPathRequests
         {
             notFound++;
             if (notFound <= 5)
-                Log.Warning($"[TurboTick] 同步寻路无结果：start={request.Start} target={request.Target} "
+                Log.Warning($"[RimWorldCoop] 同步寻路无结果：start={request.Start} target={request.Target} "
                     + $"endMode={request.EndMode} 结果={path?.GetType().Name ?? "null"} Found={path?.Found}");
         }
         return false;
@@ -73,6 +73,6 @@ internal static class SharedPathRequests
         if (now - lastReportTick < 600) return;
         lastReportTick = now;
         if (notFound == 0 && invalid == 0) return;
-        Log.Warning("[TurboTick] " + Counters());
+        Log.Warning("[RimWorldCoop] " + Counters());
     }
 }

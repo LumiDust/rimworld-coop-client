@@ -2,7 +2,7 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Runs one of every player operation the shared-colony command set covers, at scripted ticks, so a dual-end run can
@@ -18,7 +18,7 @@ namespace TurboTick;
 /// is reported as <c>skipped</c> rather than silently passing: "did not fire" must never be indistinguishable from
 /// "did not diverge".
 ///
-/// Off unless <c>TURBOTICK_SCRIPT_OPS</c> is set to the first tick. Steps are spaced <c>TURBOTICK_SCRIPT_OPS_GAP</c>
+/// Off unless <c>RWCOOP_SCRIPT_OPS</c> is set to the first tick. Steps are spaced <c>RWCOOP_SCRIPT_OPS_GAP</c>
 /// ticks apart (default 40) so every command lands on its agreed tick before the next one starts; running them back to
 /// back would let one failure hide behind the next.
 ///
@@ -28,16 +28,16 @@ namespace TurboTick;
 internal static class ScriptedOperations
 {
     private static readonly int StartTick = int.TryParse(
-        Environment.GetEnvironmentVariable("TURBOTICK_SCRIPT_OPS"), out var start) ? start : -1;
+        Environment.GetEnvironmentVariable("RWCOOP_SCRIPT_OPS"), out var start) ? start : -1;
 
-    private static readonly int Gap = Math.Max(10, ReadInt("TURBOTICK_SCRIPT_OPS_GAP", 40));
+    private static readonly int Gap = Math.Max(10, ReadInt("RWCOOP_SCRIPT_OPS_GAP", 40));
 
-    private static readonly int Limit = ReadInt("TURBOTICK_SCRIPT_OPS_LIMIT", int.MaxValue);
+    private static readonly int Limit = ReadInt("RWCOOP_SCRIPT_OPS_LIMIT", int.MaxValue);
 
     /// <summary>Comma-separated step names to leave out, for isolating which operation a divergence comes from.
     /// Without it "the run diverged" cannot name the operation responsible.</summary>
     private static readonly HashSet<string> Skip = new(
-        (Environment.GetEnvironmentVariable("TURBOTICK_SCRIPT_OPS_SKIP") ?? string.Empty)
+        (Environment.GetEnvironmentVariable("RWCOOP_SCRIPT_OPS_SKIP") ?? string.Empty)
             .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
         StringComparer.OrdinalIgnoreCase);
 
@@ -88,7 +88,7 @@ internal static class ScriptedOperations
             var cell = TestCell(map) + IntVec3.North;
             if (!cell.InBounds(map)) return false;
             GenSpawn.Spawn(ThingMaker.MakeThing(def), cell, map);
-            Log.Message($"[TurboTick ops] spawn-door at {cell.x},{cell.z}");
+            Log.Message($"[RimWorldCoop ops] spawn-door at {cell.x},{cell.z}");
             return true;
         }),        new("spawn-torch", map =>
         {
@@ -99,7 +99,7 @@ internal static class ScriptedOperations
             if (!cell.InBounds(map)) return false;
             var torch = ThingMaker.MakeThing(def);
             GenSpawn.Spawn(torch, cell, map);
-            Log.Message($"[TurboTick ops] spawn-torch {def.defName} at {cell.x},{cell.z}");
+            Log.Message($"[RimWorldCoop ops] spawn-torch {def.defName} at {cell.x},{cell.z}");
             return true;
         }),        new("force-work", map =>
         {
@@ -118,7 +118,7 @@ internal static class ScriptedOperations
             if (item is null) return false;
             // 落到殖民者旁边一格：不需要库存区存在，HaulToCell 一样会跑完整套 toil。
             colonist.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.HaulToCell, item, colonist.Position), JobTag.Misc);
-            Log.Message($"[TurboTick ops] force-work 给 {colonist.LabelShort} 下搬运 {item.def.defName}");
+            Log.Message($"[RimWorldCoop ops] force-work 给 {colonist.LabelShort} 下搬运 {item.def.defName}");
             return true;
         }),        new("harvest-batch", map =>
         {
@@ -132,7 +132,7 @@ internal static class ScriptedOperations
                 map.designationManager.AddDesignation(new Designation(plant, def));
                 if (++planted >= 40) break;
             }
-            Log.Message($"[TurboTick ops] harvest-batch 标记 {planted} 株");
+            Log.Message($"[RimWorldCoop ops] harvest-batch 标记 {planted} 株");
             return planted > 0;
         }),        new("remove-designation", map =>
         {
@@ -171,7 +171,7 @@ internal static class ScriptedOperations
                 ? JobMaker.MakeJob(JobDefOf.HaulToCell, cargo, pawn.Position)
                 : JobMaker.MakeJob(JobDefOf.Goto, cell);
             pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
-            Log.Message($"[TurboTick ops] order -> {(cargo is null ? "Goto" : "HaulToCell " + cargo.def.defName)}");
+            Log.Message($"[RimWorldCoop ops] order -> {(cargo is null ? "Goto" : "HaulToCell " + cargo.def.defName)}");
             return true;
         }),
         new("forbid", map =>
@@ -226,7 +226,7 @@ internal static class ScriptedOperations
             // `blueprintsOnMap` is 0 on the origin under cancel-first: the capture cancels the local placement and the
             // blueprint arrives from the coordinator. Reporting that as a failure would hide the real signal, so the
             // step passes when a placement was *published*, and the count is printed for the dump comparison.
-            Log.Message($"[TurboTick ops] blueprint published={placed} blueprintsOnMap={present}");
+            Log.Message($"[RimWorldCoop ops] blueprint published={placed} blueprintsOnMap={present}");
             return placed > 0;
         }),
         new("cancel-thing", map =>
@@ -343,14 +343,14 @@ internal static class ScriptedOperations
         var outcome = "failed";
         try { outcome = step.Run(map) ? "ran" : "skipped(" + (skipReason.Length == 0 ? "precondition" : skipReason) + ")"; }
         catch (Exception error) { outcome = "threw:" + error.GetType().Name; }
-        Log.Message($"[TurboTick ops] {next}/{Steps.Count} {step.Name} {outcome} tick={now}");
+        Log.Message($"[RimWorldCoop ops] {next}/{Steps.Count} {step.Name} {outcome} tick={now}");
         if (next >= Steps.Count) Finish();
     }
 
     private static void Finish()
     {
         done = true;
-        Log.Message($"[TurboTick ops] 完成：共 {next} 步，间隔 {Gap} tick");
+        Log.Message($"[RimWorldCoop ops] 完成：共 {next} 步，间隔 {Gap} tick");
     }
 
     /// <summary>A cell near the colony centre that is inside the map.</summary>
@@ -380,7 +380,7 @@ internal static class ScriptedOperationsZone
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick ops] 建立区域失败：" + error);
+            Log.Warning("[RimWorldCoop ops] 建立区域失败：" + error);
             return null;
         }
     }

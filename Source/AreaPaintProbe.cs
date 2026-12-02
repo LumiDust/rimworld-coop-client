@@ -2,7 +2,7 @@ using System.Text;
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Exercises the allowed-area paint path on demand, because a path that is installed and never fired looks
 /// exactly like one that works.

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>How far through its current toil a pawn is, for a replica that never advances one.
 ///

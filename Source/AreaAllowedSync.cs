@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Carries every player-created <c>Area_Allowed</c> - which exist, what they are called, and which cells they hold.
 ///
@@ -124,7 +124,7 @@ internal static class AreaAllowedSync
         }
         catch (System.Exception error)
         {
-            Log.Warning("[TurboTick] allowed area publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] allowed area publish: " + error.GetType().Name + ": " + error.Message);
         }
         return rows;
     }
@@ -201,7 +201,7 @@ internal static class AreaAllowedSync
         catch (System.Exception error)
         {
             ApplyFailures++;
-            Log.Warning("[TurboTick] allowed area apply: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] allowed area apply: " + error.GetType().Name + ": " + error.Message);
         }
     }
 

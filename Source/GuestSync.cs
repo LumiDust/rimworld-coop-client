@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Whether a pawn is a guest, a prisoner or a slave, and how close the prisoner is to joining.
 ///
@@ -98,7 +98,7 @@ internal static class GuestSync
         {
             var game = (GuestStatus)(int)wire;
             if (Enum.IsDefined(typeof(GuestStatus), game) && game.ToString() == wire.ToString()) continue;
-            Log.Error($"[TurboTick] GuestStatus 与线上镜像不一致：游戏侧 {game}，镜像侧 {wire}。"
+            Log.Error($"[RimWorldCoop] GuestStatus 与线上镜像不一致：游戏侧 {game}，镜像侧 {wire}。"
                 + "囚犯/客人状态会传到错误的类型，请同步 Networking/SettlementGrants.cs 的 GuestStatusWire。");
             return;
         }
@@ -169,7 +169,7 @@ internal static class GuestSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] guest publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] guest publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -257,7 +257,7 @@ internal static class GuestSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] guest apply failed (pawn " + state.Pawn + "): "
+                Log.Warning("[RimWorldCoop] guest apply failed (pawn " + state.Pawn + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }
@@ -280,7 +280,7 @@ internal static class GuestSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 读取非排他互动失败：" + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] 读取非排他互动失败：" + error.GetType().Name + ": " + error.Message);
         }
         names.Sort(StringComparer.Ordinal);
         return string.Join(",", names);

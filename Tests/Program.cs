@@ -1,13 +1,13 @@
 using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Security.Cryptography;
-using TurboTick.Networking;
-using TurboTick.Simulation;
+using RimWorldCoop.Networking;
+using RimWorldCoop.Simulation;
 
 var passed = 0;
 var failed = 0;
 var filter = args.Length == 2 && args[0] == "--filter" ? args[1] : null;
-var temp = Path.Combine(Path.GetTempPath(), "turbotick-tests-" + Guid.NewGuid().ToString("N"));
+var temp = Path.Combine(Path.GetTempPath(), "rimworld-coop-tests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(temp);
 // The checkout's own `Source/` directory, found by walking up until a marker file exists - the suite is also run from
 // places that are not this checkout, so a hard-coded relative path would fail there for the wrong reason.
@@ -165,7 +165,7 @@ void AutoCheckpoint(DedicatedClient owner, DedicatedServer server, int size = 40
         var payload = new byte[size];
         _ = Task.Run(async () =>
         {
-            try { await owner.CheckpointWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(payload), new MemoryStream(payload), server.Tick); }
+            try { await owner.CheckpointWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(payload), new MemoryStream(payload), server.Tick); }
             catch { /* the server may already have a fresh checkpoint */ }
         });
     };
@@ -660,7 +660,7 @@ await Test("a job whose target is presented as forbidden is never issued", () =>
         && file.Contains("internal static string Summary() => $\"拦下 {Refused}\";", StringComparison.Ordinal),
         "the postfix does not clear the chosen job, or never counts what it cleared");
     // A failed gate must leave the chosen job alone: vanilla already knows how to abandon a job it cannot reserve.
-    Check(file.Contains("Log.Warning(\"[TurboTick] 工作 giver 闸门失败：\"", StringComparison.Ordinal),
+    Check(file.Contains("Log.Warning(\"[RimWorldCoop] 工作 giver 闸门失败：\"", StringComparison.Ordinal),
         "a gate failure escapes into the think node, so a permission bug becomes 'this pawn does nothing'");
     var installer = File.ReadAllText(Path.Combine(PackageValidation.PackageRoot(), "Source", "PatchInstaller.cs"));
     Check(installer.Contains("Try(harmony, \"settlement-job-giver-gate\", typeof(SettlementJobGiverGate));",
@@ -730,7 +730,7 @@ await Test("a trade may only be paid with goods the negotiator could take", () =
     Check(file.Contains("if (data is null || !data.Active) return;", StringComparison.Ordinal),
         "the filter does not short-circuit on an inactive layer");
     // A failed filter must not change the list vanilla asked for.
-    Check(file.Contains("Log.Warning(\"[TurboTick] 贸易付款过滤失败：\"", StringComparison.Ordinal),
+    Check(file.Contains("Log.Warning(\"[RimWorldCoop] 贸易付款过滤失败：\"", StringComparison.Ordinal),
         "a filter failure is allowed to escape into the trade path");
     // The whole point is that the negotiator's answer decides, so `Filter` must not walk the list unjudged.
     Check(file.Contains("if (!Keep(negotiator, thing))", StringComparison.Ordinal),
@@ -837,7 +837,7 @@ await Test("another settlement's goods read as forbidden to a guest, and never t
         "the reader reports one number, so \"nothing to hide\" and \"the patch never ran\" cannot be told apart");
     // A failing visibility patch must not change any decision by itself.
     Check(file.Contains("__result = true;", StringComparison.Ordinal)
-        && file.Contains("Log.Warning(\"[TurboTick] 据点禁取失败：\"", StringComparison.Ordinal),
+        && file.Contains("Log.Warning(\"[RimWorldCoop] 据点禁取失败：\"", StringComparison.Ordinal),
         "the postfix either never sets the flag or does not confine its failure to a log line");
 
     // Dead code if nobody installs it - the wiring gap round 140 found for `Command_CallBossgroup`.
@@ -1736,7 +1736,7 @@ await Test("shared colony: controller publishes world, starts, and both clients 
     await guest.ConnectAsync("127.0.0.1", server.Port, Hello("guest"));
     Check(controller.CanEdit && guest.CanEdit, "both peers may edit in the default room");
     var world = new byte[300_000]; new Random(3).NextBytes(world);
-    var manifest = TurboTick.Networking.SnapshotBuilder.Describe(world);
+    var manifest = RimWorldCoop.Networking.SnapshotBuilder.Describe(world);
     await controller.ClaimHostAsync();
     await controller.UploadWorldAsync(manifest, new MemoryStream(world));
     Check(server.WorldManifest?.Id == manifest.Id, "server stores the shared world");
@@ -1776,13 +1776,13 @@ await Test("every supported command kind is relayed to the other peers", async (
     await guest.ConnectAsync("127.0.0.1", server.Port, Hello("guest"));
     var world = new byte[4096]; new Random(77).NextBytes(world);
     await controller.ClaimHostAsync();
-    await controller.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await controller.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     var started = new TaskCompletionSource<bool>();
     guest.WorldStarted += (_, _) => started.TrySetResult(true);
     await controller.StartGameAsync();
     await started.Task.WaitAsync(TimeSpan.FromSeconds(20));
 
-    var kinds = TurboTick.Networking.DedicatedServer.SupportedKinds.OrderBy(k => k, StringComparer.Ordinal).ToArray();
+    var kinds = RimWorldCoop.Networking.DedicatedServer.SupportedKinds.OrderBy(k => k, StringComparer.Ordinal).ToArray();
     Check(kinds.Length > 0, "the server advertises at least one kind");
     Check(kinds.Contains("zone-cell"), "zone-cell is relayable; a stockpile drag depends on it");
 
@@ -1813,7 +1813,7 @@ await Test("a burst of concurrent commands is relayed in full", async () =>
     await guest.ConnectAsync("127.0.0.1", server.Port, Hello("guest"));
     var world = new byte[4096]; new Random(91).NextBytes(world);
     await controller.ClaimHostAsync();
-    await controller.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await controller.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     var started = new TaskCompletionSource<bool>();
     guest.WorldStarted += (_, _) => started.TrySetResult(true);
     await controller.StartGameAsync();
@@ -1846,7 +1846,7 @@ await Test("controller-only room requires explicit host to publish its world", a
     await guest.ConnectAsync("127.0.0.1", server.Port, Hello("guest"));
     Check(controller.CanEdit && !guest.CanEdit && !controller.IsHost && !guest.IsHost, "editing is separate from hosting");
     var world = new byte[2048]; new Random(5).NextBytes(world);
-    var manifest = TurboTick.Networking.SnapshotBuilder.Describe(world);
+    var manifest = RimWorldCoop.Networking.SnapshotBuilder.Describe(world);
     await Throws(() => guest.UploadWorldAsync(manifest, new MemoryStream(world)), "HostOnly");
     await controller.ClaimHostAsync();
     await controller.UploadWorldAsync(manifest, new MemoryStream(world));
@@ -1859,75 +1859,75 @@ await Test("action codec round-trips every player action and rejects malformed p
     // that can appear in the payload. XML is full of '|' in text nodes; a newline before the fragment keeps
     // the id unambiguous, and the leading kind lets things and zones share one command.
     var fragment = "<v><forbidden>True</forbidden><label>a|b|c</label></v>";
-    var state = TurboTick.Simulation.CommandCodec.StateCommand('t', 9876, fragment, 3);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeState(state.Payload, out var kind, out var stateId, out var stateXml)
+    var state = RimWorldCoop.Simulation.CommandCodec.StateCommand('t', 9876, fragment, 3);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeState(state.Payload, out var kind, out var stateId, out var stateXml)
         && kind == 't' && stateId == 9876 && stateXml == fragment, "thing state keeps a fragment containing separators");
-    var zoneState = TurboTick.Simulation.CommandCodec.StateCommand('z', 12, fragment, 4);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeState(zoneState.Payload, out var zoneKind, out var zoneId, out _)
+    var zoneState = RimWorldCoop.Simulation.CommandCodec.StateCommand('z', 12, fragment, 4);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeState(zoneState.Payload, out var zoneKind, out var zoneId, out _)
         && zoneKind == 'z' && zoneId == 12, "zone state is distinguishable from a thing");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeState([], out _, out _, out _), "empty state rejected");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeState("9876\n"u8.ToArray(), out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeState([], out _, out _, out _), "empty state rejected");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeState("9876\n"u8.ToArray(), out _, out _, out _),
         "state without a kind is rejected");
-    var research = TurboTick.Simulation.CommandCodec.ResearchCommand("Electricity", 5);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeResearch(research.Payload, out var project) && project == "Electricity",
+    var research = RimWorldCoop.Simulation.CommandCodec.ResearchCommand("Electricity", 5);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeResearch(research.Payload, out var project) && project == "Electricity",
         "research selection round-trips");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeResearch(TurboTick.Simulation.CommandCodec.ResearchCommand(null, 6).Payload,
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeResearch(RimWorldCoop.Simulation.CommandCodec.ResearchCommand(null, 6).Payload,
         out var stopped) && stopped is null, "stopping research is an empty payload, not a malformed one");
-    var design = TurboTick.Simulation.CommandCodec.DesignationCommand("Mine", 0, 12, 34, -1, 7);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeDesignation(design.Payload, out var def, out var map, out var x, out var z, out var thing)
+    var design = RimWorldCoop.Simulation.CommandCodec.DesignationCommand("Mine", 0, 12, 34, -1, 7);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignation(design.Payload, out var def, out var map, out var x, out var z, out var thing)
         && def == "Mine" && map == 0 && x == 12 && z == 34 && thing == -1, "designation");
     // Thing-keyed designations (HarvestPlant, Hunt, Tame) must survive the round trip with their target,
     // because the receiver indexes those by Thing and a cell lookup throws.
-    var harvest = TurboTick.Simulation.CommandCodec.DesignationCommand("HarvestPlant", 0, 7, 9, 4242, 8);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeDesignation(harvest.Payload, out _, out _, out _, out _, out var target)
+    var harvest = RimWorldCoop.Simulation.CommandCodec.DesignationCommand("HarvestPlant", 0, 7, 9, 4242, 8);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignation(harvest.Payload, out _, out _, out _, out _, out var target)
         && target == 4242, "thing-keyed designation keeps its target");
-    var blueprint = TurboTick.Simulation.CommandCodec.BlueprintCommand("Wall", "WoodLog", 1, 5, 6, 2, 8, 777);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeBlueprint(blueprint.Payload, out var b, out var stuff, out var bm, out var bx, out var bz, out var rot, out var bid)
+    var blueprint = RimWorldCoop.Simulation.CommandCodec.BlueprintCommand("Wall", "WoodLog", 1, 5, 6, 2, 8, 777);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeBlueprint(blueprint.Payload, out var b, out var stuff, out var bm, out var bx, out var bz, out var rot, out var bid)
         && b == "Wall" && stuff == "WoodLog" && bm == 1 && bx == 5 && bz == 6 && rot == 2 && bid == 777,
         "blueprint carries its thing id");
     // A six-field payload comes from a sender that predates the id field. It must still decode: the blueprint is the
     // effect, the id is only how it is matched up.
-    var legacyBlueprint = TurboTick.Simulation.CommandCodec.BlueprintCommand("Wall", "WoodLog", 1, 5, 6, 2, 9);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeBlueprint(legacyBlueprint.Payload, out _, out _, out _, out _, out _, out _, out var legacyId)
+    var legacyBlueprint = RimWorldCoop.Simulation.CommandCodec.BlueprintCommand("Wall", "WoodLog", 1, 5, 6, 2, 9);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeBlueprint(legacyBlueprint.Payload, out _, out _, out _, out _, out _, out _, out var legacyId)
         && legacyId == 0, "blueprint without an id still decodes");
-    var draft = TurboTick.Simulation.CommandCodec.DraftCommand(42, true, 9);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeDraft(draft.Payload, out var pawn, out var on) && pawn == 42 && on, "draft");
+    var draft = RimWorldCoop.Simulation.CommandCodec.DraftCommand(42, true, 9);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeDraft(draft.Payload, out var pawn, out var on) && pawn == 42 && on, "draft");
     // An order carries the job's own Scribe XML, base64'd, so no field can be silently omitted. The round trip is
     // exact for every character XML can contain, including the `|` that separates the two payload fields.
     const string jobXml = "<job><def>HaulToContainer</def><targetA>Thing_Human55</targetA>\n"
         + "<note>a | b &amp; \"c\"</note></job>";
-    var order = TurboTick.Simulation.CommandCodec.OrderCommand(42, jobXml, 11);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeOrder(order.Payload, out var op, out var back)
+    var order = RimWorldCoop.Simulation.CommandCodec.OrderCommand(42, jobXml, 11);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeOrder(order.Payload, out var op, out var back)
         && op == 42 && back == jobXml, "order round trip");
     // The previous payload shape (pawn|jobName|aCell|aThing|bCell|bThing|count) must be refused outright: decoding
     // it as base64 would either throw or yield nonsense, and half-applying an order is worse than dropping it.
-    var olderOrder = new TurboTick.Networking.GameCommand(1, 0, TurboTick.Simulation.CommandCodec.Order,
+    var olderOrder = new RimWorldCoop.Networking.GameCommand(1, 0, RimWorldCoop.Simulation.CommandCodec.Order,
         System.Text.Encoding.UTF8.GetBytes("42|HaulToContainer|1000|55|-1|77|10"));
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeOrder(olderOrder.Payload, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeOrder(olderOrder.Payload, out _, out _),
         "a pre-XML order must not decode");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeOrder([], out _, out _), "an empty order must not decode");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeOrder([], out _, out _), "an empty order must not decode");
     // Policy assignment: only the tracker a player touched travels, and an absent one must stay absent - a payload
     // that silently filled in the other three would revert whatever edit landed first.
     const string outfitXml = "<outfits><curOutfit>ApparelPolicy_worker_3</curOutfit></outfits>";
-    var policy = TurboTick.Simulation.CommandCodec.PolicyCommand(77, outfitXml, null, null, null, 13);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodePolicy(policy.Payload, out var policyPawn, out var po, out var pd, out var pf, out var pt, out var ps)
+    var policy = RimWorldCoop.Simulation.CommandCodec.PolicyCommand(77, outfitXml, null, null, null, 13);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodePolicy(policy.Payload, out var policyPawn, out var po, out var pd, out var pf, out var pt, out var ps)
         && policyPawn == 77 && po == outfitXml && pd is null && pf is null && pt is null && ps is null,
         "policy carries only what changed");
     // A label is player text: it can contain the payload separator.
     const string nastyPolicy = "<f><label>a|b</label></f>";
-    var policy2 = TurboTick.Simulation.CommandCodec.PolicyCommand(8, null, null, nastyPolicy, null, 14);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodePolicy(policy2.Payload, out _, out var po2, out _, out var pf2, out _, out _)
+    var policy2 = RimWorldCoop.Simulation.CommandCodec.PolicyCommand(8, null, null, nastyPolicy, null, 14);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodePolicy(policy2.Payload, out _, out var po2, out _, out var pf2, out _, out _)
         && po2 is null && pf2 == nastyPolicy, "policy survives a separator in a label");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodePolicy(
-            TurboTick.Simulation.CommandCodec.PolicyCommand(9, null, null, null, null, 15).Payload, out _, out _, out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodePolicy(
+            RimWorldCoop.Simulation.CommandCodec.PolicyCommand(9, null, null, null, null, 15).Payload, out _, out _, out _, out _, out _, out _),
         "a policy with no tracker must not decode");
 
     // The "carry" column's tracker rides as a sixth field. Measured need: `tracker-probe` found `inventoryStock` on
     // three pawns while `PolicyCapturePatch` only listened to four panels, so a carry setting changed only the clicking
     // peer's copy. The field has to stay independent of the other five: sending it must not imply the others changed.
     const string stockXml = "<stock><entry><count>5</count></entry></stock>";
-    var policy3 = TurboTick.Simulation.CommandCodec.PolicyCommand(31, null, null, null, null, 16, stockXml);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodePolicy(policy3.Payload, out var stockPawn, out var so, out var sd,
+    var policy3 = RimWorldCoop.Simulation.CommandCodec.PolicyCommand(31, null, null, null, null, 16, stockXml);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodePolicy(policy3.Payload, out var stockPawn, out var so, out var sd,
             out var sf, out var st, out var ss)
         && stockPawn == 31 && so is null && sd is null && sf is null && st is null && ss == stockXml,
         "the carry column travels alone without implying the other four changed");
@@ -1935,88 +1935,88 @@ await Test("action codec round-trips every player action and rejects malformed p
     // A choice-letter click is an index into the letter's own `Choices` enumeration, not a label: the two peers can
     // show different translations of the same option, so text would not identify it. A negative index and a zero
     // letter id are both refused, because the host looks the letter up by id and a zero would match nothing.
-    var click = TurboTick.Simulation.CommandCodec.LetterChoiceCommand(412, 2, 17);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeLetterChoice(click.Payload, out var clickLetter, out var clickOption)
+    var click = RimWorldCoop.Simulation.CommandCodec.LetterChoiceCommand(412, 2, 17);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeLetterChoice(click.Payload, out var clickLetter, out var clickOption)
         && clickLetter == 412 && clickOption == 2, "a letter choice carries the letter id and the option index");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeLetterChoice(
-            TurboTick.Simulation.CommandCodec.LetterChoiceCommand(412, -1, 18).Payload, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeLetterChoice(
+            RimWorldCoop.Simulation.CommandCodec.LetterChoiceCommand(412, -1, 18).Payload, out _, out _),
         "a negative option index must not decode");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeLetterChoice(
-            TurboTick.Simulation.CommandCodec.LetterChoiceCommand(0, 1, 19).Payload, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeLetterChoice(
+            RimWorldCoop.Simulation.CommandCodec.LetterChoiceCommand(0, 1, 19).Payload, out _, out _),
         "letter id zero names no letter and must not decode");
 
     // A growth-moment answer names skills and a trait, because that letter is not a `ChoiceLetter` and has no option
     // list to index. The empty trait section is distinct from a missing one: "no trait" is an option the letter offers
     // 35% of the time, and it must not decode as "the field was absent".
-    var growth = TurboTick.Simulation.CommandCodec.GrowthChoiceCommand(88, ["Shooting", "Melee"], "Kind", 2, 21);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeGrowthChoice(growth.Payload, out var growthLetter,
+    var growth = RimWorldCoop.Simulation.CommandCodec.GrowthChoiceCommand(88, ["Shooting", "Melee"], "Kind", 2, 21);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeGrowthChoice(growth.Payload, out var growthLetter,
             out var growthSkills, out var growthTrait, out var growthDegree)
         && growthLetter == 88 && growthSkills.Length == 2 && growthSkills[1] == "Melee"
         && growthTrait == "Kind" && growthDegree == 2, "a growth answer carries its skills and its trait degree");
-    var noTrait = TurboTick.Simulation.CommandCodec.GrowthChoiceCommand(88, ["Shooting"], null, 0, 22);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeGrowthChoice(noTrait.Payload, out _, out _, out var noneTrait, out _)
+    var noTrait = RimWorldCoop.Simulation.CommandCodec.GrowthChoiceCommand(88, ["Shooting"], null, 0, 22);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeGrowthChoice(noTrait.Payload, out _, out _, out var noneTrait, out _)
         && noneTrait is null, "taking no trait decodes as no trait, not as a malformed payload");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeGrowthChoice(
-            TurboTick.Simulation.CommandCodec.GrowthChoiceCommand(0, [], null, 0, 23).Payload, out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeGrowthChoice(
+            RimWorldCoop.Simulation.CommandCodec.GrowthChoiceCommand(0, [], null, 0, 23).Payload, out _, out _, out _, out _),
         "letter id zero names no letter and must not decode");
 
     // Area buttons: the operation travels, not the cells. Invert and clear are defined against the existing grid, so
     // every peer recomputes the same answer from state it already agreed on.
-    var invert = TurboTick.Simulation.CommandCodec.AreaOpCommand("invert", 4, 16);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeAreaOp(invert.Payload, out var areaOp, out var areaId)
+    var invert = RimWorldCoop.Simulation.CommandCodec.AreaOpCommand("invert", 4, 16);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaOp(invert.Payload, out var areaOp, out var areaId)
         && areaOp == "invert" && areaId == 4, "area op round trip");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeAreaOp(
-            new TurboTick.Networking.GameCommand(1, 0, TurboTick.Simulation.CommandCodec.AreaOp,
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaOp(
+            new RimWorldCoop.Networking.GameCommand(1, 0, RimWorldCoop.Simulation.CommandCodec.AreaOp,
                 System.Text.Encoding.UTF8.GetBytes("shrink|4")).Payload, out _, out _),
         "an unknown area op must not decode");
 
     // A cancel drag: a rectangle is one command, not one command per blueprint. The cells are the entire input, and
     // the drag is the unit the player gestures with, so they have to survive the round trip exactly and in order.
     var dragCells = new List<(int X, int Z)> { (134, 107), (135, 107), (136, 107), (134, 108) };
-    var drag = TurboTick.Simulation.CommandCodec.CancelDragCommand(0, dragCells, 17);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeCancelDrag(drag.Payload, out var dragMap, out var dragBack)
+    var drag = RimWorldCoop.Simulation.CommandCodec.CancelDragCommand(0, dragCells, 17);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeCancelDrag(drag.Payload, out var dragMap, out var dragBack)
         && dragMap == 0 && dragBack.SequenceEqual(dragCells), "cancel drag round-trips its cells in order");
     // A big rectangle is over the fixed-shape 4096 guard on purpose: that guard bounds one-field commands, and a
     // 900-cell drag is a normal thing for a player to draw.
-    var bigDrag = TurboTick.Simulation.CommandCodec.CancelDragCommand(0,
+    var bigDrag = RimWorldCoop.Simulation.CommandCodec.CancelDragCommand(0,
         Enumerable.Range(0, 900).Select(i => (X: 10 + i % 30, Z: 20 + i / 30)).ToList(), 18);
     Check(bigDrag.Payload.Length > 4096, $"a 900-cell drag is over the single-value guard ({bigDrag.Payload.Length} bytes)");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeCancelDrag(bigDrag.Payload, out _, out var bigBack)
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeCancelDrag(bigDrag.Payload, out _, out var bigBack)
         && bigBack.Count == 900, "a 900-cell drag still decodes");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeCancelDrag([], out _, out _), "an empty drag must not decode");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeCancelDrag("0"u8.ToArray(), out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeCancelDrag([], out _, out _), "an empty drag must not decode");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeCancelDrag("0"u8.ToArray(), out _, out _),
         "a drag with no cells must not decode");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeCancelDrag("0|1,2|3"u8.ToArray(), out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeCancelDrag("0|1,2|3"u8.ToArray(), out _, out _),
         "a malformed cell must reject the whole drag rather than cancel part of it");
 
-    var forbid = TurboTick.Simulation.CommandCodec.ForbidCommand(1234, true, 12);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeForbid(forbid.Payload, out var ft, out var fb) && ft == 1234 && fb, "forbid");
+    var forbid = RimWorldCoop.Simulation.CommandCodec.ForbidCommand(1234, true, 12);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeForbid(forbid.Payload, out var ft, out var fb) && ft == 1234 && fb, "forbid");
     // A bulk forbid: one gesture, one command. The whole point is that a full stockpile fits in one payload, so the
     // decode side must not apply the single-value 4096-byte guard. Ten-digit ids are the worst case a save can hand
     // us (thing ids are ints), and 512 of those is the documented ceiling.
     var manyIds = Enumerable.Range(1, 400).ToArray();
-    var batch = TurboTick.Simulation.CommandCodec.ForbidBatchCommand(true, manyIds, 14);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeForbidBatch(batch.Payload, out var batchForbidden, out var batchIds)
+    var batch = RimWorldCoop.Simulation.CommandCodec.ForbidBatchCommand(true, manyIds, 14);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeForbidBatch(batch.Payload, out var batchForbidden, out var batchIds)
         && batchForbidden && batchIds.Count == 400 && batchIds[0] == 1 && batchIds[^1] == 400, "forbid batch round-trips 400 ids");
-    var widest = Enumerable.Range(2_000_000_000, TurboTick.Simulation.CommandCodec.MaxBatchIds).ToArray();
-    var widestBatch = TurboTick.Simulation.CommandCodec.ForbidBatchCommand(false, widest, 15);
+    var widest = Enumerable.Range(2_000_000_000, RimWorldCoop.Simulation.CommandCodec.MaxBatchIds).ToArray();
+    var widestBatch = RimWorldCoop.Simulation.CommandCodec.ForbidBatchCommand(false, widest, 15);
     Check(widestBatch.Payload.Length > 4096, $"a full batch of ten-digit ids is over the single-value guard ({widestBatch.Payload.Length} bytes)");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeForbidBatch(widestBatch.Payload, out var widestFlag, out var widestIds)
-        && !widestFlag && widestIds.Count == TurboTick.Simulation.CommandCodec.MaxBatchIds, "the widest batch still decodes");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeForbidBatch("0|7,9"u8.ToArray(), out var allowFlag, out var allowIds)
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeForbidBatch(widestBatch.Payload, out var widestFlag, out var widestIds)
+        && !widestFlag && widestIds.Count == RimWorldCoop.Simulation.CommandCodec.MaxBatchIds, "the widest batch still decodes");
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeForbidBatch("0|7,9"u8.ToArray(), out var allowFlag, out var allowIds)
         && !allowFlag && allowIds is [7, 9], "forbid batch decodes the allow direction");
     // Truncating would leave half a selection unchanged, which is the exact symptom the batch removes.
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeForbidBatch("1|1,,2"u8.ToArray(), out _, out _), "forbid batch rejects an empty id");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeForbidBatch("1|0"u8.ToArray(), out _, out _), "forbid batch rejects id 0");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeForbidBatch("2|1"u8.ToArray(), out _, out _), "forbid batch rejects an invalid flag");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeForbidBatch("1|"u8.ToArray(), out _, out _), "forbid batch rejects an empty list");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeForbidBatch("1|1,,2"u8.ToArray(), out _, out _), "forbid batch rejects an empty id");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeForbidBatch("1|0"u8.ToArray(), out _, out _), "forbid batch rejects id 0");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeForbidBatch("2|1"u8.ToArray(), out _, out _), "forbid batch rejects an invalid flag");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeForbidBatch("1|"u8.ToArray(), out _, out _), "forbid batch rejects an empty list");
     // A designation batch is the same idea on the mark path. What it must preserve is the pairing between a cell and
     // its target: a cut-plants drag is thing-keyed while a cell-keyed mark of the same def can be in the same drag, and
     // a decoder that zipped the wrong lists would place every mark on the wrong plant.
     var batchCells = new List<(int X, int Z)> { (3, 4), (5, 6), (7, 8) };
     var batchTargets = new List<int> { 111, -1, 333 };
-    var designations = TurboTick.Simulation.CommandCodec.DesignationBatchCommand("CutPlant", 9, batchCells, batchTargets, 21);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch(designations.Payload,
+    var designations = RimWorldCoop.Simulation.CommandCodec.DesignationBatchCommand("CutPlant", 9, batchCells, batchTargets, 21);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch(designations.Payload,
             out var batchDef, out var batchMap, out var backCells, out var backTargets)
         && batchDef == "CutPlant" && batchMap == 9
         && backCells.Count == 3 && backCells[0] == (3, 4) && backCells[2] == (7, 8)
@@ -2026,115 +2026,115 @@ await Test("action codec round-trips every player action and rejects malformed p
     // The widest legal batch, with ten-digit ids: the size claim the ceiling is chosen against.
     var widestCells = new List<(int X, int Z)>();
     var widestTargets = new List<int>();
-    for (var i = 0; i < TurboTick.Simulation.CommandCodec.MaxBatchDesignations; i++)
+    for (var i = 0; i < RimWorldCoop.Simulation.CommandCodec.MaxBatchDesignations; i++)
     {
         widestCells.Add((i % 250, i / 250));
         widestTargets.Add(2_000_000_000 + i);
     }
-    var widestDesignations = TurboTick.Simulation.CommandCodec.DesignationBatchCommand("CutPlant", 9, widestCells, widestTargets, 22);
+    var widestDesignations = RimWorldCoop.Simulation.CommandCodec.DesignationBatchCommand("CutPlant", 9, widestCells, widestTargets, 22);
     Check(widestDesignations.Payload.Length < 32 * 1024,
         $"the widest designation batch stays under the batch payload ceiling ({widestDesignations.Payload.Length} bytes)");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch(widestDesignations.Payload,
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch(widestDesignations.Payload,
             out _, out _, out var widestBack, out var widestBackTargets)
-        && widestBack.Count == TurboTick.Simulation.CommandCodec.MaxBatchDesignations
-        && widestBackTargets[^1] == 2_000_000_000 + TurboTick.Simulation.CommandCodec.MaxBatchDesignations - 1,
+        && widestBack.Count == RimWorldCoop.Simulation.CommandCodec.MaxBatchDesignations
+        && widestBackTargets[^1] == 2_000_000_000 + RimWorldCoop.Simulation.CommandCodec.MaxBatchDesignations - 1,
         "the widest designation batch round-trips");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch([], out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch([], out _, out _, out _, out _),
         "an empty designation batch must not decode");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3,4|111"u8.ToArray(),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3,4|111"u8.ToArray(),
             out _, out _, out var pairBack, out _) || pairBack.Count == 1,
         "a one-mark batch decodes");
     // Refused whole, not truncated: half a drag is the symptom the batch removes.
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3,4;5,6|111"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3,4;5,6|111"u8.ToArray(), out _, out _, out _, out _),
         "unpaired cells and targets reject the whole batch");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3;5,6|111;222"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3;5,6|111;222"u8.ToArray(), out _, out _, out _, out _),
         "a malformed cell rejects the whole batch rather than placing part of it");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch("|9|3,4|111"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch("|9|3,4|111"u8.ToArray(), out _, out _, out _, out _),
         "an empty def name rejects the batch");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3,4|111;222;333"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9|3,4|111;222;333"u8.ToArray(), out _, out _, out _, out _),
         "a cell/target count mismatch rejects the batch");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignationBatch("CutPlant|9"u8.ToArray(), out _, out _, out _, out _),
         "a payload with the old five-field shape is not a batch");
-    var prio = TurboTick.Simulation.CommandCodec.PriorityCommand(42, "Doctor", 1, 13);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodePriority(prio.Payload, out var pp, out var pw, out var pv) && pp == 42 && pw == "Doctor" && pv == 1, "priority");
-    var zone = TurboTick.Simulation.CommandCodec.ZoneCellCommand("stockpile", 5, 0, 10, 20, true, 14, "my pile");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeZoneCell(zone.Payload, out var zt, out var zi, out var zm, out var zx, out var zz, out var za, out var zl)
+    var prio = RimWorldCoop.Simulation.CommandCodec.PriorityCommand(42, "Doctor", 1, 13);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodePriority(prio.Payload, out var pp, out var pw, out var pv) && pp == 42 && pw == "Doctor" && pv == 1, "priority");
+    var zone = RimWorldCoop.Simulation.CommandCodec.ZoneCellCommand("stockpile", 5, 0, 10, 20, true, 14, "my pile");
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeZoneCell(zone.Payload, out var zt, out var zi, out var zm, out var zx, out var zz, out var za, out var zl)
         && zt == "stockpile" && zi == 5 && zm == 0 && zx == 10 && zz == 20 && za && zl == "my pile", "zone cell with label");
     // A six-field payload comes from a sender that does not carry the label. It must still decode: dropping the
     // whole command over a missing optional field would lose the cell, and the cell is the part that matters.
-    var legacyZone = TurboTick.Simulation.CommandCodec.ZoneCellCommand("stockpile", 5, 0, 10, 20, true, 15);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeZoneCell(legacyZone.Payload, out _, out _, out _, out _, out _, out var legacyAdd, out var legacyLabel)
+    var legacyZone = RimWorldCoop.Simulation.CommandCodec.ZoneCellCommand("stockpile", 5, 0, 10, 20, true, 15);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeZoneCell(legacyZone.Payload, out _, out _, out _, out _, out _, out var legacyAdd, out var legacyLabel)
         && legacyAdd && legacyLabel is null, "zone cell without label still decodes");
-    var bill = TurboTick.Simulation.CommandCodec.BillAddCommand(555, "CookMealSimple", 10, 15);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeBillAdd(bill.Payload, out var bb, out var br, out var bc2) && bb == 555 && br == "CookMealSimple" && bc2 == 10, "bill add");
-    var area = TurboTick.Simulation.CommandCodec.AreaAssignCommand(42, 2, 16);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeAreaAssign(area.Payload, out var ap, out var aa) && ap == 42 && aa == 2, "area assign");
+    var bill = RimWorldCoop.Simulation.CommandCodec.BillAddCommand(555, "CookMealSimple", 10, 15);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeBillAdd(bill.Payload, out var bb, out var br, out var bc2) && bb == 555 && br == "CookMealSimple" && bc2 == 10, "bill add");
+    var area = RimWorldCoop.Simulation.CommandCodec.AreaAssignCommand(42, 2, 16);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaAssign(area.Payload, out var ap, out var aa) && ap == 42 && aa == 2, "area assign");
     // A paint stroke on a player-created allowed area. This kind exists because `DesignatorSync.EncodeChunks` returned an
     // empty chunk list for every `Designator_Cells` subclass that was not `Designator_Build` or `Designator_ZoneAdd`, so a
     // stroke on an allowed area published nothing at all - and an allowed area is where a colonist may walk.
-    var paint = TurboTick.Simulation.CommandCodec.AreaPaintCommand("my area", true, 3, [(10, 20), (11, 20)], 17);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeAreaPaint(paint.Payload, out var pl, out var pa, out var pm, out var pc)
+    var paint = RimWorldCoop.Simulation.CommandCodec.AreaPaintCommand("my area", true, 3, [(10, 20), (11, 20)], 17);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaPaint(paint.Payload, out var pl, out var pa, out var pm, out var pc)
         && pl == "my area" && pa && pm == 3 && pc.Count == 2 && pc[0] == (10, 20) && pc[1] == (11, 20),
         "area paint round-trips label, direction, map and cells");
-    var unpaint = TurboTick.Simulation.CommandCodec.AreaPaintCommand("my area", false, 3, [(10, 20)], 18);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeAreaPaint(unpaint.Payload, out _, out var ua2, out _, out _) && !ua2,
+    var unpaint = RimWorldCoop.Simulation.CommandCodec.AreaPaintCommand("my area", false, 3, [(10, 20)], 18);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaPaint(unpaint.Payload, out _, out var ua2, out _, out _) && !ua2,
         "area paint carries the clear direction");
     // A stroke carries `DesignatorSync.MaxCells` = 6000 cells, so a legal payload is far larger than the 4 KiB the
     // value-shaped `TryDecodeAtLeast` helper allows. Using that helper would have rejected every large stroke.
-    var wide = TurboTick.Simulation.CommandCodec.AreaPaintCommand("big", true, 0,
+    var wide = RimWorldCoop.Simulation.CommandCodec.AreaPaintCommand("big", true, 0,
         Enumerable.Range(0, 6000).Select(i => (i % 250, i / 250)).ToArray(), 19);
     Check(wide.Payload.Length > 4096, "a wide stroke payload exceeds the value-shaped decode limit");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeAreaPaint(wide.Payload, out _, out _, out _, out var wc) && wc.Count == 6000,
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaPaint(wide.Payload, out _, out _, out _, out var wc) && wc.Count == 6000,
         "a wide stroke still decodes");
     // Malformed shapes have to be refused rather than half-applied: a stroke with no cells would silently do nothing and
     // look exactly like a stroke whose area was never found.
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeAreaPaint("|1|0|1,1"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaPaint("|1|0|1,1"u8.ToArray(), out _, out _, out _, out _),
         "area paint rejects an empty label");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeAreaPaint("a|2|0|1,1"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaPaint("a|2|0|1,1"u8.ToArray(), out _, out _, out _, out _),
         "area paint rejects an invalid direction");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeAreaPaint("a|1|0"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeAreaPaint("a|1|0"u8.ToArray(), out _, out _, out _, out _),
         "area paint rejects a stroke with no cells");
     // A training-tab checkbox. It carries a def NAME rather than an index, because `DefMap` is indexed by
     // `def.index`, which depends on the loaded mod set.
-    var train = TurboTick.Simulation.CommandCodec.TrainingWantedCommand(4242, "Tameness", true, 20);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeTrainingWanted(train.Payload, out var tp, out var td, out var tw)
+    var train = RimWorldCoop.Simulation.CommandCodec.TrainingWantedCommand(4242, "Tameness", true, 20);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeTrainingWanted(train.Payload, out var tp, out var td, out var tw)
         && tp == 4242 && td == "Tameness" && tw, "training wanted round-trips");
-    var untrain = TurboTick.Simulation.CommandCodec.TrainingWantedCommand(4242, "Tameness", false, 21);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeTrainingWanted(untrain.Payload, out _, out _, out var uw) && !uw,
+    var untrain = RimWorldCoop.Simulation.CommandCodec.TrainingWantedCommand(4242, "Tameness", false, 21);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeTrainingWanted(untrain.Payload, out _, out _, out var uw) && !uw,
         "training wanted carries the untick direction");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeTrainingWanted("0|Tameness|1"u8.ToArray(), out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeTrainingWanted("0|Tameness|1"u8.ToArray(), out _, out _, out _),
         "training wanted rejects pawn 0");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeTrainingWanted("42|Tameness|2"u8.ToArray(), out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeTrainingWanted("42|Tameness|2"u8.ToArray(), out _, out _, out _),
         "training wanted rejects an invalid flag");
     // A surgery bill travels with its recipe, because the receiver has to construct a `Bill_Medical` before the fragment
     // can be loaded, and constructing one needs a recipe.
-    var surgery = TurboTick.Simulation.CommandCodec.SurgeryBillCommand(77, "InstallProstheticHeart", "<bill/>", 22);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeSurgeryBill(surgery.Payload, out var sp, out var sr, out var sx,
+    var surgery = RimWorldCoop.Simulation.CommandCodec.SurgeryBillCommand(77, "InstallProstheticHeart", "<bill/>", 22);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeSurgeryBill(surgery.Payload, out var sp, out var sr, out var sx,
             out var srep) && sp == 77 && sr == "InstallProstheticHeart" && sx == "<bill/>" && srep == -1,
         "surgery bill round-trips recipe and xml");
     // A re-targeted xenogerm implant supersedes the bill on the old pawn; the index travels so the receiver deletes
     // before it adds, rather than leaving both bills in place.
-    var retarget = TurboTick.Simulation.CommandCodec.SurgeryBillCommand(78, "ImplantXenogerm", "<bill/>", 23, 2);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeSurgeryBill(retarget.Payload, out _, out _, out _, out var rep)
+    var retarget = RimWorldCoop.Simulation.CommandCodec.SurgeryBillCommand(78, "ImplantXenogerm", "<bill/>", 23, 2);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeSurgeryBill(retarget.Payload, out _, out _, out _, out var rep)
         && rep == 2, "surgery bill carries the replaced index");
     // A three-part payload is an older peer: it must still decode, with "no replacement".
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeSurgeryBill("77|Recipe|PGJpbGwvPg=="u8.ToArray(), out _, out _, out _,
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeSurgeryBill("77|Recipe|PGJpbGwvPg=="u8.ToArray(), out _, out _, out _,
             out var legacyRep) && legacyRep == -1, "surgery bill decodes without a replaced index");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeSurgeryBill("77|Recipe|"u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeSurgeryBill("77|Recipe|"u8.ToArray(), out _, out _, out _, out _),
         "surgery bill rejects an empty fragment");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeSurgeryBill("0|Recipe|PGJpbGwvPg=="u8.ToArray(), out _, out _, out _, out _),
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeSurgeryBill("0|Recipe|PGJpbGwvPg=="u8.ToArray(), out _, out _, out _, out _),
         "surgery bill rejects pawn 0");
     // A real `Bill_Medical` fragment carries `consumedMedicine`, `uniqueRequiredIngredients` and the whole
     // `ingredientFilter` from `Bill.ExposeData` (`:272306-272340`), so it exceeds 4 KiB. The shared `TryDecode`/
     // `TryDecodeAtLeast` helpers cap at 4096 bytes, and using them here would reject a legal bill - the same defect
     // `area-paint` had before its own decoder raised the ceiling to 64 KiB.
     var bigXml = "&lt;bills&gt;" + new string('x', 12000) + "&lt;/bills&gt;";
-    var bigBill = TurboTick.Simulation.CommandCodec.SurgeryBillCommand(79, "ImplantXenogerm", bigXml, 24);
+    var bigBill = RimWorldCoop.Simulation.CommandCodec.SurgeryBillCommand(79, "ImplantXenogerm", bigXml, 24);
     Check(bigBill.Payload.Length > 4096, "a large surgery bill exceeds the value-shaped decode limit");
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeSurgeryBill(bigBill.Payload, out _, out _, out var bigOut, out _)
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeSurgeryBill(bigBill.Payload, out _, out _, out var bigOut, out _)
         && bigOut == bigXml, "a large surgery bill still decodes");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDesignation("broken"u8.ToArray(), out _, out _, out _, out _, out _), "reject short payload");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeDraft("1|2"u8.ToArray(), out _, out _), "reject invalid flag");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDesignation("broken"u8.ToArray(), out _, out _, out _, out _, out _), "reject short payload");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeDraft("1|2"u8.ToArray(), out _, out _), "reject invalid flag");
     return Task.CompletedTask;
 });
 
@@ -2142,15 +2142,15 @@ await Test("state hash is order independent and changes with simulated state", (
 {
     string[] a = ["t:1:0:5:5:1:100", "p:2:0:7:8:0.75:Haul"];
     string[] b = ["p:2:0:7:8:0.75:Haul", "t:1:0:5:5:1:100"];
-    Check(TurboTick.Simulation.StateHash.Compute(a) == TurboTick.Simulation.StateHash.Compute(b), "order independent");
-    Check(TurboTick.Simulation.StateHash.Compute(a) != TurboTick.Simulation.StateHash.Compute(["t:1:0:5:5:1:99", "p:2:0:7:8:0.75:Haul"]), "detects change");
-    Check(TurboTick.Simulation.StateHash.Compute(["p:2:0:7:8:0.75:Haul"]).Length == 64, "sha256 hex");
+    Check(RimWorldCoop.Simulation.StateHash.Compute(a) == RimWorldCoop.Simulation.StateHash.Compute(b), "order independent");
+    Check(RimWorldCoop.Simulation.StateHash.Compute(a) != RimWorldCoop.Simulation.StateHash.Compute(["t:1:0:5:5:1:99", "p:2:0:7:8:0.75:Haul"]), "detects change");
+    Check(RimWorldCoop.Simulation.StateHash.Compute(["p:2:0:7:8:0.75:Haul"]).Length == 64, "sha256 hex");
     // The combination is sum+xor+count precisely so that a duplicate entry cannot cancel itself out. With
     // xor alone, [a, a] would hash like [] and a lost thing would go unnoticed.
-    Check(TurboTick.Simulation.StateHash.Compute(["p:2:0:7:8:0.75:Haul"]) !=
-          TurboTick.Simulation.StateHash.Compute(["p:2:0:7:8:0.75:Haul", "p:2:0:7:8:0.75:Haul"]),
+    Check(RimWorldCoop.Simulation.StateHash.Compute(["p:2:0:7:8:0.75:Haul"]) !=
+          RimWorldCoop.Simulation.StateHash.Compute(["p:2:0:7:8:0.75:Haul", "p:2:0:7:8:0.75:Haul"]),
         "a duplicated entry changes the value");
-    Check(TurboTick.Simulation.StateHash.Compute([]) == TurboTick.Simulation.StateHash.Compute([""]),
+    Check(RimWorldCoop.Simulation.StateHash.Compute([]) == RimWorldCoop.Simulation.StateHash.Compute([""]),
         "empty entries are ignored");
     return Task.CompletedTask;
 });
@@ -2164,7 +2164,7 @@ await Test("server reports a desync when two peers disagree on the same tick", a
     await b.ConnectAsync("127.0.0.1", server.Port, Hello("B"));
     var world = new byte[4096]; new Random(9).NextBytes(world);
     await a.ClaimHostAsync();
-    await a.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await a.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await a.StartGameAsync();
     var desync = new TaskCompletionSource<int>();
     b.DesyncDetected += (tick, _) => desync.TrySetResult(tick);
@@ -2186,7 +2186,7 @@ await Test("a peer joining mid-session receives the epoch, tick and full command
     AutoCheckpoint(host, server);
     var world = new byte[8192]; new Random(11).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     await host.SendCommandAsync("designation", "Mine|0|1|1"u8.ToArray());
     await Until(() => server.HistoryCount == 1);
@@ -2213,7 +2213,7 @@ await Test("session seed reaches every peer and survives a server restart with i
     AutoCheckpoint(host, server);
     var world = new byte[4096]; new Random(13).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     await Until(() => seeds.Count == 1);
     await host.SendCommandAsync("designation", "Mine|0|2|3"u8.ToArray());
@@ -2272,8 +2272,8 @@ await Test("two peers replaying the same ordered commands derive the same state 
             var parts = System.Text.Encoding.UTF8.GetString(command.Payload).Split('|');
             second[int.Parse(parts[0])] = $"{parts[1]}|{parts[2]}";
         }
-    Check(TurboTick.Simulation.StateHash.Compute(first) ==
-          TurboTick.Simulation.StateHash.Compute(second.Select(pair => $"{pair.Key}:{pair.Value}").ToList()),
+    Check(RimWorldCoop.Simulation.StateHash.Compute(first) ==
+          RimWorldCoop.Simulation.StateHash.Compute(second.Select(pair => $"{pair.Key}:{pair.Value}").ToList()),
         "incremental and bulk draining converge");
     return Task.CompletedTask;
 });
@@ -2287,7 +2287,7 @@ await Test("after a desync the controller can restart the colony with a fresh ep
     AutoCheckpoint(host, server);
     await guest.ConnectAsync("127.0.0.1", server.Port, Hello("guest"));
     var world = new byte[4096]; new Random(21).NextBytes(world);
-    var manifest = TurboTick.Networking.SnapshotBuilder.Describe(world);
+    var manifest = RimWorldCoop.Networking.SnapshotBuilder.Describe(world);
     await host.ClaimHostAsync();
     await host.UploadWorldAsync(manifest, new MemoryStream(world));
     var epochs = new List<long>();
@@ -2312,7 +2312,7 @@ await Test("a checkpoint trims history so a late join replays only the delta", a
     Check(host.IsCheckpointOwner, "first peer owns checkpoints");
     var world = new byte[4096]; new Random(31).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     for (var i = 0; i < 3; i++)
         await host.SendCommandAsync("designation", System.Text.Encoding.UTF8.GetBytes($"Mine|0|{i}|{i}"));
@@ -2320,7 +2320,7 @@ await Test("a checkpoint trims history so a late join replays only the delta", a
     await Until(() => server.Tick >= 4);
     var tick = server.Tick;
     var checkpoint = new byte[8192]; new Random(32).NextBytes(checkpoint);
-    var manifest = TurboTick.Networking.SnapshotBuilder.Describe(checkpoint);
+    var manifest = RimWorldCoop.Networking.SnapshotBuilder.Describe(checkpoint);
     await host.CheckpointWorldAsync(manifest, new MemoryStream(checkpoint), tick);
     Check(server.CheckpointTick == tick, "checkpoint tick recorded");
     Check(server.HistoryCount == 0, "commands before the checkpoint are dropped");
@@ -2363,7 +2363,7 @@ await Test("server rejects unknown command kinds and throttles a flooding client
     AutoCheckpoint(host, server);
     var world = new byte[2048]; new Random(41).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     await host.SendCommandAsync("invented", "x"u8.ToArray());
     await Until(() => server.HistoryCount == 0);
@@ -2431,13 +2431,13 @@ await Test("every codec command kind is accepted by the server whitelist", () =>
     // The whitelist lives in Networking and the constants live in Simulation, so they are maintained by hand.
     // That drifted once already: "thing-state" reached the codec and the apply path but not the whitelist, so
     // the server rejected every generic gizmo change as UnknownCommand and the feature silently did nothing.
-    var kinds = typeof(TurboTick.Simulation.CommandCodec)
+    var kinds = typeof(RimWorldCoop.Simulation.CommandCodec)
         .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
         .Where(f => f.IsLiteral && f.FieldType == typeof(string))
         .Select(f => (string)f.GetRawConstantValue()!)
         .ToArray();
     Check(kinds.Length >= 14, $"codec exposes its kinds (found {kinds.Length})");
-    var missing = kinds.Where(k => !TurboTick.Networking.DedicatedServer.SupportedKinds.Contains(k)).ToArray();
+    var missing = kinds.Where(k => !RimWorldCoop.Networking.DedicatedServer.SupportedKinds.Contains(k)).ToArray();
     Check(missing.Length == 0, "server whitelist is missing: " + string.Join(", ", missing));
     return Task.CompletedTask;
 });
@@ -2451,7 +2451,7 @@ await Test("desync detail names the category that diverged", async () =>
     await b.ConnectAsync("127.0.0.1", server.Port, Hello("B"));
     var world = new byte[2048]; new Random(51).NextBytes(world);
     await a.ClaimHostAsync();
-    await a.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await a.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await a.StartGameAsync();
     var detail = new TaskCompletionSource<string>();
     b.DesyncDetected += (_, text) => detail.TrySetResult(text);
@@ -2483,13 +2483,13 @@ await Test("a dropped peer reconnects to the checkpoint, replays the delta and c
     await guest.ConnectAsync("127.0.0.1", server.Port, Hello("guest"));
     var world = new byte[4096]; new Random(61).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     await host.SendCommandAsync("designation", "Mine|0|1|1"u8.ToArray());
     await Until(() => server.HistoryCount == 1);
     await Until(() => server.Tick >= 4);
     var checkpoint = new byte[4096]; new Random(62).NextBytes(checkpoint);
-    await host.CheckpointWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(checkpoint), new MemoryStream(checkpoint), server.Tick);
+    await host.CheckpointWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(checkpoint), new MemoryStream(checkpoint), server.Tick);
     await host.SendCommandAsync("draft", "9|1"u8.ToArray());
     await Until(() => server.HistoryCount == 1);
 
@@ -2523,7 +2523,7 @@ await Test("five peers submitting concurrently yield one total order with no los
         }
         var world = new byte[8192]; new Random(71).NextBytes(world);
         await clients[0].ClaimHostAsync();
-        await clients[0].UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+        await clients[0].UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
         var received = new List<GameCommand>();
         clients[1].CommandsReceived += commands => { lock (received) received.AddRange(commands); };
         await clients[0].StartGameAsync();
@@ -2547,7 +2547,7 @@ await Test("five peers submitting concurrently yield one total order with no los
         // Commands are scheduled a couple of ticks ahead; let them fall into the past before checking.
         await Task.Delay(250);
         await clients[0].CheckpointWorldAsync(
-            TurboTick.Networking.SnapshotBuilder.Describe(new byte[4096]), new MemoryStream(new byte[4096]), server.Tick);
+            RimWorldCoop.Networking.SnapshotBuilder.Describe(new byte[4096]), new MemoryStream(new byte[4096]), server.Tick);
         Check(server.HistoryCount == 0, "checkpoint bounds history");
     }
     finally
@@ -2564,7 +2564,7 @@ await Test("comparison hashes stay inside a bounded window during a long session
     await a.ConnectAsync("127.0.0.1", server.Port, Hello());
     var world = new byte[2048]; new Random(81).NextBytes(world);
     await a.ClaimHostAsync();
-    await a.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await a.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await a.StartGameAsync();
     for (var tick = 60; tick <= 6000; tick += 60) await a.ReportHashAsync(tick, new string('a', 64));
     await Until(() => server.TrackedHashTicks > 0);
@@ -2574,17 +2574,17 @@ await Test("comparison hashes stay inside a bounded window during a long session
 
 await Test("a session refuses input and applies no commands until the world is loaded", () =>
 {
-    var session = new TurboTick.Simulation.SharedSession();
+    var session = new RimWorldCoop.Simulation.SharedSession();
     session.BeginLoading(3, "abc");
-    Check(!session.AcceptsInput && session.Phase == TurboTick.Simulation.SharedPhase.LoadingWorld, "loading blocks input");
+    Check(!session.AcceptsInput && session.Phase == RimWorldCoop.Simulation.SharedPhase.LoadingWorld, "loading blocks input");
     session.Commands.Accept(new GameCommand(1, 0, "designation", [1]));
     Check(session.Commands.Count == 1, "commands are buffered, not dropped");
     session.WorldLoaded();
-    Check(!session.AcceptsInput && session.Phase == TurboTick.Simulation.SharedPhase.Synchronizing, "synchronising still blocks input");
+    Check(!session.AcceptsInput && session.Phase == RimWorldCoop.Simulation.SharedPhase.Synchronizing, "synchronising still blocks input");
     session.Playing();
     Check(session.AcceptsInput, "playing allows input");
     session.Fault("boom");
-    Check(session.Phase == TurboTick.Simulation.SharedPhase.Faulted && session.Commands.Count == 0, "fault stops and clears");
+    Check(session.Phase == RimWorldCoop.Simulation.SharedPhase.Faulted && session.Commands.Count == 0, "fault stops and clears");
     return Task.CompletedTask;
 });
 
@@ -2612,7 +2612,7 @@ await Test("an overflowed history tells the joining peer it cannot catch up inst
     AutoCheckpoint(host, server);
     var world = new byte[2048]; new Random(91).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     for (var i = 0; i < 5; i++) await host.SendCommandAsync("designation", System.Text.Encoding.UTF8.GetBytes($"Mine|0|{i}|{i}"));
     await Until(() => server.HistoryTruncated, 10);
@@ -2625,7 +2625,7 @@ await Test("an overflowed history tells the joining peer it cannot catch up inst
     // A checkpoint makes the room joinable again.
     await Task.Delay(200);
     await host.CheckpointWorldAsync(
-        TurboTick.Networking.SnapshotBuilder.Describe(new byte[1024]), new MemoryStream(new byte[1024]), server.Tick);
+        RimWorldCoop.Networking.SnapshotBuilder.Describe(new byte[1024]), new MemoryStream(new byte[1024]), server.Tick);
     Check(!server.HistoryTruncated && server.HistoryCount == 0, "checkpoint clears the truncation state");
 });
 
@@ -2640,7 +2640,7 @@ await Test("command batches carry their epoch and the checkpoint owner passes to
     Check(first.IsCheckpointOwner && !second.IsCheckpointOwner, "first peer owns checkpoints");
     var world = new byte[2048]; new Random(101).NextBytes(world);
     await first.ClaimHostAsync();
-    await first.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await first.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     var epochs = new List<long>();
     second.WorldStarted += (session, _) => { lock (epochs) epochs.Add(session.Epoch); };
     await first.StartGameAsync();
@@ -2662,29 +2662,29 @@ await Test("command batches carry their epoch and the checkpoint owner passes to
     Check(second.IsCheckpointOwner, "ownership migrates to the survivor");
     await Task.Delay(150);
     await second.CheckpointWorldAsync(
-        TurboTick.Networking.SnapshotBuilder.Describe(new byte[1024]), new MemoryStream(new byte[1024]), server.Tick);
+        RimWorldCoop.Networking.SnapshotBuilder.Describe(new byte[1024]), new MemoryStream(new byte[1024]), server.Tick);
     Check(server.CheckpointManifest is not null, "new owner can checkpoint");
 });
 
 await Test("catch-up budget closes the gap instead of matching the server's pace", () =>
 {
-    Check(TurboTick.Simulation.CatchUpPlan.Steps(0) == 0, "caught up means no burst");
-    Check(TurboTick.Simulation.CatchUpPlan.Steps(-5) == 0, "never negative");
-    Check(TurboTick.Simulation.CatchUpPlan.Steps(3) == 3, "small gap runs the gap");
-    Check(TurboTick.Simulation.CatchUpPlan.Steps(500) == TurboTick.Simulation.CatchUpPlan.MaxPerFrame,
+    Check(RimWorldCoop.Simulation.CatchUpPlan.Steps(0) == 0, "caught up means no burst");
+    Check(RimWorldCoop.Simulation.CatchUpPlan.Steps(-5) == 0, "never negative");
+    Check(RimWorldCoop.Simulation.CatchUpPlan.Steps(3) == 3, "small gap runs the gap");
+    Check(RimWorldCoop.Simulation.CatchUpPlan.Steps(500) == RimWorldCoop.Simulation.CatchUpPlan.MaxPerFrame,
         "large gap is bounded per frame");
-    Check(TurboTick.Simulation.CatchUpPlan.Steps(500, 0) == 0, "budget disabled");
+    Check(RimWorldCoop.Simulation.CatchUpPlan.Steps(500, 0) == 0, "budget disabled");
     // 1800 ticks behind with 8 per frame at 60 fps closes in under 4 seconds.
     var backlog = 1800;
     var frames = 0;
     while (backlog > 0 && frames < 10_000)
     {
-        backlog -= TurboTick.Simulation.CatchUpPlan.Steps(backlog);
+        backlog -= RimWorldCoop.Simulation.CatchUpPlan.Steps(backlog);
         frames++;
     }
     Check(backlog <= 0 && frames < 240, $"gap closes in {frames} frames");
-    Check(TurboTick.Simulation.CatchUpPlan.PreferCheckpoint(7200), "huge gap prefers a fresh checkpoint");
-    Check(!TurboTick.Simulation.CatchUpPlan.PreferCheckpoint(600), "small gap replays");
+    Check(RimWorldCoop.Simulation.CatchUpPlan.PreferCheckpoint(7200), "huge gap prefers a fresh checkpoint");
+    Check(!RimWorldCoop.Simulation.CatchUpPlan.PreferCheckpoint(600), "small gap replays");
     return Task.CompletedTask;
 });
 
@@ -2704,7 +2704,7 @@ await Test("a burst catch-up applies every command exactly once and in order", (
     var frames = 0;
     while (barrier.CanAdvance && frames < 1000)
     {
-        var steps = TurboTick.Simulation.CatchUpPlan.Steps(barrier.Backlog);
+        var steps = RimWorldCoop.Simulation.CatchUpPlan.Steps(barrier.Backlog);
         for (var i = 0; i < steps && barrier.TryAdvance(); i++)
             foreach (var command in log.TakeThrough(barrier.AppliedTick))
                 applied.Add(command.Sequence);
@@ -2752,11 +2752,11 @@ await Test("checkpoint plus delta equals applying the whole history, with no com
 
 await Test("transport command round-trips and the server accepts the kind", async () =>
 {
-    var command = TurboTick.Simulation.CommandCodec.TransportCommand(31, 77, 5, 1);
-    Check(TurboTick.Simulation.CommandCodec.TryDecodeTransport(command.Payload, out var pod, out var thing, out var count)
+    var command = RimWorldCoop.Simulation.CommandCodec.TransportCommand(31, 77, 5, 1);
+    Check(RimWorldCoop.Simulation.CommandCodec.TryDecodeTransport(command.Payload, out var pod, out var thing, out var count)
         && pod == 31 && thing == 77 && count == 5, "round trip");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeTransport("1|2|0"u8.ToArray(), out _, out _, out _), "zero count rejected");
-    Check(!TurboTick.Simulation.CommandCodec.TryDecodeTransport("1|2"u8.ToArray(), out _, out _, out _), "short payload rejected");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeTransport("1|2|0"u8.ToArray(), out _, out _, out _), "zero count rejected");
+    Check(!RimWorldCoop.Simulation.CommandCodec.TryDecodeTransport("1|2"u8.ToArray(), out _, out _, out _), "short payload rejected");
 
     await using var server = new DedicatedServer(new(Port: 0, DataDirectory: Dir("transport")));
     await server.StartAsync();
@@ -2766,7 +2766,7 @@ await Test("transport command round-trips and the server accepts the kind", asyn
     await guest.ConnectAsync("127.0.0.1", server.Port, Hello("guest"));
     var world = new byte[2048]; new Random(111).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     var received = new TaskCompletionSource<GameCommand>();
     guest.CommandsReceived += commands => received.TrySetResult(commands[0]);
@@ -2777,12 +2777,12 @@ await Test("transport command round-trips and the server accepts the kind", asyn
 
 await Test("colony-wide actions are limited to the host unless explicitly loosened", () =>
 {
-    var policy = typeof(TurboTick.Simulation.InteractionPolicy);
-    Check(!TurboTick.Simulation.InteractionPolicy.CanRunColonyWideAction(true, false, false), "guest blocked while sharing");
-    Check(TurboTick.Simulation.InteractionPolicy.CanRunColonyWideAction(true, true, false), "host allowed");
-    Check(TurboTick.Simulation.InteractionPolicy.CanRunColonyWideAction(false, false, false), "single-player unaffected");
-    Check(TurboTick.Simulation.InteractionPolicy.CanRunColonyWideAction(true, false, true), "override allows guests");
-    Check(TurboTick.Simulation.InteractionPolicy.DeniedMessage("交易").Contains("交易"), "message names the action");
+    var policy = typeof(RimWorldCoop.Simulation.InteractionPolicy);
+    Check(!RimWorldCoop.Simulation.InteractionPolicy.CanRunColonyWideAction(true, false, false), "guest blocked while sharing");
+    Check(RimWorldCoop.Simulation.InteractionPolicy.CanRunColonyWideAction(true, true, false), "host allowed");
+    Check(RimWorldCoop.Simulation.InteractionPolicy.CanRunColonyWideAction(false, false, false), "single-player unaffected");
+    Check(RimWorldCoop.Simulation.InteractionPolicy.CanRunColonyWideAction(true, false, true), "override allows guests");
+    Check(RimWorldCoop.Simulation.InteractionPolicy.DeniedMessage("交易").Contains("交易"), "message names the action");
     _ = policy;
     return Task.CompletedTask;
 });
@@ -2998,29 +2998,29 @@ await Test("fingerprint ignores settings left behind by mods that are no longer 
     static string Id(string s) => s;                       // the game's sanitiser is identity for these names
     var prefixes = new[]
     {
-        TurboTick.Simulation.ModSettingsOwnership.Prefix("ludeon.rimworld", Id),
-        TurboTick.Simulation.ModSettingsOwnership.Prefix("brrainz.harmony", Id),
-        TurboTick.Simulation.ModSettingsOwnership.Prefix("lumidust.turbotick", Id),
+        RimWorldCoop.Simulation.ModSettingsOwnership.Prefix("ludeon.rimworld", Id),
+        RimWorldCoop.Simulation.ModSettingsOwnership.Prefix("brrainz.harmony", Id),
+        RimWorldCoop.Simulation.ModSettingsOwnership.Prefix("lumidust.rimworld-coop", Id),
     };
-    Check(prefixes[2] == "Mod_lumidust.turbotick_", "prefix shape: " + prefixes[2]);
-    Check(TurboTick.Simulation.ModSettingsOwnership.IsOwnedBy("Mod_lumidust.turbotick_Settings.xml", prefixes),
+    Check(prefixes[2] == "Mod_lumidust.rimworld-coop_", "prefix shape: " + prefixes[2]);
+    Check(RimWorldCoop.Simulation.ModSettingsOwnership.IsOwnedBy("Mod_lumidust.rimworld-coop_Settings.xml", prefixes),
         "a loaded mod's settings are hashed");
-    Check(!TurboTick.Simulation.ModSettingsOwnership.IsOwnedBy("Mod_1321849735_RimefellerMod.xml", prefixes),
+    Check(!RimWorldCoop.Simulation.ModSettingsOwnership.IsOwnedBy("Mod_1321849735_RimefellerMod.xml", prefixes),
         "a removed workshop mod's leftover is ignored");
-    Check(!TurboTick.Simulation.ModSettingsOwnership.IsOwnedBy(
+    Check(!RimWorldCoop.Simulation.ModSettingsOwnership.IsOwnedBy(
             "Mod___LocalCopy_Vanilla Expanded Framework_-9-5_VFEGlobal.xml", prefixes),
         "a removed local-copy mod's leftover is ignored");
     // The server has to write this one before launch (AtmosphereOverhaul's default weather engine needs a GPU
     // adapter and stops the world without one), so it exists on exactly one machine. Hashing it made a client
     // with the identical mod pack refuse to join; the setting picks a weather implementation and display
     // replicas never simulate, so it cannot change what the world does.
-    Check(TurboTick.Simulation.ModSettingsOwnership.IsDeploymentLocal(
+    Check(RimWorldCoop.Simulation.ModSettingsOwnership.IsDeploymentLocal(
             "Mod_acutus.atmosphereoverhaul.release_AtmosphereOverhaulMod.xml"),
         "the weather-engine setting the deployment writes is not part of the fingerprint");
-    Check(TurboTick.Simulation.ModSettingsOwnership.IsDeploymentLocal(
+    Check(RimWorldCoop.Simulation.ModSettingsOwnership.IsDeploymentLocal(
             "Mod_AtmosphereOverhaul_AtmosphereOverhaulMod.xml"),
         "same setting, other folder spelling");
-    Check(!TurboTick.Simulation.ModSettingsOwnership.IsDeploymentLocal("Mod_lumidust.turbotick_Settings.xml"),
+    Check(!RimWorldCoop.Simulation.ModSettingsOwnership.IsDeploymentLocal("Mod_lumidust.rimworld-coop_Settings.xml"),
         "a mod's own settings still count");
     return Task.CompletedTask;
 });
@@ -3039,7 +3039,7 @@ await Test("every HarmonyPatch class is installed or explicitly exempt", () =>
     var source = Path.Combine(PackageValidation.PackageRoot(), "Source");
     Check(Directory.Exists(source), "Source directory not found: " + source);
     var installer = File.ReadAllText(Path.Combine(source, "PatchInstaller.cs"));
-    // Patched from TurboTickMod instead (headless only), or installed by hand with a dynamic target list.
+    // Patched from RimWorldCoopMod instead (headless only), or installed by hand with a dynamic target list.
     string[] exempt = ["HeadlessUpdatePatch", "MapPostStagePatches"];
     var missing = new List<string>();
     foreach (var file in Directory.EnumerateFiles(source, "*.cs"))
@@ -3231,7 +3231,7 @@ await Test("a refused command reaches the client instead of only the server log"
     AutoCheckpoint(host, server);
     var world = new byte[2048]; new Random(43).NextBytes(world);
     await host.ClaimHostAsync();
-    await host.UploadWorldAsync(TurboTick.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
+    await host.UploadWorldAsync(RimWorldCoop.Networking.SnapshotBuilder.Describe(world), new MemoryStream(world));
     await host.StartGameAsync();
     await host.SendCommandAsync("invented", "x"u8.ToArray());
     await Until(() => { lock (notices) return notices.Count > 0; });
@@ -3571,11 +3571,11 @@ await Test("a pawn's conditions travel on their own channel and an older frame l
     //    a pawn that never had conditions can never be told about its first one);
     // 3. an older frame - one without the field - decodes to null rather than an empty list, because the replica
     //    must not read "the authority says this pawn is healthy" from a frame that never mentioned conditions.
-    var set = new TurboTick.Networking.ReplicaHediffSet(42, 7,
+    var set = new RimWorldCoop.Networking.ReplicaHediffSet(42, 7,
         ["Cut#LeftArm#3.5", "Flu##0.4"]);
     var json = System.Text.Json.JsonSerializer.Serialize(set,
         new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
-    var back = System.Text.Json.JsonSerializer.Deserialize<TurboTick.Networking.ReplicaHediffSet>(json,
+    var back = System.Text.Json.JsonSerializer.Deserialize<RimWorldCoop.Networking.ReplicaHediffSet>(json,
         new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
     Check(back is not null && back.Pawn == 42 && back.Version == 7 && back.Entries.Count == 2
         && back.Entries[0] == "Cut#LeftArm#3.5" && back.Entries[1] == "Flu##0.4",
@@ -3584,7 +3584,7 @@ await Test("a pawn's conditions travel on their own channel and an older frame l
     // The whole-body form is `defName##severity` - the middle field is empty, not omitted. A decoder that split on
     // `#` and required three parts would silently drop every non-injury condition (flu, malnutrition, addiction),
     // which is most of what a colony actually suffers from.
-    Check(TurboTick.Networking.ReplicaHediffSet.Empty(9, 3) is { Pawn: 9, Version: 3, Entries.Count: 0 },
+    Check(RimWorldCoop.Networking.ReplicaHediffSet.Empty(9, 3) is { Pawn: 9, Version: 3, Entries.Count: 0 },
         "an empty condition list must still carry its version");
 
     var olderFrame = System.Text.Json.JsonSerializer.Deserialize<AuthoritativeFrame>(
@@ -4356,7 +4356,7 @@ async Task SettlementRuleTests()
             "the refusal does not say which fields are the size, so the caller has nothing to correct");
         var max = System.Text.RegularExpressions.Regex.Match(script, @"private const int MaxWidth = (\d+);");
         var size = System.Text.RegularExpressions.Regex.Match(script,
-            @"private static readonly int Width = ReadInt\(""TURBOTICK_SCRIPT_SETTLEMENT_W"", (\d+)\);");
+            @"private static readonly int Width = ReadInt\(""RWCOOP_SCRIPT_SETTLEMENT_W"", (\d+)\);");
         Check(max.Success && size.Success, "the size bound or the default width is gone");
         if (max.Success && size.Success)
         {
@@ -6496,7 +6496,7 @@ async Task GuestChannelTests()
             "the status/resistance/will split is not recoverable from the wire form");
         // And the status must be a valid enum value: writing an out-of-range int into `guestStatusInt` would make every
         // `IsPrisoner`/`IsSlave` comparison false in a way no log records.
-        Check(Enum.IsDefined(typeof(TurboTick.Networking.GuestStatusWire), int.Parse(parts[0])),
+        Check(Enum.IsDefined(typeof(RimWorldCoop.Networking.GuestStatusWire), int.Parse(parts[0])),
             "the status on the wire is not a defined GuestStatus value");
 
         // Keyed by pawn, newest wins: captured and then recruited inside one frame interval ends recruited.
@@ -6533,7 +6533,7 @@ async Task SkillTests()
             "level / progress / passion are not individually recoverable");
         // Passion must be one of the three defined values: writing an out-of-range byte into `SkillRecord.passion` would
         // make every `Passion.Major` comparison false, and the skill would silently stop granting the big learning rate.
-        Check(Enum.IsDefined(typeof(TurboTick.Networking.PassionWire), int.Parse(body[2])),
+        Check(Enum.IsDefined(typeof(RimWorldCoop.Networking.PassionWire), int.Parse(body[2])),
             "the passion on the wire is not a defined Passion value");
         // A name containing the body separator would corrupt the parse, so the separator must not appear in def names -
         // asserting it here documents the assumption rather than leaving it implicit.
@@ -6632,22 +6632,22 @@ async Task SettlementTests()
         // to whichever settlement the list happened to hold first. Two peers whose `Sites` lists were built in
         // opposite orders would then disagree about who may build there, and the gates would refuse on one peer and
         // allow on the other with no visible cause.
-        // The rule lives in `TurboTick.Simulation.SettlementOwnership` so it can be tested here: `SettlementData` takes
+        // The rule lives in `RimWorldCoop.Simulation.SettlementOwnership` so it can be tested here: `SettlementData` takes
         // an `IntVec3`, which the simulation assembly deliberately does not reference.
-        var alpha = new TurboTick.Simulation.SettlementOwnership.Claim(1, 0, 97, 119, 136, 158);
-        var beta = new TurboTick.Simulation.SettlementOwnership.Claim(2, 0, 110, 110, 149, 149);
-        var forward = TurboTick.Simulation.SettlementOwnership.Owner([alpha, beta], 0, 120, 130);
-        var reverse = TurboTick.Simulation.SettlementOwnership.Owner([beta, alpha], 0, 120, 130);
+        var alpha = new RimWorldCoop.Simulation.SettlementOwnership.Claim(1, 0, 97, 119, 136, 158);
+        var beta = new RimWorldCoop.Simulation.SettlementOwnership.Claim(2, 0, 110, 110, 149, 149);
+        var forward = RimWorldCoop.Simulation.SettlementOwnership.Owner([alpha, beta], 0, 120, 130);
+        var reverse = RimWorldCoop.Simulation.SettlementOwnership.Owner([beta, alpha], 0, 120, 130);
         Check(forward == reverse, $"both orders must name the same owner: forward={forward} reverse={reverse}");
         Check(forward == 1, "the lower id wins an equal-area tie");
         // A smaller settlement still wins over a larger one regardless of id, or the tie rule would have replaced the
         // rule it was only meant to complete.
-        var small = new TurboTick.Simulation.SettlementOwnership.Claim(9, 0, 118, 128, 122, 132);
-        Check(TurboTick.Simulation.SettlementOwnership.Owner([alpha, small], 0, 120, 130) == 9,
+        var small = new RimWorldCoop.Simulation.SettlementOwnership.Claim(9, 0, 118, 128, 122, 132);
+        Check(RimWorldCoop.Simulation.SettlementOwnership.Owner([alpha, small], 0, 120, 130) == 9,
             "the smaller containing rectangle still wins outright, whatever its id");
         // Outside every claim is nobody's, and a claim on another map must not answer for this one.
-        Check(TurboTick.Simulation.SettlementOwnership.Owner([alpha, beta], 0, 0, 0) == 0, "a cell in no claim belongs to nobody");
-        Check(TurboTick.Simulation.SettlementOwnership.Owner([alpha], 7, 120, 130) == 0, "a claim on another map owns nothing here");
+        Check(RimWorldCoop.Simulation.SettlementOwnership.Owner([alpha, beta], 0, 0, 0) == 0, "a cell in no claim belongs to nobody");
+        Check(RimWorldCoop.Simulation.SettlementOwnership.Owner([alpha], 7, 120, 130) == 0, "a claim on another map owns nothing here");
         return Task.CompletedTask;
     });
 
@@ -6657,10 +6657,10 @@ async Task SettlementTests()
         // Alpha's rectangle belongs to Beta" - which is what a player does when keeping ground for the second
         // settlement, and what CT carries as `KeptCells` (`_lab/ct045/ct045.decompiled.cs:369264`, consulted before its
         // own distance rule at `:369713`).
-        var alpha = new TurboTick.Simulation.SettlementOwnership.Claim(1, 0, 97, 119, 136, 158);
-        var beta = new TurboTick.Simulation.SettlementOwnership.Claim(2, 0, 110, 110, 149, 149);
+        var alpha = new RimWorldCoop.Simulation.SettlementOwnership.Claim(1, 0, 97, 119, 136, 158);
+        var beta = new RimWorldCoop.Simulation.SettlementOwnership.Claim(2, 0, 110, 110, 149, 149);
 
-        var overrides = new TurboTick.Simulation.SettlementOverrides();
+        var overrides = new RimWorldCoop.Simulation.SettlementOverrides();
         Check(overrides.Count == 0 && overrides.OwnerAt(0, 120, 130) == 0,
             "no exceptions is the normal case and must answer 0 without doing work");
 
@@ -6671,7 +6671,7 @@ async Task SettlementTests()
         Check(overrides.OwnerAt(1, 120, 130) == 0, "the same coordinates on another map are a different cell");
 
         // Geometry would say 1 (the smaller/lower-id containing claim); the exception is what makes this cell Beta's.
-        Check(TurboTick.Simulation.SettlementOwnership.Owner([alpha, beta], 0, 120, 130) == 1,
+        Check(RimWorldCoop.Simulation.SettlementOwnership.Owner([alpha, beta], 0, 120, 130) == 1,
             "without the exception the rectangles name Alpha, which is the case the exception exists to override");
 
         Check(overrides.Set(0, 120, 130, 1), "changing an existing exception reports a change");
@@ -6686,9 +6686,9 @@ async Task SettlementTests()
             "after removal the cell is back to the geometric answer");
 
         // A load path that receives a 0 must drop it instead of storing something that can never be read back.
-        overrides.Load([new TurboTick.Simulation.SettlementOverrides.Entry(0, 5, 5, 0),
-            new TurboTick.Simulation.SettlementOverrides.Entry(0, 6, 6, 3),
-            new TurboTick.Simulation.SettlementOverrides.Entry(0, 6, 6, 4)]);
+        overrides.Load([new RimWorldCoop.Simulation.SettlementOverrides.Entry(0, 5, 5, 0),
+            new RimWorldCoop.Simulation.SettlementOverrides.Entry(0, 6, 6, 3),
+            new RimWorldCoop.Simulation.SettlementOverrides.Entry(0, 6, 6, 4)]);
         Check(overrides.Count == 1 && overrides.OwnerAt(0, 6, 6) == 3,
             "load drops the owner-0 entry and keeps the first of two entries for one cell");
         return Task.CompletedTask;
@@ -6704,7 +6704,7 @@ async Task SettlementTests()
         // The rule itself is a property of the table, not of the command: a caller that can write without checking is a
         // caller that will. So the check is reproduced here against the same table, and the command calls the same
         // `Sites.Exists(...)` predicate.
-        var overrides = new TurboTick.Simulation.SettlementOverrides();
+        var overrides = new RimWorldCoop.Simulation.SettlementOverrides();
         overrides.Set(0, 10, 10, 5);
 
         // The table cannot know about settlements at all (it holds ids, not sites), so "is this id real" is the caller's
@@ -6829,12 +6829,12 @@ async Task GrantEditorTests()
         // it did not recognise would silently revoke a permission the player never touched.
         var editable = new[]
         {
-            TurboTick.Networking.SettlementGrant.Doors, TurboTick.Networking.SettlementGrant.Care,
-            TurboTick.Networking.SettlementGrant.Benches, TurboTick.Networking.SettlementGrant.Items,
-            TurboTick.Networking.SettlementGrant.Equipment, TurboTick.Networking.SettlementGrant.Food,
-            TurboTick.Networking.SettlementGrant.Storage, TurboTick.Networking.SettlementGrant.Construction,
-            TurboTick.Networking.SettlementGrant.Repairs, TurboTick.Networking.SettlementGrant.Cleaning,
-            TurboTick.Networking.SettlementGrant.Alerts,
+            RimWorldCoop.Networking.SettlementGrant.Doors, RimWorldCoop.Networking.SettlementGrant.Care,
+            RimWorldCoop.Networking.SettlementGrant.Benches, RimWorldCoop.Networking.SettlementGrant.Items,
+            RimWorldCoop.Networking.SettlementGrant.Equipment, RimWorldCoop.Networking.SettlementGrant.Food,
+            RimWorldCoop.Networking.SettlementGrant.Storage, RimWorldCoop.Networking.SettlementGrant.Construction,
+            RimWorldCoop.Networking.SettlementGrant.Repairs, RimWorldCoop.Networking.SettlementGrant.Cleaning,
+            RimWorldCoop.Networking.SettlementGrant.Alerts,
         }.Select(flag => (int)flag).ToArray();
         var start = 0;
         foreach (var flag in editable) start |= flag;
@@ -7283,7 +7283,7 @@ async Task WorldObjectChannelTests()
         var fragment = "<li Class=\"Settlement\"><def>Settlement</def><tile>160265,0</tile><ID>253</ID>"
             + "<faction>Faction_22</faction><questTags IsNull=\"True\" /><tickDelta>7</tickDelta>"
             + "<nameInt>殖民地</nameInt><ticksLeftToForceExitAndRemoveMap>7200</ticksLeftToForceExitAndRemoveMap></li>";
-        var stripped = TurboTick.Networking.FragmentText.Strip(fragment,
+        var stripped = RimWorldCoop.Networking.FragmentText.Strip(fragment,
             ["def", "tile", "ID", "tickDelta", "faction", "questTags"]);
         foreach (var gone in new[] { "<def>", "<tile>", "<ID>", "<tickDelta>", "<faction>", "<questTags" })
             Check(!stripped.Contains(gone, StringComparison.Ordinal), $"the change key still carries {gone}");
@@ -7412,12 +7412,12 @@ async Task AdminHttpTests()
     await Test("admin HTTP parser accepts only bounded, loopback-addressed requests", () =>
     {
         var get = System.Text.Encoding.Latin1.GetBytes(
-            "GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:30573\r\nCookie: a=1; turbotick_admin=tok\r\n\r\n");
+            "GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:30573\r\nCookie: a=1; rimworld-coop_admin=tok\r\n\r\n");
         Check(AdminHttp.TryParse(get, out var parsed, out var error, out var consumed) == AdminHttpParse.Complete,
             "a plain GET did not parse: " + error);
         Check(parsed is { Method: "GET", Path: "/api/status", Query: "" }, "the request line was misread");
         Check(consumed == get.Length, "consumed length must cover the whole request");
-        Check(AdminHttp.CookieValue(parsed.Header("Cookie"), "turbotick_admin") == "tok", "the admin cookie was not found");
+        Check(AdminHttp.CookieValue(parsed.Header("Cookie"), "rimworld-coop_admin") == "tok", "the admin cookie was not found");
 
         // A password in the URL is refused rather than parsed: URLs reach shell history and referrers.
         var withToken = System.Text.Encoding.Latin1.GetBytes("GET /api/status?token=secret HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
@@ -7581,14 +7581,14 @@ await Test("mods config apply keeps knownExpansions and the operator's order", (
     Check(snapshot.KnownExpansions.Count == 2, "knownExpansions was misread");
 
     // Order is the operator's, not a sort: a patch has to come after what it patches.
-    var applied = ModsConfigFile.Apply(snapshot, ["ludeon.rimworld", "brrainz.harmony", "lumidust.turbotick"], "1.7");
-    Check(applied.Active is ["ludeon.rimworld", "brrainz.harmony", "lumidust.turbotick"], "the order was rearranged");
+    var applied = ModsConfigFile.Apply(snapshot, ["ludeon.rimworld", "brrainz.harmony", "lumidust.rimworld-coop"], "1.7");
+    Check(applied.Active is ["ludeon.rimworld", "brrainz.harmony", "lumidust.rimworld-coop"], "the order was rearranged");
     Check(applied.Xml.Contains("<li>Ludeon.RimWorld.Royalty</li>"), "knownExpansions was dropped from the rewrite");
     Check(applied.PreservedExpansions.Count == 2, "the preserved expansion list is empty");
     Check(applied.Xml.Contains("<version>1.7.5005</version>"), "the version line was lost");
 
     // Core is not removable: the game will not start without it.
-    var withoutCore = ModsConfigFile.Apply(snapshot, ["lumidust.turbotick"], "1.7");
+    var withoutCore = ModsConfigFile.Apply(snapshot, ["lumidust.rimworld-coop"], "1.7");
     Check(withoutCore.Active[0] == "ludeon.rimworld", "Core was not forced back to the front");
     Check(withoutCore.Added is ["ludeon.rimworld"], "the re-added Core was not reported");
 
@@ -7852,7 +7852,7 @@ await Test("save mod plan keeps the save's order, refuses missing mods, and neve
         new SaveMod("some.localmod", 0, "Local")
     ], ["ludeon.rimworld.royalty"], null);
     var installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        { "brrainz.harmony", "lumidust.turbotick", "z.last.mod", "a.first.mod", "ludeon.rimworld.royalty" };
+        { "brrainz.harmony", "lumidust.rimworld-coop", "z.last.mod", "a.first.mod", "ludeon.rimworld.royalty" };
     var plan = SaveModPlanner.Plan(manifest, installed, installed,
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "ludeon.rimworld", "brrainz.harmony", "ludeon.rimworld.royalty", "z.last.mod", "a.first.mod" });
@@ -7944,24 +7944,24 @@ await Test("a save's _steam postfix resolves against the single copy the server 
     return Task.CompletedTask;
 });
 
-// 每个客户端写的存档里都有我们自己的 mod（`lumidust.turbotick`）。服务端把它当第三方 mod 处理过一次，代价是：
-// 工坊条目 3834465013 是 0.6.1，被当成「缺失的第三方 mod」下载到 Mods 根下，与 `Mods/TurboTick/`（0.7.1）
+// 每个客户端写的存档里都有我们自己的 mod（`lumidust.rimworld-coop`）。服务端把它当第三方 mod 处理过一次，代价是：
+// 工坊条目 3834465013 是 0.6.1，被当成「缺失的第三方 mod」下载到 Mods 根下，与 `Mods/RimWorldCoop/`（0.7.1）
 // 声明同一个 packageId。容器里 Steam 没运行，两份都是 ContentSource.ModsFolder，所以
 // Verse.ModLister.TryAddMod 不会走 `_steam` 后缀分支，而是 Log.Error 丢掉其中一份——有概率丢掉服务端自己。
 await Test("the server's own mod is never treated as a third-party download", () =>
 {
-    Check(SaveManifest.Classify("lumidust.turbotick") == SaveModSource.Self, "the server's own mod was not classified as Self");
-    Check(SaveManifest.Classify("Lumidust.TurboTick_steam") == SaveModSource.Self, "the postfixed spelling was not classified as Self");
-    Check(SaveManifest.IsSelf("Lumidust.TurboTick"), "IsSelf did not normalise the id");
+    Check(SaveManifest.Classify("lumidust.rimworld-coop") == SaveModSource.Self, "the server's own mod was not classified as Self");
+    Check(SaveManifest.Classify("Lumidust.RimWorldCoop_steam") == SaveModSource.Self, "the postfixed spelling was not classified as Self");
+    Check(SaveManifest.IsSelf("Lumidust.RimWorldCoop"), "IsSelf did not normalise the id");
 
     var present = new SaveModManifest("1.7.5005", [
         new SaveMod("ludeon.rimworld", 0, "Core"),
-        new SaveMod("lumidust.turbotick", 0, "TurboTick")
+        new SaveMod("lumidust.rimworld-coop", 0, "RimWorldCoop")
     ], [], null);
-    var installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ludeon.rimworld", "lumidust.turbotick" };
+    var installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ludeon.rimworld", "lumidust.rimworld-coop" };
     var plan = SaveModPlanner.Plan(present, installed, installed, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
     Check(plan.Complete, "a save naming the server's own mod was refused: " + string.Join(",", plan.Missing));
-    Check(plan.Required.Single(entry => entry.Id == "lumidust.turbotick").Disposition == SaveModDisposition.Self,
+    Check(plan.Required.Single(entry => entry.Id == "lumidust.rimworld-coop").Disposition == SaveModDisposition.Self,
         "the server's own mod was not reported as Self");
     Check(plan.Downloadable.Count == 0, "the server's own mod was queued for download");
 
@@ -7971,7 +7971,7 @@ await Test("the server's own mod is never treated as a third-party download", ()
         new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ludeon.rimworld" },
         new HashSet<string>(StringComparer.OrdinalIgnoreCase));
     Check(!absent.Complete, "a server missing its own mod was allowed to start");
-    Check(absent.Required.Single(entry => entry.Id == "lumidust.turbotick").Disposition == SaveModDisposition.SelfMissing,
+    Check(absent.Required.Single(entry => entry.Id == "lumidust.rimworld-coop").Disposition == SaveModDisposition.SelfMissing,
         "a missing self was not reported as SelfMissing");
     Check(absent.Resolvable.Count == 0, "a missing self was queued for a workshop search");
     Check(absent.UnresolvableRequired.Count == 0, "a missing self was reported as a manual copy the operator cannot make");

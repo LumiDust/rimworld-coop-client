@@ -1,14 +1,14 @@
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Save-file transport for the shared colony: chunked hashing plus a stable temp location.</summary>
 internal static class WorldFiles
 {
     public static SnapshotManifest Describe(byte[] data) => SnapshotBuilder.Describe(data);
 
-    public static string Directory => Path.Combine(GenFilePaths.SaveDataFolderPath, "TurboTickShared");
+    public static string Directory => Path.Combine(GenFilePaths.SaveDataFolderPath, "RimWorldCoopShared");
 
     /// <summary>
     /// Saves the running colony and returns the file it actually produced. GameDataSaveLoader.SaveGame
@@ -21,7 +21,7 @@ internal static class WorldFiles
     /// </summary>
     public static string SaveCurrentGame()
     {
-        var name = "TurboTickCheckpoint_" + DateTime.UtcNow.Ticks;
+        var name = "RimWorldCoopCheckpoint_" + DateTime.UtcNow.Ticks;
         using (SharedSnapshotStorage.Enter()) GameDataSaveLoader.SaveGame(name);
         var path = GenFilePaths.FilePathForSavedGame(name);
         if (!File.Exists(path)) throw new FileNotFoundException("保存后找不到存档文件：" + path);
@@ -36,21 +36,21 @@ internal static class WorldFiles
     private static void TryDelete(string path)
     {
         try { if (File.Exists(path)) File.Delete(path); }
-        catch (Exception error) { Log.Warning("[TurboTick] 删除临时检查点存档失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 删除临时检查点存档失败：" + error.Message); }
     }
 
     /// <summary>The save the server should load on its *next* start: the colony as the operator left it.
     ///
-    /// <para>Why this exists: the configured save (<c>TURBOTICK_SAVE</c>) is the world the room was created from, not
+    /// <para>Why this exists: the configured save (<c>RWCOOP_SAVE</c>) is the world the room was created from, not
     /// the world it is in now. The shutdown path committed a checkpoint at tick 28316 and then the next container start
     /// loaded the import again at tick 0 - the player's wall, the research, the whole colony gone, with every log line
     /// saying the checkpoint had been accepted. The checkpoint file was complete on disk; nothing pointed the next
     /// start at it.</para>
     ///
     /// <para>The reason a plain copy into <c>Saves/</c> is used rather than pointing at
-    /// <c>TurboTickShared/checkpoint.rws</c>: <c>LoadGame</c> resolves names against <c>Saves/</c> only, and that
+    /// <c>RimWorldCoopShared/checkpoint.rws</c>: <c>LoadGame</c> resolves names against <c>Saves/</c> only, and that
     /// directory is the one the operator can see and delete if a run ever needs to start over.</para></summary>
-    public const string ResumeName = TurboTick.Networking.SaveImport.ResumeName;
+    public const string ResumeName = RimWorldCoop.Networking.SaveImport.ResumeName;
 
     /// <summary>The resume save's name when one has been captured, otherwise null - in which case the caller keeps
     /// whatever the operator configured. Checked on every start, so deleting the file in the admin page's save list is
@@ -76,7 +76,7 @@ internal static class WorldFiles
             }
             catch (Exception error)
             {
-                Log.Warning("[TurboTick] 检查续跑存档失败：" + error.Message);
+                Log.Warning("[RimWorldCoop] 检查续跑存档失败：" + error.Message);
                 return null;
             }
         }
@@ -95,7 +95,7 @@ internal static class WorldFiles
             var source = Path.Combine(Directory, "checkpoint.rws");
             if (!File.Exists(source))
             {
-                Log.Warning("[TurboTick] 续跑存档未写入：没有 checkpoint.rws");
+                Log.Warning("[RimWorldCoop] 续跑存档未写入：没有 checkpoint.rws");
                 return false;
             }
             System.IO.Directory.CreateDirectory(GenFilePaths.SavedGamesFolderPath);
@@ -107,13 +107,13 @@ internal static class WorldFiles
             var staging = target + ".part";
             File.Copy(source, staging, overwrite: true);
             File.Move(staging, target, overwrite: true);
-            Log.Message($"[TurboTick] 续跑存档已写入：{ResumeName}.rws（{new FileInfo(target).Length / 1024} KiB），"
+            Log.Message($"[RimWorldCoop] 续跑存档已写入：{ResumeName}.rws（{new FileInfo(target).Length / 1024} KiB），"
                 + "下次启动从这里接着跑");
             return true;
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 写续跑存档失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 写续跑存档失败：" + error.Message);
             try
             {
                 var leftover = GenFilePaths.FilePathForSavedGame(ResumeName) + ".part";
@@ -143,7 +143,7 @@ internal static class WorldFiles
     /// </para></summary>
     /// <summary>中的固定名字：快照是传输介质，不是殖民地。取值与 <see cref="SnapshotManifest"/> 无关，由
     /// <c>SaveImport.TransportName</c> 定义（那一份是纯命名规则，测试不需要游戏程序集就能断言）。</summary>
-    public static string TransportName => TurboTick.Networking.SaveImport.TransportName;
+    public static string TransportName => RimWorldCoop.Networking.SaveImport.TransportName;
 
     /// <summary>基线下发落盘后，复制进 Saves/ 时用的名字。
     ///
@@ -196,7 +196,7 @@ internal static class WorldFiles
                     // a checkpoint carries its own. Anything the player named is left alone.
                     var stem = System.IO.Path.GetFileNameWithoutExtension(file.Name);
                     return stem == TransportName
-                        || stem.StartsWith("TurboTickCheckpoint_", StringComparison.Ordinal)
+                        || stem.StartsWith("RimWorldCoopCheckpoint_", StringComparison.Ordinal)
                         || stem.EndsWith("-baseline", StringComparison.Ordinal)
                         // Older builds named the transport copy after the snapshot's content hash. Those files are
                         // this mod's debris, not colonies, so the sweep still recognises and removes them - 24 of
@@ -209,9 +209,9 @@ internal static class WorldFiles
             // Said out loud because this sweep was silently finding nothing for weeks (wrong directory) and every
             // reading of "the cleanup runs at startup" looked healthy. A count is the only thing that distinguishes
             // "nothing to remove" from "looked in the wrong place".
-            if (ours.Length > keep) Log.Message($"[TurboTick] 清理临时存档：删除 {ours.Length - keep} 个（保留 {keep}）");
+            if (ours.Length > keep) Log.Message($"[RimWorldCoop] 清理临时存档：删除 {ours.Length - keep} 个（保留 {keep}）");
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 清理临时存档失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 清理临时存档失败：" + error.Message); }
     }
 
     /// <summary>Bounds the shared snapshot cache. Only the newest few can be relevant: the room keeps one
@@ -225,6 +225,6 @@ internal static class WorldFiles
                 .OrderByDescending(file => file.LastWriteTimeUtc).ToArray();
             for (var i = keep; i < files.Length; i++) TryDelete(files[i].FullName);
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 清理快照缓存失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 清理快照缓存失败：" + error.Message); }
     }
 }

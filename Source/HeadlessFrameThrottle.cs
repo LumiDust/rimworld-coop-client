@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Caps the headless main loop, which the engine runs with no frame limit at all.
@@ -21,7 +21,7 @@ namespace TurboTick;
 /// kept measuring while diagnosing the frozen world. At 60 fps the two branches coincide and one frame
 /// is one tick, which is the arithmetic the vanilla loop was written for.
 ///
-/// Default 60 fps to match what a rendering client gets. `TURBOTICK_HEADLESS_FPS=0` disables the cap,
+/// Default 60 fps to match what a rendering client gets. `RWCOOP_HEADLESS_FPS=0` disables the cap,
 /// any other value is honoured up to 1000.
 /// </summary>
 internal static class HeadlessFrameThrottle
@@ -52,7 +52,7 @@ internal static class HeadlessFrameThrottle
 
     private static long ResolveInterval()
     {
-        var raw = Environment.GetEnvironmentVariable("TURBOTICK_HEADLESS_FPS");
+        var raw = Environment.GetEnvironmentVariable("RWCOOP_HEADLESS_FPS");
         var fps = int.TryParse(raw, out var parsed) && parsed >= 0 ? parsed : DefaultFramesPerSecond;
         if (fps == 0) return 0;
         if (fps > MaximumFramesPerSecond) fps = MaximumFramesPerSecond;

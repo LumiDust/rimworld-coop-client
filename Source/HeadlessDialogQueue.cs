@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Turns "a dialog is holding the world" into "a dialog is waiting for an answer".
@@ -143,12 +143,12 @@ internal static class HeadlessDialogQueue
         if (pending.AwaitingDecision && repeats > MaximumRepeats)
         {
             pending.Answer = SafeChoice(pending);
-            Log.Warning("[TurboTick headless] 同一个对话框已第 " + repeats + " 次出现（" + type + "）："
+            Log.Warning("[RimWorldCoop headless] 同一个对话框已第 " + repeats + " 次出现（" + type + "）："
                 + "按「" + pending.Answer + "」自动回答，以免它无限次重新弹出。标题：" + OneLine(title));
         }
 
         Items.Add(pending);
-        Log.Warning("[TurboTick headless] 对话框 " + type + "（" + when + "）标题：" + OneLine(title)
+        Log.Warning("[RimWorldCoop headless] 对话框 " + type + "（" + when + "）标题：" + OneLine(title)
             + "；按钮 A=" + (pending.ButtonA ?? "-") + " B=" + (pending.ButtonB ?? "-") + " C=" + (pending.ButtonC ?? "-")
             + (pending.AutoClosed ? "；没有回调，仅通知，将自动关闭" : "；等待管理页选择"));
         // Trim history so a long session cannot grow this list forever; only live windows matter.
@@ -191,7 +191,7 @@ internal static class HeadlessDialogQueue
                 // page stops asking about a window that no longer exists.
                 item.Window = null;
                 if (item.Answer is null && item.AwaitingDecision && item.AutoClosed == false)
-                    Log.Message("[TurboTick headless] 对话框 " + item.Type + " 已被游戏自己关闭（不是管理页回答的）");
+                    Log.Message("[RimWorldCoop headless] 对话框 " + item.Type + " 已被游戏自己关闭（不是管理页回答的）");
                 continue;
             }
 
@@ -203,7 +203,7 @@ internal static class HeadlessDialogQueue
             item.Answer = answer;
             item.AwaitingDecision = false;
             item.Window = null;
-            Log.Warning("[TurboTick headless] 对话框 " + item.Type + " 已按「" + answer + "」处理（标题："
+            Log.Warning("[RimWorldCoop headless] 对话框 " + item.Type + " 已按「" + answer + "」处理（标题："
                 + OneLine(item.Title) + "）");
         }
     }
@@ -221,7 +221,7 @@ internal static class HeadlessDialogQueue
             try { window.Close(); }
             catch (Exception error)
             {
-                Log.Warning("[TurboTick headless] 关闭对话框 " + item.Type + " 失败：" + error.GetType().Name + ": " + error.Message);
+                Log.Warning("[RimWorldCoop headless] 关闭对话框 " + item.Type + " 失败：" + error.GetType().Name + ": " + error.Message);
             }
             return true;
         }
@@ -237,7 +237,7 @@ internal static class HeadlessDialogQueue
             try { action?.Invoke(); }
             catch (Exception error)
             {
-                Log.Error("[TurboTick headless] 对话框回调（" + item.Type + "）抛出 " + error.GetType().Name + ": " + error.Message);
+                Log.Error("[RimWorldCoop headless] 对话框回调（" + item.Type + "）抛出 " + error.GetType().Name + ": " + error.Message);
             }
             if (close) box.Close();
         }
@@ -257,11 +257,11 @@ internal static class HeadlessDialogQueue
                 return true;
             case "accept":
                 try { box.OnAcceptKeyPressed(); }
-                catch (Exception error) { Log.Warning("[TurboTick headless] accept 失败：" + error.Message); }
+                catch (Exception error) { Log.Warning("[RimWorldCoop headless] accept 失败：" + error.Message); }
                 return true;
             case "cancel":
                 try { box.OnCancelKeyPressed(); }
-                catch (Exception error) { Log.Warning("[TurboTick headless] cancel 失败：" + error.Message); }
+                catch (Exception error) { Log.Warning("[RimWorldCoop headless] cancel 失败：" + error.Message); }
                 return true;
             default:
                 return false;

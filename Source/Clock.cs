@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace TurboTick
+namespace RimWorldCoop
 {
     /// <summary>
     /// 单调时钟。不用 UnityEngine.Time：1.7（Waylith）把 Unity 换成了 UnityStubs，

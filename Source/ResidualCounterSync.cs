@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using RimWorld;
 using RimWorld.Planet;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The counters that are left once every subsystem with a channel of its own has been accounted for.
 ///

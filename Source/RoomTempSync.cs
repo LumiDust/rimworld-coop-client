@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Indoor temperature the host accumulated, applied on a replica through <c>Room.Temperature</c>.
 ///
@@ -94,7 +94,7 @@ internal static class RoomTempSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] room temperature publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] room temperature publish: " + error.GetType().Name + ": " + error.Message);
         }
         return result;
     }
@@ -144,7 +144,7 @@ internal static class RoomTempSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] room temperature apply failed ({state.Map}:{state.X},{state.Z}): "
+                Log.Warning($"[RimWorldCoop] room temperature apply failed ({state.Map}:{state.X},{state.Z}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

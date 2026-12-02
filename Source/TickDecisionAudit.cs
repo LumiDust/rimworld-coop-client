@@ -3,7 +3,7 @@ using HarmonyLib;
 using UnityEngine;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Records what the tick manager actually saw when it decided to skip a frame, because the status file cannot.
@@ -94,7 +94,7 @@ internal static class TickDecisionAudit
         var tickMoved = lastTick < 0 ? "?" : (self - lastTick).ToString(CultureInfo.InvariantCulture);
         lastAccumulator = accumulated;
         lastTick = self;
-        Log.Warning("[TurboTick headless] tick 决策：5 秒内进入 " + windowCalls + " 次"
+        Log.Warning("[RimWorldCoop headless] tick 决策：5 秒内进入 " + windowCalls + " 次"
             + "（暂停 " + windowSkipped + "，空转 " + windowStalled + "，出 tick " + windowProduced
             + "，不是当前 manager " + windowForeign
             + "，方法体未执行 " + windowSkippedBody + "）"

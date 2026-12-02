@@ -1,5 +1,5 @@
 using System.Net;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
 /// <summary>
 /// Verification for the parts of the server portal that carry policy rather than plumbing: who may bind where,
@@ -24,7 +24,7 @@ internal static class AdminPortalVerification
             Assert(externalWithoutPassword.Kind == AdminBindKind.Disabled && !externalWithoutPassword.Listening,
                 "A network bind without a password still produced a listener.");
             Assert(externalWithoutPassword.Refusal is not null
-                && externalWithoutPassword.Refusal.Contains("TURBOTICK_ADMIN_PASSWORD", StringComparison.Ordinal),
+                && externalWithoutPassword.Refusal.Contains("RWCOOP_ADMIN_PASSWORD", StringComparison.Ordinal),
                 "The refusal does not tell the operator which variable to set.");
 
             var external = AdminBinding.Resolve("0.0.0.0", 30573, "secret");
@@ -159,22 +159,22 @@ internal static class AdminPortalVerification
         {
             var installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "brrainz.harmony", "lumidust.turbotick"
+                "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "brrainz.harmony", "lumidust.rimworld-coop"
             };
             // A real client order: Harmony first (it declares <loadBefore>Core), then Core, then its own mods.
             // Royalty was not requested and is inserted right after Core; Biotech was requested, so it keeps the
             // position the client gave it - the client's order is what both sides must agree on.
-            var merged = ModsConfigPlan.Merge(["brrainz.harmony", "ludeon.rimworld", "lumidust.turbotick", "someone.missing", "Ludeon.RimWorld.Biotech"], installed, includeDlc: true);
-            Assert(merged.ActiveMods is ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "lumidust.turbotick", "ludeon.rimworld.biotech"],
+            var merged = ModsConfigPlan.Merge(["brrainz.harmony", "ludeon.rimworld", "lumidust.rimworld-coop", "someone.missing", "Ludeon.RimWorld.Biotech"], installed, includeDlc: true);
+            Assert(merged.ActiveMods is ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "lumidust.rimworld-coop", "ludeon.rimworld.biotech"],
                 "the merge did not keep the client's order: " + string.Join(",", merged.ActiveMods));
             Assert(merged.ActiveMods.Contains("ludeon.rimworld.royalty") && merged.ActiveMods.Contains("ludeon.rimworld.biotech"),
                 "Installed DLC was not added.");
             Assert(!merged.ActiveMods.Contains("ludeon.rimworld.ideology"), "DLC that is not installed was added.");
-            Assert(merged.ActiveMods.Contains("lumidust.turbotick") && merged.ActiveMods.Contains("brrainz.harmony"), "Requested mods were dropped.");
+            Assert(merged.ActiveMods.Contains("lumidust.rimworld-coop") && merged.ActiveMods.Contains("brrainz.harmony"), "Requested mods were dropped.");
             Assert(merged.Missing.SequenceEqual(["someone.missing"]), "The missing mod was not reported: " + string.Join(",", merged.Missing));
-            Assert(merged.ActiveMods.Count(id => id == "lumidust.turbotick") == 1, "A duplicate was kept.");
+            Assert(merged.ActiveMods.Count(id => id == "lumidust.rimworld-coop") == 1, "A duplicate was kept.");
 
-            var without = ModsConfigPlan.Merge(["lumidust.turbotick"], installed, includeDlc: false);
+            var without = ModsConfigPlan.Merge(["lumidust.rimworld-coop"], installed, includeDlc: false);
             Assert(!without.ActiveMods.Any(id => id.StartsWith("ludeon.rimworld.", StringComparison.Ordinal)),
                 "The DLC was still added with the switch off.");
 

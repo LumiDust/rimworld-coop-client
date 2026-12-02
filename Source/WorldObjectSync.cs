@@ -4,10 +4,10 @@ using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Where a world object sits on the planet, applied on a replica through the same <c>WorldObject.Tile</c> setter.
 ///
@@ -74,7 +74,7 @@ internal static class WorldObjectSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] world object publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] world object publish: " + error.GetType().Name + ": " + error.Message);
             return null;
         }
     }
@@ -110,7 +110,7 @@ internal static class WorldObjectSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning($"[TurboTick] world object apply failed ({state.Id} -> {state.Tile}): "
+                Log.Warning($"[RimWorldCoop] world object apply failed ({state.Id} -> {state.Tile}): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }

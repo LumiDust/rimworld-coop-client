@@ -3,14 +3,14 @@ using System.Reflection;
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Names the third-party mods that patched a method the shared timeline depends on.
 ///
 /// A shared colony needs two peers to run the same simulation, so any patch that changes when or how often
-/// a tick, an update loop or the random stream runs breaks that without being a bug in TurboTick. Those
-/// failures are otherwise indistinguishable from a TurboTick defect: the report says only "位置,工作 differ".
+/// a tick, an update loop or the random stream runs breaks that without being a bug in RimWorldCoop. Those
+/// failures are otherwise indistinguishable from a RimWorldCoop defect: the report says only "位置,工作 differ".
 /// Harmony already knows every patch and who installed it, so the audit can put a mod name next to the
 /// symptom instead of leaving the player to bisect their mod list.
 ///
@@ -49,7 +49,7 @@ internal static class ModPatchAudit
         ran = true;
         try
         {
-            var ours = TurboTickMod.Harmony?.Id ?? "lumidust.turbotick";
+            var ours = RimWorldCoopMod.Harmony?.Id ?? "lumidust.rimworld-coop";
             var findings = new List<string>();
             foreach (var (label, method) in CriticalTargets())
             {
@@ -64,16 +64,16 @@ internal static class ModPatchAudit
             }
             if (findings.Count == 0)
             {
-                Log.Message("[TurboTick] 第三方补丁审计：关键方法没有其他 mod 参与。");
+                Log.Message("[RimWorldCoop] 第三方补丁审计：关键方法没有其他 mod 参与。");
             }
             else
             {
-                Log.Warning("[TurboTick] 第三方补丁审计：以下 mod 修改了共享时间线依赖的方法，"
+                Log.Warning("[RimWorldCoop] 第三方补丁审计：以下 mod 修改了共享时间线依赖的方法，"
                     + "联机时可能表现为分叉或节拍不一致 —— " + string.Join("；", findings));
             }
             ReportGizmoHooks(ours);
         }
-        catch (Exception error) { Log.Warning("[TurboTick] 第三方补丁审计失败：" + error.Message); }
+        catch (Exception error) { Log.Warning("[RimWorldCoop] 第三方补丁审计失败：" + error.Message); }
     }
 
     /// <summary>
@@ -92,7 +92,7 @@ internal static class ModPatchAudit
     /// cannot be read by the round that needs it; this puts the same facts behind a command.</para></summary>
     internal static string GizmoReport()
     {
-        var ours = TurboTickMod.Harmony.Id;
+        var ours = RimWorldCoopMod.Harmony.Id;
         var attached = 0;
         var unresolved = new System.Collections.Generic.List<string>();
         var byFallback = new System.Collections.Generic.List<string>();
@@ -129,13 +129,13 @@ internal static class ModPatchAudit
             else unresolved.Add(typeName);
         }
         if (attached == 0)
-            Log.Warning("[TurboTick] 通用 gizmo 捕获没有挂上任何入口，物品/属性同步不会生效。");
+            Log.Warning("[RimWorldCoop] 通用 gizmo 捕获没有挂上任何入口，物品/属性同步不会生效。");
         else
-            Log.Message($"[TurboTick] 通用 gizmo 捕获已挂载 {attached} 个 ProcessInput 入口。");
+            Log.Message($"[RimWorldCoop] 通用 gizmo 捕获已挂载 {attached} 个 ProcessInput 入口。");
         // A type that no longer resolves (renamed, made abstract, turned into a nested class) used to be
         // skipped silently, so the only symptom was "this one gizmo does not sync on the other side".
         if (unresolved.Count > 0)
-            Log.Warning("[TurboTick] 以下 gizmo 类型没有可挂载的 ProcessInput（原版改名或改成嵌套类型）："
+            Log.Warning("[RimWorldCoop] 以下 gizmo 类型没有可挂载的 ProcessInput（原版改名或改成嵌套类型）："
                 + string.Join(", ", unresolved));
         ReportFloatMenuHook(ours);
     }
@@ -153,13 +153,13 @@ internal static class ModPatchAudit
             [typeof(bool), typeof(FloatMenu)]);
         if (method is null)
         {
-            Log.Warning("[TurboTick] FloatMenuOption.Chosen(bool, FloatMenu) 不存在，右键菜单捕获无法挂载。");
+            Log.Warning("[RimWorldCoop] FloatMenuOption.Chosen(bool, FloatMenu) 不存在，右键菜单捕获无法挂载。");
             return;
         }
         var info = Harmony.GetPatchInfo(method);
         if (info is not null && info.Prefixes.Any(patch => string.Equals(patch.owner, ours, StringComparison.Ordinal)))
-            Log.Message("[TurboTick] 右键菜单捕获已挂载 FloatMenuOption.Chosen（选中对象 + revalidateClickTarget 采样）。");
+            Log.Message("[RimWorldCoop] 右键菜单捕获已挂载 FloatMenuOption.Chosen（选中对象 + revalidateClickTarget 采样）。");
         else
-            Log.Warning("[TurboTick] 右键菜单捕获没有挂上 FloatMenuOption.Chosen，右键下单不会同步。");
+            Log.Warning("[RimWorldCoop] 右键菜单捕获没有挂上 FloatMenuOption.Chosen，右键下单不会同步。");
     }
 }

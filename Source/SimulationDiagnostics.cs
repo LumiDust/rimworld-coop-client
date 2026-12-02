@@ -2,14 +2,14 @@
 using RimWorld;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Opt-in real-game invariant journal. Independent profiles have independent files, unlike Waylith's
-/// shared Player.log. Enable with -turbotick-trace-ticks; ordinary play does no journal I/O.</summary>
+/// shared Player.log. Enable with -rimworld-coop-trace-ticks; ordinary play does no journal I/O.</summary>
 internal static class SimulationDiagnostics
 {
-    private static readonly bool enabled = GenCommandLine.CommandLineArgPassed("turbotick-trace-ticks");
-    private static readonly bool hashes = enabled || GenCommandLine.CommandLineArgPassed("turbotick-trace-hashes");
+    private static readonly bool enabled = GenCommandLine.CommandLineArgPassed("rimworld-coop-trace-ticks");
+    private static readonly bool hashes = enabled || GenCommandLine.CommandLineArgPassed("rimworld-coop-trace-hashes");
     private static int faults;
     private static int removals;
     private static int detailedThrough = -1;
@@ -85,7 +85,7 @@ internal static class SimulationDiagnostics
         Write(new { kind = "divergence", detail, logicalTick = tick, gameTick = Find.TickManager?.TicksGame,
             world = SharedColony.Session.WorldId,
             randomState = SimulationRandom.Capture().ToString("x16"),
-            hash = TurboTick.Simulation.StateHash.Compute(all), categories, entities = rows });
+            hash = RimWorldCoop.Simulation.StateHash.Compute(all), categories, entities = rows });
     }
 
     internal static void Event(string kind)    {
@@ -119,7 +119,7 @@ internal static class SimulationDiagnostics
         Write(new { kind, worldId, epoch = SharedColony.Session.Epoch,
             logicalTick = SharedColony.Session.Barrier.AppliedTick, gameTick = Find.TickManager?.TicksGame,
             randomState = SimulationRandom.Capture().ToString("x16"),
-            hash = TurboTick.Simulation.StateHash.Compute(all), categories, entities = rows });
+            hash = RimWorldCoop.Simulation.StateHash.Compute(all), categories, entities = rows });
     }
 
     internal static void PathWarmup(int pending, int ready, int cancelled)
@@ -153,12 +153,12 @@ internal static class SimulationDiagnostics
     {
         try
         {
-            var directory = Path.Combine(GenFilePaths.SaveDataFolderPath, "TurboTick");
+            var directory = Path.Combine(GenFilePaths.SaveDataFolderPath, "RimWorldCoop");
             Directory.CreateDirectory(directory);
             File.AppendAllText(Path.Combine(directory, "simulation-trace.jsonl"),
                 JsonSerializer.Serialize(new { utc = DateTime.UtcNow, pid = Environment.ProcessId, data = row }) + "\n");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        { Log.Warning("[TurboTick] Simulation trace: " + error.Message); }
+        { Log.Warning("[RimWorldCoop] Simulation trace: " + error.Message); }
     }
 }

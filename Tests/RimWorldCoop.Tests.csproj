@@ -13,7 +13,7 @@
     <Compile Remove="LetterRuntime/**" />
     <Compile Remove="StorageRuntime/**" />
     <Compile Remove="WorkRuntime/**" />
-    <ProjectReference Include="../Networking/TurboTick.Networking.csproj" />
-    <ProjectReference Include="../Simulation/TurboTick.Simulation.csproj" />
+    <ProjectReference Include="../Networking/RimWorldCoop.Networking.csproj" />
+    <ProjectReference Include="../Simulation/RimWorldCoop.Simulation.csproj" />
   </ItemGroup>
 </Project>

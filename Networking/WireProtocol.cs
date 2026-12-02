@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using System.IO.Compression;
 using System.Text.Json;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 internal sealed record SpeedRequest(bool Enabled, float Multiplier, float MaxRate);
 

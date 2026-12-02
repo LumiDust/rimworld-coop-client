@@ -1,4 +1,4 @@
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 /// <summary>How a player should read a server refusal.</summary>
 public enum NoticeSeverity

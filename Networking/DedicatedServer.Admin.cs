@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace TurboTick.Networking;
+namespace RimWorldCoop.Networking;
 
 public sealed partial class DedicatedServer
 {

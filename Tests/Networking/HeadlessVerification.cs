@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text.Json;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 
 internal static class HeadlessVerification
 {

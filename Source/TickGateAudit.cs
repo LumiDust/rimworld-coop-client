@@ -1,7 +1,7 @@
 using System.Globalization;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>
 /// Names the branch that refused to run the vanilla tick loop, and proves whether the refusal reached the loop.
@@ -102,7 +102,7 @@ internal static class TickGateAudit
         var parts = new List<string>(Reasons.Count);
         foreach (var pair in Reasons) parts.Add(pair.Key + "=" + pair.Value);
         parts.Sort(StringComparer.Ordinal);
-        Log.Warning("[TurboTick] tick 闸门：5 秒内放行 " + allowed + " 次，拒绝 " + refused
+        Log.Warning("[RimWorldCoop] tick 闸门：5 秒内放行 " + allowed + " 次，拒绝 " + refused
             + " 次（" + string.Join("，", parts) + "）；harmony 报告原方法未执行 " + suppressed
             + " 次；" + Describe());
         allowed = 0;

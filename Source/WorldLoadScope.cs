@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>Identifies which file the engine is actually loading. A Game constructor cannot do this:
 /// 1.7 creates multiple temporary games before deserializing the final one.</summary>

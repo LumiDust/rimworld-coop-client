@@ -1,8 +1,8 @@
 using System.Xml.Linq;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>The game-side half of <see cref="ModManifest"/>: reading the active list and rewriting it.
 ///
@@ -52,7 +52,7 @@ internal static class ModManifestGame
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] 读取本地模组列表失败：" + error.Message);
+            Log.Warning("[RimWorldCoop] 读取本地模组列表失败：" + error.Message);
         }
         return entries;
     }
@@ -95,9 +95,9 @@ internal static class ModManifestGame
             foreach (var entry in wanted.OrderBy(entry => entry.Order))
                 active.Add(new XElement("li", entry.PackageId));
             // One copy of the old file: the player may be mid-session with a different set on purpose.
-            try { File.Copy(path, path + ".turbotick.bak", overwrite: true); } catch (Exception) { }
+            try { File.Copy(path, path + ".rimworld-coop.bak", overwrite: true); } catch (Exception) { }
             document.Save(path);
-            reason = "已写入 ModsConfig.xml（下次启动生效，旧文件备份为 .turbotick.bak）";
+            reason = "已写入 ModsConfig.xml（下次启动生效，旧文件备份为 .rimworld-coop.bak）";
             return true;
         }
         catch (Exception error)

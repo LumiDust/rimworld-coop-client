@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
-using TurboTick.Networking;
+using RimWorldCoop.Networking;
 using Verse;
 using Verse.AI;
 
-namespace TurboTick;
+namespace RimWorldCoop;
 
 /// <summary>A pawn's inspiration, shown on a replica that never has one.
 ///
@@ -70,7 +70,7 @@ internal static class InspirationSync
         }
         catch (Exception error)
         {
-            Log.Warning("[TurboTick] inspiration publish: " + error.GetType().Name + ": " + error.Message);
+            Log.Warning("[RimWorldCoop] inspiration publish: " + error.GetType().Name + ": " + error.Message);
         }
         return changed;
     }
@@ -113,7 +113,7 @@ internal static class InspirationSync
         {
             ApplyFailures++;
             if (ApplyFailures <= 6)
-                Log.Warning("[TurboTick] inspiration apply failed (pawn " + state.Pawn + "): "
+                Log.Warning("[RimWorldCoop] inspiration apply failed (pawn " + state.Pawn + "): "
                     + error.GetType().Name + ": " + error.Message);
         }
     }
