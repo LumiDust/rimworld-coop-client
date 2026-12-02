@@ -22,7 +22,7 @@ static class PackageValidation
         var about = XDocument.Load(Path.Combine(root, "About", "About.xml")).Root!;
         Require(about.Element("name")?.Value == "RimWorldCoop", "canonical mod title");
         Require(about.Element("packageId")?.Value == "lumidust.rimworld-coop", "stable package identity");
-        Require(about.Element("url")?.Value == "https://github.com/LumiDust/RimWorldCoop", "canonical repository URL");
+        Require(about.Element("url")?.Value == "https://github.com/LumiDust/rimworld-coop-client", "canonical repository URL");
         var buildVersion = XDocument.Load(Path.Combine(root, "Directory.Build.props"))
             .Root!.Element("PropertyGroup")!.Element("Version")!.Value;
         Require(about.Element("modVersion")?.Value == buildVersion, "single release version agrees with mod metadata");
