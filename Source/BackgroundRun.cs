@@ -32,7 +32,7 @@ internal static class BackgroundRunPatch
     }
 
     private static bool Sharing() =>
-        Current.ProgramState == ProgramState.Playing && TurboState.Authority.SessionRequested
+        Current.ProgramState == ProgramState.Playing && CoopState.Authority.SessionRequested
         && RimWorldCoopMod.Settings is not null;
 }
 
@@ -43,7 +43,7 @@ internal static class BackgroundPrefsPatch
 {
     private static bool Prefix(ref bool __0)
     {
-        if (!TurboState.Authority.SessionRequested) return true;
+        if (!CoopState.Authority.SessionRequested) return true;
         // A shared session owns the timeline; a local toggle cannot be allowed to stall it.
         __0 = true;
         return true;

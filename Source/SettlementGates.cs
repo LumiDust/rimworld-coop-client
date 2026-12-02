@@ -151,7 +151,7 @@ internal static class SettlementGates
     {
         get
         {
-            try { return Current.Game?.GetComponent<TurboGameComponent>()?.Settlements; }
+            try { return Current.Game?.GetComponent<CoopGameComponent>()?.Settlements; }
             catch (Exception) { return null; }
         }
     }

@@ -106,7 +106,7 @@ internal static class PlayerPresence
         var mouse = UI.MousePositionOnUIInverted;
         var visible = RimWorldCoopMod.Settings.showPlayerCursors && Application.isFocused &&
             mouse.x >= 0 && mouse.x < UI.screenWidth && mouse.y >= 0 && mouse.y < UI.screenHeight - 40 &&
-            !TurboHud.Contains(mouse) && !Find.WindowStack.MouseObscuredNow &&
+            !CoopHud.Contains(mouse) && !Find.WindowStack.MouseObscuredNow &&
             !Find.WindowStack.AnyWindowAbsorbingAllInput;
         var point = visible ? UI.MouseMapPosition() : Vector3.zero;
         visible &= float.IsFinite(point.x) && float.IsFinite(point.z) &&
@@ -146,7 +146,7 @@ internal static class PlayerPresence
                 if (point.x < 0 || point.z < 0 || point.x >= map.Size.x || point.z >= map.Size.z) continue;
                 var screen = UI.MapToUIPosition(point);
                 if (!float.IsFinite(screen.x) || !float.IsFinite(screen.y) || screen.x < 0 || screen.x > UI.screenWidth - 20 ||
-                    screen.y < 0 || screen.y > UI.screenHeight - 40 || TurboHud.Contains(screen)) continue;
+                    screen.y < 0 || screen.y > UI.screenHeight - 40 || CoopHud.Contains(screen)) continue;
                 var color = ColorFor(player.ColorIndex);
                 var a = screen;
                 var b = screen + new Vector2(4, 17);

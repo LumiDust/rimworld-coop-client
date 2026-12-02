@@ -15,7 +15,7 @@ public static class Diagnostics
 {
     public static string Build()
     {
-        var policy = TurboState.Authority.Current;
+        var policy = CoopState.Authority.Current;
         var session = SharedColony.Session;
         var text = new StringBuilder();
         text.AppendLine("版本 " + (typeof(Diagnostics).Assembly.GetName().Version?.ToString(3) ?? "?"));
@@ -40,13 +40,13 @@ public static class Diagnostics
             .Select(pair => (names.TryGetValue(pair.Key, out var label) ? label : pair.Key) + (pair.Value ? "✓" : "✗")))
             + (PatchInstaller.AllCritical ? "" : "（不完整，共享殖民地已禁用）"));
         text.AppendLine("房间 " + RoomConnection.Status);
-        text.AppendLine("模式 " + (TurboState.Authority.SessionRequested
-            ? (TurboState.Authority.SessionConnected ? "联机" : "联机（等待中）")
+        text.AppendLine("模式 " + (CoopState.Authority.SessionRequested
+            ? (CoopState.Authority.SessionConnected ? "联机" : "联机（等待中）")
             : "单机"));
         text.AppendLine($"原生速度 {NativeSpeedSync.Label}（服务端档位={policy.TimeSpeed} 修订={policy.Revision}）");
         text.AppendLine($"会话 {session.Phase} epoch={session.Epoch} 服务器tick={session.Barrier.ServerTick} 本地tick={session.Barrier.AppliedTick} 待执行={session.Commands.Count}");
-        text.AppendLine($"TPS 实测 {TurboState.MeasuredTps:0} / 目标 {TurboState.TargetTps:0}{(TurboState.Behind ? "（偏低）" : "")}");
-        if (TurboState.Authority.SessionConnected)
+        text.AppendLine($"TPS 实测 {CoopState.MeasuredTps:0} / 目标 {CoopState.TargetTps:0}{(CoopState.Behind ? "（偏低）" : "")}");
+        if (CoopState.Authority.SessionConnected)
         {
             text.AppendLine("专用服务器 " + RoomConnection.Endpoint + " · 部署权限 " + (RoomConnection.IsHost ? "有" : "无"));
             text.AppendLine("检查点所有者 " + (RoomConnection.IsCheckpointOwner ? "是" : "否"));

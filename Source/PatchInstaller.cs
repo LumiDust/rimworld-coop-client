@@ -21,9 +21,9 @@ public static class PatchInstaller
         status.Clear();
         try { SimulationRandom.Validate(); status["simulation-rng"] = true; }
         catch (Exception error) { status["simulation-rng"] = false; Log.Warning("[RimWorldCoop] RNG adapter: " + error.Message); }
-        try { TurboEnvironmentState.ValidateBindings(); status["environment-state"] = true; }
+        try { CoopEnvironmentState.ValidateBindings(); status["environment-state"] = true; }
         catch (Exception error) { status["environment-state"] = false; Log.Warning("[RimWorldCoop] Environment adapter: " + error.Message); }
-        try { TurboPawnPathState.ValidateBindings(); status["pawn-path-state"] = true; }
+        try { CoopPawnPathState.ValidateBindings(); status["pawn-path-state"] = true; }
         catch (Exception error) { status["pawn-path-state"] = false; Log.Warning("[RimWorldCoop] Pawn path adapter: " + error.Message); }
         // A wrong constant in the deterministic maths is not a "small numeric difference": `Log` was off by 52*ln2, so
         // `Pow(0.88, 1.7/95)` returned 0.274 instead of 0.9977, the construction failure threshold became 0.73 instead
@@ -220,7 +220,7 @@ public static class PatchInstaller
         Try(harmony, "world-pawns-sort", typeof(WorldPawnsDeterministicTickPatch));
         Try(harmony, "wander-herd", typeof(HerdWanderRootDeterministicPatch));
         Try(harmony, "wander-dest", typeof(RandomWanderDestDeterministicPatch));
-        Try(harmony, "effect-isolation", typeof(TurboEffectIsolation));
+        Try(harmony, "effect-isolation", typeof(CoopEffectIsolation));
         Try(harmony, "shared-tick-cadence", typeof(SharedTickCadence));
         Try(harmony, "shared-sky-cadence", typeof(SharedSkyCadence));
         Try(harmony, "shared-glow-cadence", typeof(SharedGlowCadence));

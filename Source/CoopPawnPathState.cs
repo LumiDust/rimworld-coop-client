@@ -39,9 +39,9 @@ public sealed class SavedPatherState : IExposable
     }
 }
 
-public sealed class TurboPawnPathState : MapComponent
+public sealed class CoopPawnPathState : MapComponent
 {
-    public TurboPawnPathState(Map map) : base(map) { }
+    public CoopPawnPathState(Map map) : base(map) { }
 
     private bool hasState;
     private List<SavedPatherState>? savedList;
@@ -114,10 +114,10 @@ public sealed class TurboPawnPathState : MapComponent
             }
         }
 
-        Scribe_Values.Look(ref hasState, "turboHasPawnPathState", false);
+        Scribe_Values.Look(ref hasState, "coopHasPawnPathState", false);
         if (hasState || Scribe.mode != LoadSaveMode.Saving)
         {
-            Scribe_Collections.Look(ref savedList, "turboPathers", LookMode.Deep);
+            Scribe_Collections.Look(ref savedList, "coopPathers", LookMode.Deep);
         }
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
@@ -176,7 +176,7 @@ internal static class PawnPathResumePatch
         if (SharedColony.IsExpectedWorldLoad(WorldLoadScope.CurrentSave))
         {
             var pawn = PawnRef(__instance);
-            if (pawn?.Map?.GetComponent<TurboPawnPathState>() is { } state)
+            if (pawn?.Map?.GetComponent<CoopPawnPathState>() is { } state)
             {
                 if (state.TryRestorePather(__instance, pawn))
                 {

@@ -7,9 +7,9 @@ namespace RimWorldCoop;
 
 /// <summary>Native managers omit these history-bearing fields from ordinary saves. A shared checkpoint
 /// must resume the same environment scan and lazy-noise state instead of silently starting them over.</summary>
-public sealed class TurboEnvironmentState : MapComponent
+public sealed class CoopEnvironmentState : MapComponent
 {
-    public TurboEnvironmentState(Map map) : base(map) { }
+    public CoopEnvironmentState(Map map) : base(map) { }
     private bool hasState;
     private int capturedTick = -1;
     private int width;
@@ -62,7 +62,7 @@ public sealed class TurboEnvironmentState : MapComponent
                 gasDirections = [.. Adapter.Directions(map.gasGrid)];
             }
         }
-        Scribe_Values.Look(ref hasState, "turboEnvironmentState", false);
+        Scribe_Values.Look(ref hasState, "coopEnvironmentState", false);
         Scribe_Values.Look(ref capturedTick, "capturedTick", -1);
         Scribe_Values.Look(ref width, "width", 0);
         Scribe_Values.Look(ref height, "height", 0);
@@ -101,7 +101,7 @@ public sealed class TurboEnvironmentState : MapComponent
 
     internal static void RestoreAll(IEnumerable<Map> maps, int gameTick)
     {
-        var components = maps.Select(value => value.GetComponent<TurboEnvironmentState>()).ToArray();
+        var components = maps.Select(value => value.GetComponent<CoopEnvironmentState>()).ToArray();
         // Validate the complete snapshot before mutating any manager; load callbacks cannot half-restore.
         foreach (var component in components) component.Validate(gameTick);
         foreach (var component in components) component.Restore();

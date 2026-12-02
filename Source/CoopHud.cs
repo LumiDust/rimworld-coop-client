@@ -8,7 +8,7 @@ namespace RimWorldCoop;
 
 /// <summary>Compact local room display. It starts at the lower left, clear of the top-left resource
 /// readout, and can be dragged anywhere; the corner is remembered in the mod settings.</summary>
-public static class TurboHud
+public static class CoopHud
 {
     private static bool expanded = true;
     private static Vector2 playerScroll;
@@ -21,7 +21,7 @@ public static class TurboHud
     private static readonly Color Muted = new(0.67f, 0.75f, 0.79f);
 
     private static bool Visible => RimWorldCoopMod.Settings is { showHud: true } && Current.ProgramState == ProgramState.Playing &&
-        (RoomConnection.Client?.IsConnected == true || TurboState.Authority.SessionRequested || RoomConnection.Busy);
+        (RoomConnection.Client?.IsConnected == true || CoopState.Authority.SessionRequested || RoomConnection.Busy);
 
     private static Rect Panel
     {
@@ -74,7 +74,7 @@ public static class TurboHud
             // The lead is the room's, not a constant: at `Superfast` the server paces 36 ticks ahead so a 100 ms round
             // trip fits, and comparing against the vanilla 6 would show 30 ticks of lag on a perfectly healthy peer.
             var sync = SyncReadout.Of(shared.Barrier, RoomConnection.LockstepRoom,
-                NetworkProtocol.LeadTicksAt(NativeTickClock.Rate(TurboState.Authority.Current.TimeSpeed)));
+                NetworkProtocol.LeadTicksAt(NativeTickClock.Rate(CoopState.Authority.Current.TimeSpeed)));
             var statusColor = !connected || RoomNotices.Recent ? Caution : Accent;
             Widgets.DrawBoxSolid(new Rect(panel.x, panel.y, 3, panel.height), statusColor);
             Widgets.DrawBoxSolid(new Rect(panel.x + 12, panel.y + 14, 6, 6), statusColor);
@@ -118,7 +118,7 @@ public static class TurboHud
                 : shared.Phase is SharedPhase.LoadingWorld or SharedPhase.Synchronizing ? T("RimWorldCoop_HudSyncing")
                 // A refusal outranks the phase line for its window: it is the answer to something the player just did.
                 : RoomNotices.Recent && shared.Phase == SharedPhase.Playing ? RoomNotices.HudText
-                : TurboState.Authority.IsHeld ? T("RimWorldCoop_Held")
+                : CoopState.Authority.IsHeld ? T("RimWorldCoop_Held")
                 : shared.Phase == SharedPhase.Playing && sync.NeedsCheckpoint
                     ? T("RimWorldCoop_HudBehindCheckpoint", sync.LagTicks)
                 : shared.Phase == SharedPhase.Playing && sync.Behind ? T("RimWorldCoop_HudBehind", sync.LagTicks)
@@ -132,7 +132,7 @@ public static class TurboHud
                 (latency < 0 ? T("RimWorldCoop_HudLatencyUnknown") : T("RimWorldCoop_HudLatency", latency)) +
                 "  ·  " + NativeSpeedSync.Label);
             Widgets.Label(new Rect(area.x, area.y + 44, area.width, 20),
-                T("RimWorldCoop_HudTps", TurboState.MeasuredTps.ToString("0"), TurboState.TargetTps.ToString("0")));
+                T("RimWorldCoop_HudTps", CoopState.MeasuredTps.ToString("0"), CoopState.TargetTps.ToString("0")));
             TooltipHandler.TipRegion(new Rect(area.x, area.y, area.width, 65), RoomConnection.LiveStatus
                 + "\n" + T("RimWorldCoop_HudTooltipSync", sync.ServerTick, sync.AppliedTick, sync.LagTicks)
                 + (RoomNotices.Recent ? "\n" + RoomNotices.HudText : "")

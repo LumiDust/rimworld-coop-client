@@ -63,8 +63,8 @@ internal static class PauseAudit
     internal static bool ShouldRefuse()
     {
         if (!HeadlessRuntime.Active) return false;
-        if (!TurboState.Authority.SessionRequested) return false;
-        if (TurboState.Authority.Current.TimeSpeed == 0) return false;   // the room itself asked for a pause
+        if (!CoopState.Authority.SessionRequested) return false;
+        if (CoopState.Authority.Current.TimeSpeed == 0) return false;   // the room itself asked for a pause
         if (Find.TickManager is { ForcePaused: true }) return false;      // a local window owns this one
         ++refusedWindow;
         Close();

@@ -50,15 +50,15 @@ public static class NativeSpeedSync
     private static bool Intercept(TickManager manager) =>
         controlsDepth > 0 && Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive
         && ReferenceEquals(Find.TickManager, manager) && !manager.ForcePaused
-        && TurboState.Authority.SessionRequested;
+        && CoopState.Authority.SessionRequested;
 
     private static bool Request(TickManager manager, int speed)
     {
         SpeedPolicy.ValidateTimeSpeed(speed);
-        if (!TurboState.Authority.SessionConnected || !RoomConnection.CanEdit) return false;
+        if (!CoopState.Authority.SessionConnected || !RoomConnection.CanEdit) return false;
         if (pendingSpeed == speed) return true;
         // Identical selection needs no write, unless an older selection is still queued.
-        if (pendingSpeed is null && TurboState.Authority.Current.TimeSpeed == speed) return true;
+        if (pendingSpeed is null && CoopState.Authority.Current.TimeSpeed == speed) return true;
         pendingSpeed = speed;
         Record($"Native speed requested: {speed}, pid {Environment.ProcessId}");
         var id = ++intent;
@@ -81,9 +81,9 @@ public static class NativeSpeedSync
 
     public static void ApplyConfirmed()
     {
-        if (!TurboState.Authority.SessionConnected || Current.ProgramState != ProgramState.Playing || Current.Game is null
+        if (!CoopState.Authority.SessionConnected || Current.ProgramState != ProgramState.Playing || Current.Game is null
             || Scribe.mode != LoadSaveMode.Inactive || Find.TickManager is not { } manager) return;
-        var policy = TurboState.Authority.Current;
+        var policy = CoopState.Authority.Current;
         var selected = (TimeSpeed)policy.TimeSpeed;
         // Nobody is attached, so the room is holding the timeline. Hold the local clock with it. Leaving the
         // clock at Normal does not advance the world - the shared barrier still refuses every DoSingleTick - but

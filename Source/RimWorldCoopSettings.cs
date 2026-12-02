@@ -86,7 +86,7 @@ public class RimWorldCoopSettings : ModSettings
             RoomConnection.StartSharedColony();
         listing.Gap(6f);
         var cache = listing.GetRect(30f);
-        if (Widgets.ButtonText(new Rect(cache.x, cache.y, 320f, 28f), T("RimWorldCoop_CacheSnapshot"), true, true, TurboState.Authority.SessionConnected))
+        if (Widgets.ButtonText(new Rect(cache.x, cache.y, 320f, 28f), T("RimWorldCoop_CacheSnapshot"), true, true, CoopState.Authority.SessionConnected))
             RoomConnection.CacheSnapshot();
         listing.Label(RoomConnection.SnapshotStatus, 42f);
         listing.Gap(6f);

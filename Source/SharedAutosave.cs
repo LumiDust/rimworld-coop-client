@@ -14,7 +14,7 @@ internal static class SharedAutosaveSkip
 {
     private static bool Prefix(Autosaver __instance)
     {
-        if (!TurboState.Authority.SessionRequested) return true;
+        if (!CoopState.Authority.SessionRequested) return true;
         // Keep the internal counter advancing so leaving the room does not immediately trigger a save.
         Traverse.Create(__instance).Field("ticksSinceSave").SetValue(0);
         return false;

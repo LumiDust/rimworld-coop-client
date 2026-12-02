@@ -305,7 +305,7 @@ public sealed record AuthoritativeFrame(int Tick, IReadOnlyList<ReplicaPawn> Paw
     // Guest / prisoner / slave status and the recruit bar. Set by gameplay on ticks a replica does not have, so a captured
     // raider looks like an ordinary colonist to every query the UI makes.
     IReadOnlyList<ReplicaGuest>? Guests = null,
-    // 据点表。`SettlementData` 只在 `TurboGameComponent` 里，靠 Scribe 只随快照走一次 ⇒ 快照之后建立的据点只存在于权威端：
+    // 据点表。`SettlementData` 只在 `CoopGameComponent` 里，靠 Scribe 只随快照走一次 ⇒ 快照之后建立的据点只存在于权威端：
     // 副本的 `SettlementGates.Data` 是空的，于是**副本上每个闸门都放行而权威端拒绝**，覆盖层也无从画起。
     // 整表而不是增量：表很小且有界，增量需要记录身份、墓碑和重同步路径——三种让两端授权不一致的方式。
     SettlementWire? Settlement = null,

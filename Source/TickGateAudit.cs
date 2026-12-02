@@ -117,7 +117,7 @@ internal static class TickGateAudit
     {
         var barrier = SharedColony.Session.Barrier;
         return "gating=" + SharedColony.Gating
-            + " held=" + TurboState.Authority.IsHeld
+            + " held=" + CoopState.Authority.IsHeld
             + " predictive=" + (AuthoritativeReplica.Predictive && AuthoritativeReplica.Enabled)
             + " frozen=" + AuthoritativeReplica.Frozen
             + " canAdvance=" + barrier.CanAdvance

@@ -240,12 +240,12 @@ internal static class ModManifestVerification
             var server = new List<ModEntry>
             {
                 new("brrainz.harmony", "Harmony", 0, "2009463077", "3.0.1.0"),
-                new("turbo.tick", "RimWorldCoop", 1, "0", "0.7.4")
+                new("coop.tick", "RimWorldCoop", 1, "0", "0.7.4")
             };
             var local = new List<ModEntry>
             {
                 new("brrainz.harmony", "Harmony", 0, "2009463077", "3.0.4.0"),
-                new("turbo.tick", "RimWorldCoop", 1, "0", "0.7.4")
+                new("coop.tick", "RimWorldCoop", 1, "0", "0.7.4")
             };
             var rows = ModManifest.Check(server, local);
             Assert(rows[0].VersionOlderSide == "room", "The room's older copy was not named.");

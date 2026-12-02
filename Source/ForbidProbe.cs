@@ -90,7 +90,7 @@ internal static class ForbidProbe
     /// <summary>
     /// Replica entry point. Called from the GUI/participant pump instead of <see cref="Tick"/> because a display
     /// replica is not a <see cref="HeadlessRuntime.Active"/> process: its per-frame work runs from
-    /// <c>TurboGameComponent.GameComponentUpdate</c>, which returns early for the authority. Putting both probes in
+    /// <c>CoopGameComponent.GameComponentUpdate</c>, which returns early for the authority. Putting both probes in
     /// one guarded hook would either never run on the replica or run twice on the authority.
     /// </summary>
     internal static void TickReplica()

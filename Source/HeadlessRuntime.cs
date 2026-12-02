@@ -440,7 +440,7 @@ internal static class HeadlessRuntime
     /// stalled acceptance run looks like a live process with a log that simply stops.</summary>
     private static void ReportParticipant()
     {
-        // TurboGameComponent is the pump for a normal client, but it deliberately stands aside in a headless
+        // CoopGameComponent is the pump for a normal client, but it deliberately stands aside in a headless
         // process because Root.Update pumps instead. Nothing else would fire the command-line auto-connect,
         // so a headless participant has to drive it here.
         //
@@ -2109,7 +2109,7 @@ internal static class HeadlessRuntime
         // tuple, but nothing measured that the receiver applies it. Guarded like every other hook because it runs
         // every frame and a throw takes the whole update with it.
         Guard("禁止探针", ForbidProbe.Tick);
-        // The replica-side half of the same measurement. Both entry points are needed because `TurboGameComponent`
+        // The replica-side half of the same measurement. Both entry points are needed because `CoopGameComponent`
         // returns early for a headless process while this pump only runs for one: a GUI replica reaches the probe
         // through the component, a `-headless` participant through here. The probe itself ignores the authority.
         Guard("解除探针", ForbidProbe.TickReplica);
@@ -2288,7 +2288,7 @@ internal static class HeadlessRuntime
         if (!Active || server is null || !ResidentSimulation) return;
         server.ReportSimulationProgress(SharedColony.Session.Epoch, SharedColony.Session.Barrier.AppliedTick,
             !stopping && Volatile.Read(ref stopRequested) == 0 && SharedColony.Gating
-            && TurboState.Authority.SessionConnected && RoomConnection.Client?.IsConnected == true
+            && CoopState.Authority.SessionConnected && RoomConnection.Client?.IsConnected == true
             && (server.RequiredSimulationWorldId is not { } required || SharedColony.Session.WorldId == required));
     }
 
@@ -2572,8 +2572,8 @@ internal static class HeadlessRuntime
                 replicas = server?.DisplayReplicaCount,
                 // Distinguishes "waiting for the first replica" from "stuck": both stop the tick, only one is normal.
                 heldForReplicas = HeldForAudience,
-                held = TurboState.Authority.IsHeld, frozen = AuthoritativeReplica.Frozen,
-                holdLocal = HoldLocalTicks, timeSpeed = TurboState.Authority.Current.TimeSpeed,
+                held = CoopState.Authority.IsHeld, frozen = AuthoritativeReplica.Frozen,
+                holdLocal = HoldLocalTicks, timeSpeed = CoopState.Authority.Current.TimeSpeed,
                 budget = server?.SimulationTickBudgetForDiagnostics,
                 // The lead the room is pacing with. Paired with `budget` because a budget of 1-2 at `Superfast` is
                 // exactly "the lead is 6 ticks but 6 ticks is only 16 ms there", and neither field shows that alone.
@@ -2621,8 +2621,8 @@ internal static class HeadlessRuntime
                 installedModHash,
                 lockedGameVersion = server?.LockedGameVersion,
                 gameRunning = server is { GameRunning: true },
-                tps = TurboState.MeasuredTps,
-                targetTps = TurboState.TargetTps,
+                tps = CoopState.MeasuredTps,
+                targetTps = CoopState.TargetTps,
                 patchCritical = PatchInstaller.AllCritical,
                 patchFailed = FailedPatchNames(),
                 wireOutBytes = WireStats.Totals().OutBytes,
@@ -2644,7 +2644,7 @@ internal static class HeadlessUpdatePatch
     {
         if (HeadlessRuntime.Active)
         {
-            TurboState.Update();
+            CoopState.Update();
             SharedColony.Update();
             HeadlessRuntime.Update();
         }

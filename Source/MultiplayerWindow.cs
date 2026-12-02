@@ -511,7 +511,7 @@ public sealed class MultiplayerWindow : Window
     /// <summary>Which page opens, in one place: <see cref="DoWindowContents"/>, <see cref="InitialSize"/> and the
     /// footer all have to agree or the window is sized for a page it is not showing.</summary>
     private static bool ShowsRoomPage =>
-        !MultiplayerHosting.ReadyToChoose && (MultiplayerHosting.Pending || TurboState.Authority.SessionRequested);
+        !MultiplayerHosting.ReadyToChoose && (MultiplayerHosting.Pending || CoopState.Authority.SessionRequested);
 
     private void DrawRoster(Rect area)
     {

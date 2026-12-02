@@ -3,14 +3,14 @@ using Verse;
 namespace RimWorldCoop;
 
 /// <summary>Per-game settings only; sockets and server policy are transient, never serialized into a save.</summary>
-public class TurboGameComponent : GameComponent
+public class CoopGameComponent : GameComponent
 {
     private readonly Game? ownerGame;
-    public TurboGameComponent() { }
+    public CoopGameComponent() { }
 
     // 1.7 creates several temporary Game objects before reading/finalizing a save. Construction proves
     // nothing about load success. Only the final instance receives LoadedGame below.
-    public TurboGameComponent(Game game) => ownerGame = game;
+    public CoopGameComponent(Game game) => ownerGame = game;
 
     private bool savedEnabled = true;
     private float savedMultiplier = 2f;
@@ -31,7 +31,7 @@ public class TurboGameComponent : GameComponent
     {
         if (Scribe.mode == LoadSaveMode.Saving)
         {
-            var policy = TurboState.Authority.Current;
+            var policy = CoopState.Authority.Current;
             savedEnabled = policy.Enabled;
             savedMultiplier = policy.Multiplier;
             savedCap = policy.MaxRate;
@@ -39,12 +39,12 @@ public class TurboGameComponent : GameComponent
             hasRandomState = true;
             stableSnapshotIds = SharedSnapshotStorage.Writing;
         }
-        Scribe_Values.Look(ref savedEnabled, "turboEnabled", true);
-        Scribe_Values.Look(ref savedMultiplier, "turboMultiplier", 2f);
-        Scribe_Values.Look(ref savedCap, "turboMaxRate", 60f);
-        Scribe_Values.Look(ref savedRandomState, "turboRandomState", 0UL);
-        Scribe_Values.Look(ref hasRandomState, "turboHasRandomState", false);
-        Scribe_Values.Look(ref stableSnapshotIds, "turboStableSnapshotIds", false);
+        Scribe_Values.Look(ref savedEnabled, "coopEnabled", true);
+        Scribe_Values.Look(ref savedMultiplier, "coopMultiplier", 2f);
+        Scribe_Values.Look(ref savedCap, "coopMaxRate", 60f);
+        Scribe_Values.Look(ref savedRandomState, "coopRandomState", 0UL);
+        Scribe_Values.Look(ref hasRandomState, "coopHasRandomState", false);
+        Scribe_Values.Look(ref stableSnapshotIds, "coopStableSnapshotIds", false);
         // Deep, not a reference: the settlement list is owned by this save and by nothing else, so it must be written
         // inline. A save without the node assigns null, which the class itself turns back into an empty list.
         Scribe_Deep.Look(ref Settlements, "settlements");
@@ -53,8 +53,8 @@ public class TurboGameComponent : GameComponent
 
     public override void LoadedGame()
     {
-        if (!TurboState.Authority.SessionRequested)
-            TurboState.Authority.SetLocal(savedEnabled, Math.Clamp(savedMultiplier, 1f, 20f), Math.Clamp(savedCap, 1f, 240f));
+        if (!CoopState.Authority.SessionRequested)
+            CoopState.Authority.SetLocal(savedEnabled, Math.Clamp(savedMultiplier, 1f, 20f), Math.Clamp(savedCap, 1f, 240f));
         if (ownerGame is not null)
         {
             SharedColony.ScheduleWorldLoaded(ownerGame, WorldLoadScope.CurrentSave,
@@ -66,7 +66,7 @@ public class TurboGameComponent : GameComponent
 
     public override void StartedNewGame()
     {
-        if (!TurboState.Authority.SessionRequested) TurboState.InitializeLocal(RimWorldCoopMod.Settings);
+        if (!CoopState.Authority.SessionRequested) CoopState.InitializeLocal(RimWorldCoopMod.Settings);
         if (ownerGame is not null)
         {
             if (HeadlessRuntime.Active) HeadlessRuntime.GameReady(ownerGame, null, newGame: true);
@@ -77,7 +77,7 @@ public class TurboGameComponent : GameComponent
     public override void GameComponentUpdate()
     {
         if (HeadlessRuntime.Active) return; // Root.Update pumps exactly once, including the lobby.
-        TurboState.Update();
+        CoopState.Update();
         MultiplayerHosting.Update();
         RoomConnection.AutoConnectOnce();
         SharedColony.Update();
@@ -106,7 +106,7 @@ public class TurboGameComponent : GameComponent
     }
     public override void GameComponentOnGUI()
     {
-        if (!HeadlessRuntime.Active) TurboHud.Draw();
+        if (!HeadlessRuntime.Active) CoopHud.Draw();
     }
 }
 

@@ -17,5 +17,5 @@ public static class TickRatePatch
     }
 
     private static void Postfix(TickManager __instance, ref float __result) =>
-        __result = TurboState.Apply(__result, __instance.slower?.ForcedNormalSpeed == true);
+        __result = CoopState.Apply(__result, __instance.slower?.ForcedNormalSpeed == true);
 }

@@ -160,9 +160,9 @@ public static class SharedColony
         // A display replica has no local simulation at all; frames carry the state instead.
         if (AuthoritativeReplica.Frozen) { reason = "frozen"; return false; }
         if (!Gating) { reason = "not-gating"; return false; }
-        if (TurboState.Authority.IsHeld) { reason = "held"; return false; }
+        if (CoopState.Authority.IsHeld) { reason = "held"; return false; }
         // A pause is normal; vanilla Update handles it. No timeout may release a shared world locally.
-        if (TurboState.Authority.Current.TimeSpeed == 0) { reason = "authority-paused"; return true; }
+        if (CoopState.Authority.Current.TimeSpeed == 0) { reason = "authority-paused"; return true; }
         if (Find.TickManager?.Paused == true) { reason = "paused"; return true; }
         // A gizmo or zone edit was just executed locally, before the server ordered it. Holding this peer
         // for the ordering lead keeps it from deciding anything on a world the others cannot see yet - the
@@ -206,8 +206,8 @@ public static class SharedColony
     public static void HoldAfterLocalAction()
     {
         if (!Gating || holdUntilMs >= 0) return;
-        if (TurboState.Authority.Current.TimeSpeed == 0 || Find.TickManager?.Paused == true) return;
-        var ticks = NetworkProtocol.LeadTicksAt(NativeTickClock.Rate(TurboState.Authority.Current.TimeSpeed)) + 2;
+        if (CoopState.Authority.Current.TimeSpeed == 0 || Find.TickManager?.Paused == true) return;
+        var ticks = NetworkProtocol.LeadTicksAt(NativeTickClock.Rate(CoopState.Authority.Current.TimeSpeed)) + 2;
         holdUntilMs = Environment.TickCount64 + (long)Math.Ceiling(ticks * 1000.0 / 60.0);
     }
 
@@ -220,8 +220,8 @@ public static class SharedColony
     public static void CatchUpTick()
     {
         if (AuthoritativeReplica.Frozen) return;
-        if (HeadlessRuntime.HoldLocalTicks || catchingUp || !Gating || TurboState.Authority.IsHeld
-            || TurboState.Authority.Current.TimeSpeed == 0 || Find.TickManager?.Paused == true
+        if (HeadlessRuntime.HoldLocalTicks || catchingUp || !Gating || CoopState.Authority.IsHeld
+            || CoopState.Authority.Current.TimeSpeed == 0 || Find.TickManager?.Paused == true
             || Find.TickManager?.slower?.ForcedNormalSpeed == true) return;
         var backlog = Session.Barrier.Backlog;
         // The published timeline deliberately runs a few ticks ahead of the slowest peer. That lead is
@@ -233,7 +233,7 @@ public static class SharedColony
         // a backlog - the replica would then replay them and run several times faster than the room, which is the
         // same defect this subtraction exists to prevent.
         if (RoomConnection.LockstepRoom)
-            backlog = Math.Max(0, backlog - NetworkProtocol.LeadTicksAt(NativeTickClock.Rate(TurboState.Authority.Current.TimeSpeed)));
+            backlog = Math.Max(0, backlog - NetworkProtocol.LeadTicksAt(NativeTickClock.Rate(CoopState.Authority.Current.TimeSpeed)));
         var steps = CatchUpPlan.Steps(backlog, CatchUpPlan.MaxPerFrameShared);
         if (steps == 0) return;
         catchingUp = true;
@@ -260,7 +260,7 @@ public static class SharedColony
         // timeline on purpose, so a scripted job stays queued and every counter channel reads its first frame forever -
         // measurement is impossible, not merely inconvenient. The flag is only ever set from a portal command, is
         // cleared in a `finally`, and does not weaken the shared barrier: the permit is still required.
-        if (!Gating || TurboState.Authority.IsHeld || TurboState.Authority.Current.TimeSpeed == 0
+        if (!Gating || CoopState.Authority.IsHeld || CoopState.Authority.Current.TimeSpeed == 0
             || (manager.Paused && !ObservableTicks)) return false;        // Same hold as MayAdvanceTick: catch-up calls DoSingleTick directly, so the gate has to be here too.
         if (HoldActive()) { PauseAudit.NoteRefusal("hold"); return false; }
         // The guard requires the game clock and the shared timeline to advance together, and they do, but
@@ -942,7 +942,7 @@ public static class SharedColony
                 OnWorldLoadFailed("共享快照缺少完整随机状态，请重新发布殖民地");
                 return;
             }
-            try { TurboEnvironmentState.RestoreAll(Find.Maps, Find.TickManager.TicksGame); }
+            try { CoopEnvironmentState.RestoreAll(Find.Maps, Find.TickManager.TicksGame); }
             catch (Exception error) { OnWorldLoadFailed(error.Message); return; }
             SimulationRandom.Restore(randomState);
             // Warm the life-stage cache for every pawn in a fixed order before this world ticks. The load

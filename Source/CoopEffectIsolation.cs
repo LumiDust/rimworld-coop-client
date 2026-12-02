@@ -10,7 +10,7 @@ namespace RimWorldCoop;
 /// Cosmetic effects draw random rotation, scale, pitch and volume, but must never advance
 /// or shift the deterministic simulation random stream.</summary>
 [HarmonyPatch]
-internal static class TurboEffectIsolation
+internal static class CoopEffectIsolation
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {

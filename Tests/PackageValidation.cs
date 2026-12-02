@@ -66,11 +66,11 @@ static class PackageValidation
             else
             {
                 var component = metadata.TypeDefinitions.Select(handle => metadata.GetTypeDefinition(handle))
-                    .Single(t => metadata.GetString(t.Namespace) == "RimWorldCoop" && metadata.GetString(t.Name) == "TurboGameComponent");
+                    .Single(t => metadata.GetString(t.Namespace) == "RimWorldCoop" && metadata.GetString(t.Name) == "CoopGameComponent");
                 Require(component.GetMethods().Select(handle => metadata.GetMethodDefinition(handle)).Any(m =>
                     metadata.GetString(m.Name) == ".ctor" && m.GetParameters().Select(p => metadata.GetParameter(p))
                         .Any(p => p.SequenceNumber == 1 && metadata.GetString(p.Name) == "game")),
-                    "RimWorld Game.FillComponents expects the public TurboGameComponent(Game game) constructor");
+                    "RimWorld Game.FillComponents expects the public CoopGameComponent(Game game) constructor");
             }
         }
         var chinese = XDocument.Load(Path.Combine(root, "Languages", "ChineseSimplified", "Keyed", "RimWorldCoop.xml"));

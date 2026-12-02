@@ -85,8 +85,8 @@ internal static class RoomConnection
     private static int unpackFailures;
     private static bool worldReadySent;
     internal static DedicatedClient? Client => client;
-    public static bool CanEdit => !TurboState.Authority.SessionRequested
-        || (TurboState.Authority.SessionConnected && client?.CanEdit == true);
+    public static bool CanEdit => !CoopState.Authority.SessionRequested
+        || (CoopState.Authority.SessionConnected && client?.CanEdit == true);
 
     /// <summary>Whether a captured action could actually be delivered right now.
     ///
@@ -96,7 +96,7 @@ internal static class RoomConnection
     /// Measured: a stockpile drag produced 24 published commands, zero gate drops, zero send failures, and the
     /// server received none of them - so "the capture ran" is not the same as "the command can be delivered".
     /// </summary>
-    public static bool CanDeliver => client?.IsConnected == true && TurboState.Authority.SessionConnected;
+    public static bool CanDeliver => client?.IsConnected == true && CoopState.Authority.SessionConnected;
 
     /// <summary>Milliseconds since anything was last received from the server. A half-closed TCP connection still
     /// accepts writes without error, so this is the only way to notice that the peer is talking to nobody.</summary>
@@ -129,12 +129,12 @@ internal static class RoomConnection
     /// <summary>One line describing whether commands can be delivered and how fresh the read side is. Printed when a
     /// capture is refused so "local only" is explained rather than mysterious.</summary>
     internal static string DeliveryState() =>
-        $"connected={client?.IsConnected == true} session={TurboState.Authority.SessionConnected} "
+        $"connected={client?.IsConnected == true} session={CoopState.Authority.SessionConnected} "
         + $"lastRecvMs={SinceLastReceived}";
 
     internal static int SessionGeneration => generation;
     internal static event Action? SessionChanging;
-    public static bool IsHost => !Busy && client?.IsConnected == true && client.IsHost && TurboState.Authority.SessionConnected;
+    public static bool IsHost => !Busy && client?.IsConnected == true && client.IsHost && CoopState.Authority.SessionConnected;
     public static bool HostRequested { get; private set; }
     public static string Endpoint { get; private set; } = "";
 
@@ -184,20 +184,20 @@ internal static class RoomConnection
         // 基线落盘的目录：客户端本地没有任何存档时，服务端推来的整份存档先落到这里，
         // 校验通过后再复制进 Saves/ 交给 GameDataSaveLoader。
         var socket = client = new DedicatedClient(WorldFiles.Directory);
-        TurboState.Authority.BeginSession();
+        CoopState.Authority.BeginSession();
         Status = "计算兼容性指纹…（程序集、Def/Patch、模组顺序与配置）";
         Busy = true;
         var exportFile = Path.Combine(GenFilePaths.ConfigFolderPath, "RimWorldCoop", "compatibility-manifest.json");
         socket.PolicyChanged += policy => Post(id, () =>
         {
-            TurboState.Authority.ApplyServer(policy);
+            CoopState.Authority.ApplyServer(policy);
             NativeSpeedSync.ApplyConfirmed();
             SetStatus("房间已连接 · 服务端设置修订 " + policy.Revision);
         });
         socket.StatusChanged += text => Post(id, () =>
         {
             SetStatus(connectionFailure ?? text);
-            if (!socket.IsConnected) TurboState.Authority.ConnectionLost();
+            if (!socket.IsConnected) CoopState.Authority.ConnectionLost();
         });
         socket.WorldStarted += (session, manifest) => PostWorld(() =>
         {
@@ -289,7 +289,7 @@ internal static class RoomConnection
                     Busy = false;
                     // 服务端下发的稳定身份：首次写入；服务端没认出本地 token 时在这里换成新的。
                     if (!simulation) SessionIdentity.Adopt(socket.PlayerToken);
-                    if (socket.CurrentPolicy != null) TurboState.Authority.ApplyServer(socket.CurrentPolicy);
+                    if (socket.CurrentPolicy != null) CoopState.Authority.ApplyServer(socket.CurrentPolicy);
                     Status = RimWorldCoopSettings.T(asHost ? "RimWorldCoop_HostRoleReady" : "RimWorldCoop_WaitForHost");
                     // Preserve Started/Commands/Tick ordering while the host claim was in flight. A failed
                     // host request must never start loading another room's world behind the error dialog.
@@ -309,7 +309,7 @@ internal static class RoomConnection
                 Post(id, () =>
                 {
                     pendingWorldEvents.Clear();
-                    TurboState.Authority.ConnectionLost();
+                    CoopState.Authority.ConnectionLost();
                     connectionFailure = error switch
                     {
                         NetworkException { Code: "HostOccupied" } => RimWorldCoopSettings.T("RimWorldCoop_HostOccupied"),
@@ -330,11 +330,11 @@ internal static class RoomConnection
 
     public static void Request(bool enabled, float multiplier, float maxRate)
     {
-        if (!TurboState.Authority.SessionRequested)
+        if (!CoopState.Authority.SessionRequested)
         {
             try
             {
-                TurboState.Authority.SetLocal(enabled, multiplier, maxRate);
+                CoopState.Authority.SetLocal(enabled, multiplier, maxRate);
                 var s = RimWorldCoopMod.Settings;
                 s.enabled = enabled;
                 s.multiplier = multiplier;
@@ -530,7 +530,7 @@ internal static class RoomConnection
         // A headless server owns its room and must not join itself; a headless participant is a player.
         if (HeadlessRuntime.ServerMode || autoConnectTried) return;
         autoConnectTried = true;
-        if (TurboState.Authority.SessionRequested || MultiplayerHosting.Pending || MultiplayerHosting.IsHosting) return;
+        if (CoopState.Authority.SessionRequested || MultiplayerHosting.Pending || MultiplayerHosting.IsHosting) return;
         // Automated acceptance runs pass -rimworld-coop-connect=host:port on the command line.
         string? argument = null;
         if (GenCommandLine.TryGetCommandLineArg("rimworld-coop-connect", out argument) && !string.IsNullOrWhiteSpace(argument))
@@ -649,7 +649,7 @@ internal static class RoomConnection
         // A command dropped here leaves the change local and never reaches another peer, and until now nothing
         // recorded that it happened: no log line, no counter, no trace. Measured: a 190-cell stockpile drawn on one
         // peer produced 48 captured zone-cell commands and zero on the other side.
-        if (client?.IsConnected != true || !TurboState.Authority.SessionConnected)
+        if (client?.IsConnected != true || !CoopState.Authority.SessionConnected)
         {
             SendGate.Record(kind, sequence,
                 client?.IsConnected != true ? "no-client" : "session-offline");
@@ -744,7 +744,7 @@ internal static class RoomConnection
         var old = client;
         client = null;
         if (old != null) Track(Task.Run(async () => await old.DisposeAsync().ConfigureAwait(false)));
-        TurboState.Authority.LeaveSession();
+        CoopState.Authority.LeaveSession();
         SharedColony.Reset();
         NativeSpeedSync.Reset();
         SessionViewSync.Reset();

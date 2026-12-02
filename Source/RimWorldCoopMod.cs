@@ -13,7 +13,7 @@ public class RimWorldCoopMod : Mod
     public RimWorldCoopMod(ModContentPack content) : base(content)
     {
         Settings = GetSettings<RimWorldCoopSettings>();
-        TurboState.InitializeLocal(Settings);
+        CoopState.InitializeLocal(Settings);
         LongEventHandler.ExecuteWhenFinished(Bootstrap.Init);
     }
 

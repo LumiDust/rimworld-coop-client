@@ -10,7 +10,7 @@ namespace RimWorldCoop;
 /// <summary>Sends the settlement table to replicas, so the overlay and the gates agree on every peer.
 ///
 /// <para><b>Why this is the prerequisite for the grant UI, and not a nice-to-have.</b> <c>SettlementData</c> lives in
-/// <c>TurboGameComponent</c> and reaches a second peer only through the Scribe channel - which carries the world once, at
+/// <c>CoopGameComponent</c> and reaches a second peer only through the Scribe channel - which carries the world once, at
 /// snapshot time. Any settlement declared after that snapshot exists on the authority alone: the replica's
 /// <see cref="SettlementGates.Data"/> is empty, which means every gate short-circuits to "allowed" on the replica while the
 /// authority refuses, and <c>SettlementAreas</c> has nothing to draw. A player would see no territory, no refusals, and a

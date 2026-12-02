@@ -180,7 +180,7 @@ internal static class SharedGameComponentCadence
         if (!SharedLightGrid.Gated) return true;
         if (Current.Game?.components is { } components)
             for (var i = 0; i < components.Count; i++)
-                if (components[i] is TurboGameComponent) components[i].GameComponentUpdate();
+                if (components[i] is CoopGameComponent) components[i].GameComponentUpdate();
         return false;
     }
 }

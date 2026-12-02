@@ -5,7 +5,7 @@ using Verse;
 namespace RimWorldCoop;
 
 /// <summary>Game-thread adapter for the independent room protocol. No reference-mod integration.</summary>
-public static class TurboState
+public static class CoopState
 {
     public static SpeedAuthority Authority { get; } = new();
     private static readonly TickRateMeter meter = new();

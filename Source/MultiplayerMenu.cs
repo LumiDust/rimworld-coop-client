@@ -65,10 +65,10 @@ internal static class MultiplayerEntryUpdate
         // Developer aid: a configured server is joined straight from the title screen, so a display
         // replica needs no menu interaction to attach.
         var settings = RimWorldCoopMod.Settings;
-        if (settings is { autoConnect: true } && !TurboState.Authority.SessionRequested && !RoomConnection.Busy
+        if (settings is { autoConnect: true } && !CoopState.Authority.SessionRequested && !RoomConnection.Busy
             && RoomConnection.Client?.IsConnected != true)
             RoomConnection.Connect(settings);
-        // `-rimworld-coop-connect=HOST:PORT` was only honoured from `TurboGameComponent`, i.e. after a colony was already
+        // `-rimworld-coop-connect=HOST:PORT` was only honoured from `CoopGameComponent`, i.e. after a colony was already
         // loaded - so the one case the flag exists for, an unattended machine that must join the room without anyone
         // clicking the menu, could not use it. On a remote session the input desktop can be taken over entirely
         // (measured: `input desktop = Screen-saver`, which makes every `SendInput`/`mouse_event`/`PostMessage` a
