@@ -1,6 +1,6 @@
 # RimWorldCoop（客户端 Mod）
 
-[![Build](https://github.com/LumiDust/RimWorldCoop/actions/workflows/build.yml/badge.svg)](https://github.com/LumiDust/RimWorldCoop/blob/main/.github/workflows/build.yml)
+[![Build](https://github.com/LumiDust/rimworld-coop-client/actions/workflows/build.yml/badge.svg)](https://github.com/LumiDust/rimworld-coop-client/blob/main/.github/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > **仓库拆分（2026-12-02）**：这是「环世界联机」的**客户端仓库**（Steam 创意工坊分发的 Mod）。

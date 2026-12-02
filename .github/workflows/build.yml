@@ -204,4 +204,4 @@ jobs:
             - `mod-1.7.zip`：与镜像 payload 同字节，供离线/固定版本使用。
             - `SHA256SUMS`：全部运行包的校验值。
 
-            [安装与使用](https://github.com/LumiDust/RimWorldCoop#readme) · [详细服务器部署](https://github.com/LumiDust/RimWorldCoop/blob/main/deploy/README.md)
+            [安装与使用](https://github.com/LumiDust/rimworld-coop-client#readme) · [详细服务器部署](https://github.com/LumiDust/rimworld-coop-server/blob/main/deploy/README.md)
